@@ -201,6 +201,7 @@
   }
   L.add({ id: "geology", name: "Rock geology", icon: "\ud83d\uddfb", group: "Earth", taps: ["geo-fill"], dflt: false,
     tip: "Bedrock geology worldwide (Macrostrat). Tap for the rock type",
+    legend: '<div class="lp-note">Each colour is a rock unit in Macrostrat\'s own colours. Tap a spot for its rock type and age</div>',
     note: () => { return ""; }, apply: geoApply,
     attach: (map, on) => {
       idleAdd(map, "geology", "geo-fill", geoApply);

@@ -201,6 +201,7 @@
   packLayer({ id: "plaques", name: "Historic plaques & sites", icon: "\ud83e\udea7", group: "History", cuts: K.lod.CUT_PLAQUES,
     attr: OSM_ATTR + ', <a href="https://www.heritagetrust.on.ca/" target="_blank" rel="noopener">Ontario Heritage Trust</a>, <a href="https://parks.canada.ca/" target="_blank" rel="noopener">Parks Canada</a>',
     tip: "Historical plaques, monuments, Ontario Heritage Trust plaques and national historic sites. Overview clusters far out; each place when closer",
+    legend: K.legKeys([["#b0302a", "dot", "national historic site"], ["#1e6bff", "dot", "Ontario heritage plaque"], ["#5a3fb0", "dot", "other historic plaque or monument"]]),
     paint: { "circle-radius": K.size({ stops: [[2, 2.5], [9, 4], [16, 6.5]], cluster: { prop: "sites", max: 1.6 } }),
       "circle-color": ["match", ["get", "k"], "p", "#b0302a", "h", "#1e6bff", "#5a3fb0"],
       "circle-stroke-color": "#fff", "circle-stroke-width": 1.2 },

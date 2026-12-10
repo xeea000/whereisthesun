@@ -167,6 +167,8 @@
   }
   L.add({ id: "eclipses", name: "Eclipse paths", icon: "\ud83c\udf11", group: "Sky & Space", taps: ["eclipse-fill"],
     tip: "Where upcoming total, annular and hybrid solar eclipses are central (NASA)",
+    legend: K.legKeys([["#b06cff", "area", "total"], ["#ff8c2b", "area", "annular"], ["#ff5fb0", "area", "hybrid"]]) +
+      '<div class="lp-note">Shaded band: where the eclipse is central. Dashed line: the centre of the path. Tap a band for its date</div>',
     apply: eclApply,
     attach: (map, on) => {
       map.on("idle", () => { if (L.isOn("eclipses") && !map.getLayer("eclipse-fill")) eclApply(map, true); });

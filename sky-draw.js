@@ -193,6 +193,7 @@
           K.show(map, e.lngLat, "Night side of the Earth", ["This side of the world is in night right now.", "The pale disc is where the moon is overhead."],
             ["SunCalc", "https://github.com/mourner/suncalc"]);
         });
+        K.vis(map, ["sky-night", "sky-moon"], L.isOn("moon")); /* t443: new layers start hidden unless Moon is on */
       } else {
         map.getSource("sky-draw").setData(K.fc(f));
       }

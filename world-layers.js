@@ -134,6 +134,7 @@
   pointLayer({ id: "seafloor", file: "seafloor", name: "Seafloor features", icon: "\ud83c\udf0a", group: "Ocean",
     tip: "Ocean trenches, seamounts, ridges, canyons and hydrothermal vents (Wikidata)",
     attrib: 'Seafloor: <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a>', src: ["Wikidata", "https://www.wikidata.org/"],
+    legend: K.legKeys([["#1b3fa8", "dot", "oceanic trench"], ["#ff4fa3", "dot", "hydrothermal vent"], ["#3fb6c9", "dot", "seamount, ridge or other feature"]]),
     layers: [{ id: "sea-trench", codes: ["trench"], color: "#1b3fa8", r: 3.5 }, { id: "sea-vent", codes: ["vent"], color: "#ff4fa3", r: 3.5 },
       { id: "sea-mount", codes: ["seamount", "feature"], color: "#3fb6c9", r: 2.2 }],
     lines: (r, k) => {
@@ -144,6 +145,7 @@
   pointLayer({ id: "platforms", file: "platforms", name: "Offshore platforms", icon: "\ud83d\udee2\ufe0f", group: "Ocean",
     tip: "Offshore oil and gas platforms still standing: US federal waters (BOEM), named platforms worldwide (Wikidata); Canada adds Grand Banks and Scotian Shelf fields and FPSOs (Wikidata) and Beaufort Sea platforms (OSM)",
     attrib: 'Platforms: <a href="https://www.data.boem.gov/" target="_blank" rel="noopener">BOEM</a>, Wikidata', src: ["BOEM platform structures", "https://www.data.boem.gov/Main/PlatformStructures.aspx"],
+    legend: K.legKeys([["#ffcc33", "dot", "offshore platform still standing"]]),
     layers: [{ id: "plat-dot", codes: ["boem", "wd", "osm"], color: "#ffcc33", r: 2 }],
     lines: (r, k) => {
       return [K.esc(k === "boem" ? BT[r.kind] || "Structure type " + r.kind : cap(r.kind)), place(r), age("Installed", r.year),
@@ -547,7 +549,7 @@
         r.ssid ? "Network " + K.esc(r.ssid) : "", K.esc(r.city)];
     } });
   pointLayer({ id: "radioscopes", file: "transmission", name: "Radio telescopes", icon: "\ud83d\udce1", group: "Transmission",
-    tip: "Radio telescopes and arrays (Wikidata)", attrib: TXA, src: ["Wikidata", "https://www.wikidata.org/"],
+    tip: "Radio telescopes and arrays (Wikidata)", attrib: TXA, src: ["Wikidata", "https://www.wikidata.org/"], legend: K.legKeys([["#c08bff", "dot", "radio telescope or array"]]),
     layers: [{ id: "tx-scope", codes: ["scope"], color: "#c08bff", r: 3.2 }], lines: txLines("Opened") });
   pointLayer({ id: "radars", file: "transmission", name: "Radar sites", icon: "\ud83d\udef0\ufe0f", group: "Transmission",
     tip: "Weather radars (Environment Canada CanRAD), North Warning System sites, ATC surveillance radars where mapped, and other radar stations (Wikidata, OpenStreetMap). Only places a real source lists as radar \u2014 CFB airfields are not assumed.",

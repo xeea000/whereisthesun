@@ -11,7 +11,7 @@
  *   vendor/lag-o-meter-1.7.0/sw-counter.js reads the worker's own timing entries and
  *   posts them to the page; the page itself reads 0 for every file this worker answers. */
 importScripts("vendor/lag-o-meter-1.7.0/sw-counter.js");
-var BUILD = "opt316"; /* deploy name, read by tools/write-version.js */
+var BUILD = "opt317"; /* deploy name, read by tools/write-version.js */
 self.SUNNY_BUILD = BUILD;
 var CACHE = "sunny-app-1";
 var STATIC = "sunny-static-1";
@@ -112,9 +112,9 @@ var PRECACHE = [
   "flight-time.js?h=5b1635bfde",
   "aurora-dev.js?h=e819e98e39",
   "aurora-top.js?h=d5ed39088c",
-  "sky-layers.js?h=451c8e4038",
+  "sky-layers.js?h=ad5d3881b3",
   "smoke-aq.js?h=d37674260b",
-  "earth-layers.js?h=ab35785427",
+  "earth-layers.js?h=9a4a8b2fec",
   "forest-loss.js?h=aa31418a3a",
   "oil-spills.js?h=b10a57556a",
   "airbursts.js?h=1718b3e931",
@@ -139,7 +139,7 @@ var PRECACHE = [
   "ca-cover.js?h=f8b2a3eb05",
   "badge-kit.js?h=ab2625c33c",
   "canada-static.js?h=cc05dcd59d",
-  "world-layers.js?h=f164109c6c",
+  "world-layers.js?h=41be321251",
   "smell-layers.js?h=bff4ebb332",
   "land-value.js?h=bd46955c96",
   "civic-layers.js?h=0dbed977b1",
@@ -149,12 +149,12 @@ var PRECACHE = [
   "maritime-layers.js?h=d4f4954a1c",
   "places-layers.js?h=d6b2438676",
   "trails.js?h=c3ae034f9e",
-  "outdoor-layers.js?h=7ffedd05aa",
+  "outdoor-layers.js?h=2accd74e2b",
   "mtg-stores.js?h=4a694232e0",
   "parks-ca.js?h=d63d7f7eeb",
   "sky-card.js?h=972efd6399",
   "sats.js?h=161bf9d8b7",
-  "sky-draw.js?h=08c7bd480a",
+  "sky-draw.js?h=cf1b3c44e5",
   "dark-spot.js?h=91ba6ba35e",
   "hover-tips.js?h=a4ec25a0c7",
   "manifest.webmanifest?h=3122f023bd",
