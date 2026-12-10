@@ -63,7 +63,7 @@ var radarTween, radarComp, radarCompOrder, RADAR_COMP_CAP, RADAR_COMP_MAX_SIDE, 
   }
   function windOnGestureStart() {
     if (windGl) return; /* opt70: fixed field, no reseed or refetch on gestures */
-    /* opt59: never carry particles through a zoom/pan — fade out, then clear */
+    /* opt59: never carry particles through a zoom/pan -- fade out, then clear */
     if (!windOn) return;
     windMoving = true;
     windNeedsReseed = true;
@@ -92,7 +92,7 @@ var radarTween, radarComp, radarCompOrder, RADAR_COMP_CAP, RADAR_COMP_MAX_SIDE, 
     if (windField && windFieldCoversView(windField)) {
       seedWindParticles(true);
     }
-    /* refetch (debounced) — draws resume from the new field if the current one didn't cover */
+    /* refetch (debounced) -- draws resume from the new field if the current one didn't cover */
     scheduleWindFieldRefresh(false);
   }
   function startWindAnim() {
@@ -106,7 +106,7 @@ var radarTween, radarComp, radarCompOrder, RADAR_COMP_CAP, RADAR_COMP_MAX_SIDE, 
       if (!windLastTs) windLastTs = ts;
       var elapsed = ts - windLastTs;
       windLastTs = ts;
-      /* opt55: accumulate dt; paint ~24–30fps (cheap) */
+      /* opt55: accumulate dt; paint ~24-30fps (cheap) */
       windAccumMs += elapsed;
       if (windAccumMs >= WIND_FRAME_MS) {
         var dt = Math.min(0.08, windAccumMs / 1000);
@@ -226,7 +226,7 @@ var radarTween, radarComp, radarCompOrder, RADAR_COMP_CAP, RADAR_COMP_MAX_SIDE, 
       dir = windScreenDir(ll.lng, ll.lat, uv.u, uv.v);
       if (!dir) continue;
       speedKmh = uv.speed;
-      /* Screen-space advection: same on-screen pace at every zoom (≈10–90 CSS px/s) */
+      /* Screen-space advection: same on-screen pace at every zoom (~10-90 CSS px/s) */
       pxPerSec = Math.max(10, Math.min(90, 8 + speedKmh * 1.6));
       p.x += dir.x * pxPerSec * dt;
       p.y += dir.y * pxPerSec * dt;
@@ -234,7 +234,7 @@ var radarTween, radarComp, radarCompOrder, RADAR_COMP_CAP, RADAR_COMP_MAX_SIDE, 
         respawnParticle(p);
         continue;
       }
-      /* opt60: visibility slider k∈[0,1] scales length/width/alpha; streak along travel */
+      /* opt60: visibility slider kU+2208[0,1] scales length/width/alpha; streak along travel */
       lengthPx = (10 + 26 * windVisK + Math.min(16, speedKmh * 0.4)) * dpr;
       hx = p.x * dpr;
       hy = p.y * dpr;
@@ -243,7 +243,7 @@ var radarTween, radarComp, radarCompOrder, RADAR_COMP_CAP, RADAR_COMP_MAX_SIDE, 
       lifeFade = 1;
       if (p.age < 0.18) lifeFade = p.age / 0.18;
       else if (p.age > p.life - 0.28) lifeFade = Math.max(0, (p.life - p.age) / 0.28);
-      /* opt60: subtle (k=0) … thick bright near-opaque (k=1); gradient falloff kept */
+      /* opt60: subtle (k=0) ... thick bright near-opaque (k=1); gradient falloff kept */
       maxA = Math.min(1, 0.35 + 0.65 * windVisK + speedKmh / 200) * lifeFade;
       if (maxA < 0.02) continue;
       lwCss = 0.7 + 2.5 * windVisK * windVisK + Math.min(0.8, speedKmh / 60) * (0.4 + 0.6 * windVisK);
@@ -277,11 +277,11 @@ var radarTween, radarComp, radarCompOrder, RADAR_COMP_CAP, RADAR_COMP_MAX_SIDE, 
     saveSetting(WIND_KEY, on ? "1" : "0");
     setWindUi(on);
     if (on) {
-      try { setStatus("Wind on — Open-Meteo particles (subtle streaks; stronger = longer)."); } catch (eS) {}
+      try { setStatus("Wind on \u2014 Open-Meteo particles (subtle streaks; stronger = longer)."); } catch (eS) {}
       fetchWindFieldForView().then((field) => {
         if (!windOn) return;
         if (!field) {
-          try { setStatus("Wind field empty — try again in a moment."); } catch (eEmpty) {}
+          try { setStatus("Wind field empty \u2014 try again in a moment."); } catch (eEmpty) {}
         }
       });
     } else if (/^Wind /.test(statusEl.textContent || "")) {
@@ -291,7 +291,7 @@ var radarTween, radarComp, radarCompOrder, RADAR_COMP_CAP, RADAR_COMP_MAX_SIDE, 
   function bootWindIfNeeded() {
     if (!windOn) return;
     if (toggleWind) toggleWind.checked = true;
-    /* defer fetch until after first paint — don't block boot */
+    /* defer fetch until after first paint -- don't block boot */
     afterMapBasicsReady(() => {
       if (!windOn) return;
       setWindUi(true);
@@ -424,7 +424,7 @@ var radarTween, radarComp, radarCompOrder, RADAR_COMP_CAP, RADAR_COMP_MAX_SIDE, 
     var frame = radarPast[radarIndex];
     var atNow = playheadFrac >= radarSliderMax() - 1e-6 || radarIndex >= radarSliderMax();
     if (timeLabel) {
-      timeLabel.textContent = formatRadarLabel(frame) + (atNow ? " · NOW" : "");
+      timeLabel.textContent = formatRadarLabel(frame) + (atNow ? " \u00b7 NOW" : "");
     }
     rebuildTimeTicks();
   }
@@ -441,7 +441,7 @@ var radarTween, radarComp, radarCompOrder, RADAR_COMP_CAP, RADAR_COMP_MAX_SIDE, 
     stopRadarRefresh();
     if (!radarOn() || tabHidden) return;
     if (isPlaying() || scrubbing) return;
-    /* opt28: parked on a past radar frame — do not jump to latest */
+    /* opt28: parked on a past radar frame -- do not jump to latest */
     if (radarParkedOffNow()) return;
     radarRefreshTimer = setInterval(() => {
       if (!radarOn() || tabHidden) {
@@ -456,10 +456,10 @@ var radarTween, radarComp, radarCompOrder, RADAR_COMP_CAP, RADAR_COMP_MAX_SIDE, 
       fetchAndApplyRadar({ quiet: true });
     }, RADAR_REFRESH_MS);
   }
-  /* opt40/opt42: single radar source — MapLibre raster-fade-duration softens Play setTiles
+  /* opt40/opt42: single radar source -- MapLibre raster-fade-duration softens Play setTiles
    * (opt42 motion lerp is clouds/WMS only; do NOT restore dual RainViewer tile URLs).
-   * opt40: single radar source — MapLibre raster-fade-duration softens Play setTiles
-     without a second live tile URL (dual buffer doubled RainViewer traffic → CORS spam). */
+   * opt40: single radar source -- MapLibre raster-fade-duration softens Play setTiles
+     without a second live tile URL (dual buffer doubled RainViewer traffic -> CORS spam). */
   function setRadarFadeDuration(ms) {
     if (!map || !map.getLayer(RADAR_LAYER)) return;
     var n = Number(ms);
@@ -611,7 +611,7 @@ function sunnyStep11() {
       view: windViewCss()
     };
   };
-  /* === END WIND LINES (opt53–opt56) === */
+  /* === END WIND LINES (opt53-opt56) === */
   /* === BEGIN RAINVIEWER RADAR (opt16) + overlay mode (opt19) + single-buffer fade (opt40) === */
   RADAR_SRC = "radar";
   RADAR_LAYER = "radar";
@@ -632,7 +632,7 @@ function sunnyStep11() {
      (CORS: tilecache sends ACAO:*), then the shared engine tweens them exactly like
      clouds. MapLibre radar layer stays the static/gesture/fallback path. */
   radarTween = null;
-  radarComp = Object.create(null); /* key → {key, canvas, done, pending} */
+  radarComp = Object.create(null); /* key -> {key, canvas, done, pending} */
   radarCompOrder = [];
   RADAR_COMP_CAP = 40;
   RADAR_COMP_MAX_SIDE = 2048;

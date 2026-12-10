@@ -7,7 +7,7 @@
     return loadBeachManifest().then((manifest) => {
       if (manifest.regions && manifest.regions.length) {
         var regs = pickRegionsForBbox(south, north, west, east, 1);
-        return ensureRegionsList(regs, quiet ? null : "Loading beaches for this area…");
+        return ensureRegionsList(regs, quiet ? null : "Loading beaches for this area\u2026");
       }
       return ensureRegionsFor((south + north) / 2, (west + east) / 2, 200);
     });
@@ -54,7 +54,7 @@
         });
     }
     function priorityThenBackground() {
-      dbStatus("Loading beaches for this area…");
+      dbStatus("Loading beaches for this area\u2026");
       return ensureRegionsFor(lat, lon, 150).then((db) => {
         return db || beachDb || [];
       }).catch((err) => {
@@ -62,7 +62,7 @@
         return fromLegacyFull();
       });
     }
-    // Already have some rows (priority loaded) — still fine to resolve; callers that need
+    // Already have some rows (priority loaded) -- still fine to resolve; callers that need
     // more geography uses ensureRegionsFor / ensureRegionsForBbox.
     if (beachDb && beachDb.length) {
       return ensureRegionsFor(lat, lon, 150).then(() => {
@@ -74,7 +74,7 @@
         return ensureRegionsFor(lat, lon, 150).then(() => { return beachDb; });
       });
     }
-    dbStatus("Loading beaches for this area…");
+    dbStatus("Loading beaches for this area\u2026");
     /* Per-region IDB: no full-planet hydrate. Priority fetch + nearby ring. */
     beachDbPromise = idbGetVer().then((ver) => {
       void ver;
@@ -174,7 +174,7 @@
     return { cloud: row.current.cloud_cover, uv: uv, isDay: isDay };
   }
   function wxCacheKey(lat, lon) {
-    /* opt12: shared short-TTL bins ~0.05° for Find / list / hover */
+    /* opt12: shared short-TTL bins ~0.05 deg for Find / list / hover */
     return Math.round(lat * 20) + "," + Math.round(lon * 20);
   }
   function getCachedCurrentWx(lat, lon) {
@@ -218,7 +218,7 @@
       throw err;
     });
   }
-  /* opt26: never res.json() blind — Open-Meteo sometimes returns non-JSON / HTML */
+  /* opt26: never res.json() blind -- Open-Meteo sometimes returns non-JSON / HTML */
   function readJsonSafe(res) {
     if (!res.ok) throw new Error("Open-Meteo HTTP " + res.status);
     return res.text().then((text) => {
@@ -415,7 +415,7 @@
     var m = /^([a-z-]{2,12}):(.+)$/.exec(String(b.wiki));
     var lang = m ? m[1] : "en";
     var t = m ? m[2] : String(b.wiki);
-    return ' · <a href="https://' + lang + ".wikipedia.org/wiki/" + encodeURIComponent(t.replace(/ /g, "_")) + '" target="_blank" rel="noopener">Wikipedia</a>';
+    return ' \u00b7 <a href="https://' + lang + ".wikipedia.org/wiki/" + encodeURIComponent(t.replace(/ /g, "_")) + '" target="_blank" rel="noopener">Wikipedia</a>';
   }
   function popupHtml(b, extra, imgUrl) {
     var lines = [];
@@ -429,7 +429,7 @@
     if (imgUrl) lines.push("<img class=\"thumb\" alt=\"\" src=\"" + escapeHtml(imgUrl) + "\">");
     var osm = /^(node|way|relation)\/\d+$/.test(String(b.id)) ? "https://www.openstreetmap.org/" + b.id : "https://www.openstreetmap.org/";
     lines.push('<div class="pf-src">Source: <a href="' + osm + '" target="_blank" rel="noopener">OpenStreetMap</a>' +
-      ' · cloud <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>' + wikiLink(b) + "</div>");
+      ' \u00b7 cloud <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>' + wikiLink(b) + "</div>");
     lines.push("</div>");
     return lines.join("");
   }
@@ -493,7 +493,7 @@
     });
   }
   /* t419u: a popup never dead-ends: while the weather service is busy it says so and fills itself in when data comes */
-  var BEACH_WX_BUSY = "Weather service busy, retrying…";
+  var BEACH_WX_BUSY = "Weather service busy, retrying\u2026";
   function areaNote(data) {
     if (!data || !data.area) return "";
     return " Estimated from the area forecast" + (data.km ? " " + data.km + " km away" : "") + ".";
@@ -519,7 +519,7 @@
         retryBusy(b, line, false);
       });
     }
-    showPopup(b, [b.lon, b.lat], "Loading forecast…", ""); /* t409u: the card opens at once; the forecast and photo fill in */
+    showPopup(b, [b.lon, b.lat], "Loading forecast\u2026", ""); /* t409u: the card opens at once; the forecast and photo fill in */
     return Promise.all([forecastLine(b), fetchWiki(b)]).then((pair) => {
       if (!openOn(b)) return;
       var wiki = pair[1];

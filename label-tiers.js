@@ -9,7 +9,7 @@
   /* Latin script only: English name first (as the Labels overlay always had), then the Latin form, then the plain name */
   var NAME = ["coalesce", ["get", "name_en"], ["get", "name:latin"], ["get", "name"]];
   var BOLD = ["Noto Sans Bold"], REG = ["Noto Sans Regular"];
-  /* Land area classes by ISO code (km², Natural Earth / CIA World Factbook): xl over 2.5 million, l over 1 million,
+  /* Land area classes by ISO code (km2, Natural Earth / CIA World Factbook): xl over 2.5 million, l over 1 million,
    * m over 230,000, xs under 25,000; every other country is s. The tiles carry a rank but no area. */
   var AREA = {
     xl: ["RU", "CA", "US", "CN", "BR", "AU", "IN", "AR", "KZ"],
@@ -74,7 +74,7 @@
     { id: "city", min: 6, rank: "city", font: REG, filter: ["all", cls(["city"]), notCap, rank(">", 3)] },
     { id: "town", min: 8, rank: "town", font: REG, filter: ["all", cls(["town"]), ["!", cap(4)]] },
     { id: "village", min: 11, rank: "village", font: REG, filter: cls(["village"]) },
-    /* every other place class (hamlets, suburbs, neighbourhoods, localities…) only close in */
+    /* every other place class (hamlets, suburbs, neighbourhoods, localities...) only close in */
     { id: "hamlet", min: 12, rank: "hamlet", font: REG,
       filter: ["!", cls(["continent", "country", "state", "province", "city", "town", "village"])] }
   ];
@@ -91,7 +91,7 @@
     "ON Ontario|PE Prince Edward Island|QC Quebec|SK Saskatchewan|YT Yukon").split("|").map((x) => { return [x.slice(3), x.slice(0, 2)]; });
   var CODE_FIELD = ["match", ["coalesce", ["get", "name_en"], ["get", "name"]]].concat(...CODES, [NAME]);
   function codeOf(n) { var c = CODES.find((x) => { return x[0] === n; }); return c ? c[1] : null; }
-  /* t396u: a second label spot for the regions over 900,000 km² (Nunavut, Quebec, Northwest Territories, Ontario, Alaska,
+  /* t396u: a second label spot for the regions over 900,000 km2 (Nunavut, Quebec, Northwest Territories, Ontario, Alaska,
    * British Columbia), whose one tile label sits far from where people live. Fixed points, drawn only while the tile
    * label point (main) is off screen, so one name shows at a time. [name, spot lon, lat, main lon, lat] */
   var SPOTS = [["Ontario", -79.5, 44.5, -86, 50], ["Quebec", -72.6, 46.6, -71.8, 52.5], ["British Columbia", -121.5, 50.2, -125, 55],
@@ -236,8 +236,8 @@
     K.mapBrightness.onChange(() => { repaint(); });
   }
   /* t390u: one credit line for the OpenFreeMap tiles, with links, shown behind the map's "i" button */
-  var OFM_CREDIT = '<a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> · ' +
-    '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>';
+  var OFM_CREDIT = '<a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> \u00b7 ' +
+    '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">\u00a9 OpenStreetMap</a>';
   window.SunnyLabelTiers = { OFM_CREDIT: OFM_CREDIT, TIERS: TIERS, RANKS: RANKS, SIZE: SIZE, PAL: PAL, AREA: AREA, ROAD_DIM: ROAD_DIM,
     STREET_MIN: STREET_MIN, ids: ids, add: add, theme: theme, restyle: restyle, repaint: repaint, colourOf: colourOf, sizeAt: sizeAt,
     textSize: textSize, sizeKey: sizeKey, codeOf: codeOf, SPOTS: SPOTS, mode: () => { return mode; } };

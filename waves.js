@@ -3,7 +3,7 @@
  * Viewport grid densifies with zoom. Sample points are pre-filtered with a small Natural Earth
  * water mask (data/wave-water-mask.json) and post-filtered by returned-cell distance and elevation
  * so dry land never gets an arrow (Great Lakes stay via the lakes bits). Place on the request
- * sample when it is water — Open-Meteo elev is for the request, and the nearest marine cell can
+ * sample when it is water -- Open-Meteo elev is for the request, and the nearest marine cell can
  * sit on land. Up to 300 spots per request, even sample, one-hour cache. Gap: model, not breaks. */
 (() => {
   "use strict";
@@ -188,7 +188,7 @@
           "circle-radius": K.markerScale.bind(map, "wave-dot", "circle-radius",
             ["interpolate", ["linear"], ["get", "h"], 0, 10, 6, 18]) } }, K.before(map));
         map.addLayer({ id: "wave-arrow", type: "symbol", source: "waves",
-          layout: { "text-field": "▲", "text-font": ["Noto Sans Regular"],
+          layout: { "text-field": "\u25b2", "text-font": ["Noto Sans Regular"],
             "text-size": K.markerScale.bind(map, "wave-arrow", "text-size", sizeBase, { layout: true }),
             "text-rotate": ["get", "r"],
             "text-allow-overlap": true, "text-ignore-placement": true, "text-rotation-alignment": "map" },
@@ -198,9 +198,9 @@
     K.vis(map, IDS, on);
     if (on) { ensureMask(); fetchView(map); }
   };
-  L.add({ id: "waves", name: "Waves and surf", icon: "🌊", group: "Ocean", taps: ["wave-dot"], dflt: true, apply: apply,
+  L.add({ id: "waves", name: "Waves and surf", icon: "\ud83c\udf0a", group: "Ocean", taps: ["wave-dot"], dflt: true, apply: apply,
     legend: K.legKeys(RAMP.map((r) => { return [r[1], "line", r[2]]; })) +
-      '<span class="ls-k">▲ travel direction · bigger = taller · water only</span>',
+      '<span class="ls-k">\u25b2 travel direction \u00b7 bigger = taller \u00b7 water only</span>',
     tip: "Wave height, period and direction now (Open-Meteo Marine). Ocean and large lakes only; densifies as you zoom",
     attach: (map, on) => {
       var hw = (window.SunnyHoverName = window.SunnyHoverName || {});
@@ -214,7 +214,7 @@
       });
       map.on("click", "wave-dot", (e) => {
         var p = e.features[0].properties, t = text(p);
-        var note = "Model value for this water cell (" + stepOf(map.getZoom()) + "° grid), kept for an hour";
+        var note = "Model value for this water cell (" + stepOf(map.getZoom()) + "\u00b0 grid), kept for an hour";
         K.show(map, e.lngLat, t[0], [t[1], note], ["Open-Meteo Marine", "https://open-meteo.com/en/docs/marine-weather-api"]);
       });
       apply(map, on);

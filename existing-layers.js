@@ -57,18 +57,18 @@
     def.set = ctl.set;
     L.add(def);
   }
-  row({ id: "wind", name: "Wind", icon: "💨", group: "Weather", tip: "Wind lines from Open-Meteo, current wind only: they hide while Play runs and do not follow the timeline" }, checkbox("toggle-wind"));
-  row({ id: "skyglow", name: "Dark sky", icon: "🌌", group: "Sky & Space", tip: "NASA Black Marble night lights from 2016 (VIIRS): dark = dark sky" }, saved("sunny-skyglow", "SunnySkyGlow"));
-  row({ id: "observatories", name: "Observatories", icon: "🔭", group: "Sky & Space", tip: "Telescopes, detectors, dark-sky places and stargazing sites",
+  row({ id: "wind", name: "Wind", icon: "\ud83d\udca8", group: "Weather", tip: "Wind lines from Open-Meteo, current wind only: they hide while Play runs and do not follow the timeline" }, checkbox("toggle-wind"));
+  row({ id: "skyglow", name: "Dark sky", icon: "\ud83c\udf0c", group: "Sky & Space", tip: "NASA Black Marble night lights from 2016 (VIIRS): dark = dark sky" }, saved("sunny-skyglow", "SunnySkyGlow"));
+  row({ id: "observatories", name: "Observatories", icon: "\ud83d\udd2d", group: "Sky & Space", tip: "Telescopes, detectors, dark-sky places and stargazing sites",
     kids: [["scope", "Telescopes"], ["detector", "Detectors"], ["darksky", "Dark Sky Reserves & Parks"], ["stargaze", "Stargazing sites"]].map((k) => {
       return { id: "observatories-" + k[0], name: k[1], dflt: true }; }),
     kidSet: () => { if (window.SunnyObservatories) window.SunnyObservatories.refresh(); } }, saved("sunny-observatories", "SunnyObservatories"));
-  row({ id: "craters", name: "Impact craters", icon: "☄️", group: "Earth", tip: "Confirmed impact structures at true size" }, saved("sunny-craters", "SunnyCraters"));
+  row({ id: "craters", name: "Impact craters", icon: "\u2604\ufe0f", group: "Earth", tip: "Confirmed impact structures at true size" }, saved("sunny-craters", "SunnyCraters"));
   /* t384u: Find beaches, All beaches and Sunny only are the same elements the search code wires up (app-core.js),
    * moved from their hidden holder into this row's controls. The panel rebuilds every row when layers
    * register, so the block is held here and put into each new row. */
   var finder = null;
-  row({ id: "beaches", name: "Beaches", icon: "🏖️", group: "Outdoors", taps: ["beaches-fill", "beaches-line", "beaches-dot", "beaches-sun"], tip: "Find beaches near you, sunny ones first unless Sunny only is off", open: true,
+  row({ id: "beaches", name: "Beaches", icon: "\ud83c\udfd6\ufe0f", group: "Outdoors", taps: ["beaches-fill", "beaches-line", "beaches-dot", "beaches-sun"], tip: "Find beaches near you, sunny ones first unless Sunny only is off", open: true,
     controls: (host) => {
       var f = finder = finder || box("beach-find");
       if (!f) return;
@@ -84,7 +84,7 @@
       else t.hide();
     }
   });
-  row({ id: "crown", name: "Crown Land (Ontario)", icon: "🌲", group: "Outdoors", tip: "Ontario Crown land, LIO open data" }, {
+  row({ id: "crown", name: "Crown Land (Ontario)", icon: "\ud83c\udf32", group: "Outdoors", tip: "Ontario Crown land, LIO open data" }, {
     get: () => { return !!(window.SunnyCrownLand && window.SunnyCrownLand.isOn()); },
     set: (on) => { if (window.SunnyCrownLand) window.SunnyCrownLand.set(on); }
   });

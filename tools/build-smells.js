@@ -34,7 +34,7 @@ const near = (lat, lon, km, code) => {
   return false;
 };
 const put = (lat, lon, code) => { const k = Math.round(lat * 50) + "," + Math.round(lon * 50); (grid[k] = grid[k] || []).push([lat, lon, code]); };
-const cut = (s, n) => { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
+const cut = (s, n) => { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "\u2026" : s; };
 const items = [];
 /* named places first, so the one kept of a pair is the one with a name */
 JSON.parse(fs.readFileSync(OSMF, "utf8")).sort((a, b) => { return (b[3] ? 1 : 0) - (a[3] ? 1 : 0); }).forEach((r) => {

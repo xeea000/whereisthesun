@@ -9,10 +9,10 @@
   /* t406u: Stinky map (tools/osm-smells.py, tools/build-smells.js): smell sources from OpenStreetMap in Canada and Wikidata worldwide,
    * each type with a typical strength (1 to 5) given by its type, not measured. Downwind plumes: a fan from each source drawn on the map
    * toward where the current Open-Meteo wind (SunnyWindField) carries it, longer for stronger types and fainter with distance */
-  var SMELL = [["landfill", "Landfill or dump", "🗑️", "#a1887f", 4], ["sewage", "Sewage or wastewater plant", "💩", "#8d6e63", 3],
-    ["manure", "Pig barn, feedlot or manure store", "🐖", "#c0ca33", 4], ["pulp", "Pulp or paper mill", "🏭", "#90a4ae", 5],
-    ["meat", "Slaughterhouse, rendering, fish plant or tannery", "🥩", "#e57373", 4], ["refinery", "Oil refinery or chemical plant", "🛢️", "#ffb300", 3],
-    ["compost", "Compost site", "🍂", "#8bc34a", 2], ["sulphur", "Fumarole or sulphur spring", "🥚", "#fff176", 3]];
+  var SMELL = [["landfill", "Landfill or dump", "\ud83d\uddd1\ufe0f", "#a1887f", 4], ["sewage", "Sewage or wastewater plant", "\ud83d\udca9", "#8d6e63", 3],
+    ["manure", "Pig barn, feedlot or manure store", "\ud83d\udc16", "#c0ca33", 4], ["pulp", "Pulp or paper mill", "\ud83c\udfed", "#90a4ae", 5],
+    ["meat", "Slaughterhouse, rendering, fish plant or tannery", "\ud83e\udd69", "#e57373", 4], ["refinery", "Oil refinery or chemical plant", "\ud83d\udee2\ufe0f", "#ffb300", 3],
+    ["compost", "Compost site", "\ud83c\udf42", "#8bc34a", 2], ["sulphur", "Fumarole or sulphur spring", "\ud83e\udd5a", "#fff176", 3]];
   var POWER = {};
   SMELL.forEach((s) => { POWER[s[0]] = s[4]; });
   var PLUME_Z = 8, PLUME_MAX = 300;
@@ -53,16 +53,16 @@
     /* wind tiles still on their way: look again shortly */
     if (miss && !plumeWait) plumeWait = setTimeout(() => { plumeWait = 0; plumes(map); }, 2500);
   }
-  var SMA = 'Smells: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>, ' +
+  var SMA = 'Smells: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">\u00a9 OpenStreetMap</a>, ' +
     '<a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a>, wind <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>';
-  pointLayer({ id: "smells", file: "smells", name: "Stinky map", icon: "👃", group: "Human impact", kids: true,
+  pointLayer({ id: "smells", file: "smells", name: "Stinky map", icon: "\ud83d\udc43", group: "Human impact", kids: true,
     tip: "Landfills, sewage plants, pig barns and manure stores, pulp mills, slaughterhouses, refineries, compost sites and sulphur springs, " +
       "with a rough downwind smell plume from the current wind (OpenStreetMap in Canada, Wikidata worldwide)",
     attrib: SMA, src: ["OpenStreetMap (ODbL)", "https://www.openstreetmap.org/"], srcOf: ancSrc,
     title: (r) => { return r.name || "Smell source"; },
-    layers: SMELL.map((s) => { return { id: "smell-" + s[0], codes: [s[0]], color: s[3], emoji: s[2], name: s[1] + " · " + "●".repeat(s[4]) }; }),
+    layers: SMELL.map((s) => { return { id: "smell-" + s[0], codes: [s[0]], color: s[3], emoji: s[2], name: s[1] + " \u00b7 " + "\u25cf".repeat(s[4]) }; }),
     foot: () => {
-      return '<div class="ls-row"><small>● strength is typical for the type, estimated, not measured. Plumes (zoom ' + PLUME_Z +
+      return '<div class="ls-row"><small>\u25cf strength is typical for the type, estimated, not measured. Plumes (zoom ' + PLUME_Z +
         " and in) are a rough guide: they point where the current wind blows, longer for stronger types and in stronger wind, " +
         "rounder in calm air, and fade with distance; real smells depend on the day</small></div>";
     },

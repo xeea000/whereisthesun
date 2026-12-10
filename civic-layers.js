@@ -18,7 +18,7 @@
     return "Provincial, state or district capital";
   };
   WK.pointLayer({
-    id: "capitals", file: "capitals", name: "Capitals", icon: "⭐", group: "Civic", kids: true,
+    id: "capitals", file: "capitals", name: "Capitals", icon: "\u2b50", group: "Civic", kids: true,
     tip: "National capitals, and capitals of provinces, states, districts and other first-level divisions (Natural Earth and Wikidata)",
     attrib: 'Capitals: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a>, ' +
       '<a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a>',
@@ -28,8 +28,8 @@
       return ["Natural Earth populated places", "https://www.naturalearthdata.com/"];
     },
     layers: [
-      { id: "cap-nat", codes: ["nat"], color: "#f0c020", emoji: "⭐", name: "National capitals" },
-      { id: "cap-adm1", codes: ["adm1"], color: "#5eb4d6", emoji: "🏙️", name: "Provincial & state capitals" }
+      { id: "cap-nat", codes: ["nat"], color: "#f0c020", emoji: "\u2b50", name: "National capitals" },
+      { id: "cap-adm1", codes: ["adm1"], color: "#5eb4d6", emoji: "\ud83c\udfd9\ufe0f", name: "Provincial & state capitals" }
     ],
     title: (r) => { return r.name || "Capital"; },
     lines: (r, k) => { return [role(r, k), popFmt(r.pop), WK.wikiLine(r)]; }
@@ -108,12 +108,12 @@
     if (on) keepLow(map);
   }
   L.add({
-    id: ID, name: "Population density", icon: "🌡️", group: "Civic", dflt: false, taps: [LYR],
+    id: ID, name: "Population density", icon: "\ud83c\udf21\ufe0f", group: "Civic", dflt: false, taps: [LYR],
     tip: "People per square kilometre worldwide, 2020, from the European Commission's GHSL GHS-POP 1 km grid",
     apply: apply,
     legend: () => {
       return K.legRamp(GRAD, "1", "100", "10,000+") +
-        '<div class="ls-row"><small>People per km² in 2020, log colour scale. GHSL GHS-POP R2023A, 1 km cells, European Commission, CC BY 4.0. ' +
+        '<div class="ls-row"><small>People per km\u00b2 in 2020, log colour scale. GHSL GHS-POP R2023A, 1 km cells, European Commission, CC BY 4.0. ' +
         "The picture is that grid averaged to about 10 km at the equator.</small></div>";
     },
     attach: (map, on) => {
@@ -126,7 +126,7 @@
   });
   window.SunnyTapValue = Object.assign(window.SunnyTapValue || {}, {
     popdens: () => {
-      return "People per km² in 2020, from GHSL GHS-POP (1 km grid, shown at about 10 km here)";
+      return "People per km\u00b2 in 2020, from GHSL GHS-POP (1 km grid, shown at about 10 km here)";
     }
   });
 })();

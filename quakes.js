@@ -64,7 +64,7 @@
       (K.magnitude ? K.magnitude.legend("quakes") : "") +
       '<div class="ls-row"><small>Bigger dot = bigger magnitude</small></div>';
   };
-  L.add({ id: "quakes", name: "Earthquakes since 1900", icon: "🌋", group: "Earth", taps: ["quake-old"], dflt: true, apply: histApply, legend: legend,
+  L.add({ id: "quakes", name: "Earthquakes since 1900", icon: "\ud83c\udf0b", group: "Earth", taps: ["quake-old"], dflt: true, apply: histApply, legend: legend,
     tip: "Every magnitude 6.5 or bigger earthquake since 1900 (USGS), sized by magnitude, coloured by depth",
     attach: (map, on) => {
       map.on("idle", () => { if (L.isOn("quakes") && !map.getLayer("quake-old")) histApply(map, true); });
@@ -100,7 +100,7 @@
       K.vis(map, ["quake-new"], L.isOn("quakeslive"));
     }).catch(() => { liveAt = 0; });
   };
-  L.add({ id: "quakeslive", name: "Earthquakes this week", icon: "📳", group: "Earth", taps: ["quake-new"], dflt: true, apply: liveApply,
+  L.add({ id: "quakeslive", name: "Earthquakes this week", icon: "\ud83d\udcf3", group: "Earth", taps: ["quake-new"], dflt: true, apply: liveApply,
     legend: K.legKeys([["#ff1744", "dot", "last 24 hours"], ["#ff9100", "dot", "last 7 days"]]),
     tip: "Magnitude 4.5 and up in the past week, live from USGS, refreshed every 30 minutes at most",
     attach: (map, on) => {

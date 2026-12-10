@@ -58,7 +58,7 @@
   var srcOf = (m, sid) => {
     var s = m.getSource(sid), a = (s && (s.attribution || (s._options && s._options.attribution))) || "";
     var lk = /<a[^>]*href="([^"]+)"[^>]*>([^<]*)<\/a>/.exec(a);
-    if (lk) return [lk[2].replace(/^©\s*/, "") || "Source", lk[1]];
+    if (lk) return [lk[2].replace(/^\u00a9\s*/, "") || "Source", lk[1]];
     var txt = String(a).replace(/<[^>]+>/g, "").trim();
     return txt ? txt : null;
   };
@@ -132,7 +132,7 @@
     });
     return n;
   };
-  var GENERIC = /^<div class="pf-src">(Dropped pin|Loading forecast…)<\/div>$/;
+  var GENERIC = /^<div class="pf-src">(Dropped pin|Loading forecast\u2026)<\/div>$/;
   /* a layer with its own click handler opens its own card, at times after a download: wait longer before stepping in */
   var ownClick = (m, lid) => ((m._delegatedListeners && m._delegatedListeners.click) || []).some((x) => x.layers && x.layers.indexOf(lid) >= 0);
   var onTap = (m, e) => {

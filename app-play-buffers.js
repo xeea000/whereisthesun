@@ -64,7 +64,7 @@ var swGateOpen, swGateUrl, cloudTweenSource;
       var isoN = cloudTimes[clampIndex(idx)];
       if (!isoN) return;
       var metaN = gibsWmsHiResMeta(isoN, sunnyApp_origin ? sunnyApp_origin.lon : null);
-      /* Already cached or in-flight — free */
+      /* Already cached or in-flight -- free */
       if ((playHiResCache[metaN.key] && playHiResCache[metaN.key].ok) || playHiResPending[metaN.key]) return;
       /* opt51: while playing, never let hi-res exceed soft concurrency (cap 2) */
       if (playAnimating && countHiResPending() >= 2) return;
@@ -127,7 +127,7 @@ var swGateOpen, swGateUrl, cloudTweenSource;
       }
       return;
     }
-    /* opt26/opt27: only restore GIBS here — never force-show iem (hires via applyHires) */
+    /* opt26/opt27: only restore GIBS here -- never force-show iem (hires via applyHires) */
     if (m.getLayer(GIBS_LAYER)) {
       try { m.setLayoutProperty(GIBS_LAYER, "visibility", "visible"); } catch (eG) {}
       applyCloudPaint(GIBS_LAYER, gibsEffectiveOpacity());
@@ -172,8 +172,8 @@ var swGateOpen, swGateUrl, cloudTweenSource;
       var el = statusEl || document.getElementById("status");
       if (!el) return;
       var cur = el.textContent || "";
-      if (cur === "Downloading cloud frame…" || cur === "Blending frames…" ||
-          cur === "Caching cloud frames…") {
+      if (cur === "Downloading cloud frame\u2026" || cur === "Blending frames\u2026" ||
+          cur === "Caching cloud frames\u2026") {
         setStatus("");
         cachingFramesHint = false;
       }
@@ -191,12 +191,12 @@ var swGateOpen, swGateUrl, cloudTweenSource;
     }
   }
   function showDownloadingHint(show) {
-    /* opt43: only for slow WMS download/decode — never for flow compute */
+    /* opt43: only for slow WMS download/decode -- never for flow compute */
     if (show && !loadingFrameHint) {
       loadingFrameHint = true;
       blendingFrameHint = false;
       if (blendingHintTimer) { clearTimeout(blendingHintTimer); blendingHintTimer = 0; }
-      setStatus("Downloading cloud frame…");
+      setStatus("Downloading cloud frame\u2026");
     } else if (!show && loadingFrameHint) {
       loadingFrameHint = false;
       clearPlayFrameStatusIfOurs();
@@ -210,7 +210,7 @@ var swGateOpen, swGateUrl, cloudTweenSource;
       blendingHintTimer = 0;
       if (!playMotionActive || loadingFrameHint) return;
       blendingFrameHint = true;
-      setStatus("Blending frames…");
+      setStatus("Blending frames\u2026");
     }, BLEND_HINT_MS);
   }
   function clearBlendingHint() {
@@ -255,7 +255,7 @@ var swGateOpen, swGateUrl, cloudTweenSource;
   }
   /* opt167: only ask GIBS for tiles inside the satellite's view disk (outside it every tile is a 404) */
   function gibsBounds(url) {
-    return /GOES-West/.test(url) ? [-180, -81, -56, 81] : [-156, -81, -20, 81]; /* east of -20° Meteosat (msg-clouds.js) has the better view */
+    return /GOES-West/.test(url) ? [-180, -81, -56, 81] : [-156, -81, -20, 81]; /* east of -20 deg Meteosat (msg-clouds.js) has the better view */
   }
   function rebuildStaticGibs(url) {
     var m = cloudTargetMap();
@@ -302,7 +302,7 @@ var swGateOpen, swGateUrl, cloudTweenSource;
           return true;
         }
       } catch (eCur) {}
-      /* NEVER clearTiles on the visible source — accept brief stale tiles. */
+      /* NEVER clearTiles on the visible source -- accept brief stale tiles. */
       src.setTiles([url]);
       lastGibsUrl = url;
       applyCloudPaint(GIBS_LAYER, gibsEffectiveOpacity());
@@ -332,7 +332,7 @@ var swGateOpen, swGateUrl, cloudTweenSource;
   function presentStaticGibsNow(url) {
     var m = cloudTargetMap();
     if (!m || tabHidden) return Promise.resolve(false);
-    /* opt203: Clouds off — keep prior source if any, but do not fetch GIBS tiles */
+    /* opt203: Clouds off -- keep prior source if any, but do not fetch GIBS tiles */
     if (overlayNone) {
       try { setMapLibreCloudsHidden(true); } catch (eHide) {}
       return Promise.resolve(true);
@@ -346,7 +346,7 @@ var swGateOpen, swGateUrl, cloudTweenSource;
       restackCloudRasters();
       return Promise.resolve(true);
     }
-    /* opt50: fade-in over pop — keep prior tiles visible; MapLibre raster-fade softens new tiles */
+    /* opt50: fade-in over pop -- keep prior tiles visible; MapLibre raster-fade softens new tiles */
     var targetOp = gibsEffectiveOpacity();
     try {
       m.setPaintProperty(GIBS_LAYER, "raster-fade-duration", HI_RES_FADE_MS);
@@ -461,13 +461,13 @@ var swGateOpen, swGateUrl, cloudTweenSource;
     } catch (eClr) {}
   }
   function cancelPlayFade() {
-    /* Hard cancel — hides canvas (exit/gesture/scrub). */
+    /* Hard cancel -- hides canvas (exit/gesture/scrub). */
     cancelPlayFadeRafOnly();
     try { hideMotionCanvas(); } catch (eMot) {}
     playCanvasSession = false;
   }
   function cancelPlayFadeKeepCanvas() {
-    /* opt46: between Play segments — stop RAF but keep last motion frame up. */
+    /* opt46: between Play segments -- stop RAF but keep last motion frame up. */
     cancelPlayFadeRafOnly();
   }
   function clearPlayBufFilter(el) {
@@ -475,7 +475,7 @@ var swGateOpen, swGateUrl, cloudTweenSource;
     try { el.style.filter = ""; } catch (eF) {}
   }
   /* --- opt41/opt42 motion lerp (optical flow warp + pixel blend) --- */
-  /* opt59: size Play canvases to the element's CSS box × DPR (sane cap) — never flow res */
+  /* opt59: size Play canvases to the element's CSS box x DPR (sane cap) -- never flow res */
   function ensureMotionCanvas(layer) {
     if (!layer) return null;
     var c = layer.querySelector(".cloud-play-motion");
@@ -531,7 +531,7 @@ var swGateOpen, swGateUrl, cloudTweenSource;
     return c;
   }
   function settleMotionToFront() {
-    /* opt46: on Pause/stop — park final frame on the front <img>, then hide canvas. */
+    /* opt46: on Pause/stop -- park final frame on the front <img>, then hide canvas. */
     var targetOp = gibsEffectiveOpacity();
     var front = playBufEl(playFrontBuf);
     var iso = cloudTimes.length ? cloudTimes[clampIndex(cloudIndex)] : null;
@@ -589,7 +589,7 @@ var swGateOpen, swGateUrl, cloudTweenSource;
     var c = motionCanvasEl();
     if (!c) return null;
     if (cloudTween && cloudTween.renderer.canvas() !== c && c.isConnected) {
-      /* canvas replaced (e.g. layer rebuilt) — rebuild renderer on the new element */
+      /* canvas replaced (e.g. layer rebuilt) -- rebuild renderer on the new element */
       cloudTween = null;
     }
     if (!cloudTween) {
@@ -620,7 +620,7 @@ function sunnyStep04() {
    * controls the page, so it keeps them and the next visit does not download them again. */
   swGateOpen = false;
   swGateUrl = null;
-  /* Cloud source adapter — the ONLY cloud-specific part of animation. */
+  /* Cloud source adapter -- the ONLY cloud-specific part of animation. */
   cloudTweenSource = {
     channel: "cloud",
     cols: 4,

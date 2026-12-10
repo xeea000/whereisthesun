@@ -5,7 +5,7 @@
  * Environment Canada CanRAD list (Wikipedia coords); North Warning System active sites
  * (Wikipedia); OpenStreetMap Canada radar towers (tower:type=radar etc.).
  * Usage: node tools/build-radars.js
- * Does NOT invent CFB radars — only sites with a real source. */
+ * Does NOT invent CFB radars -- only sites with a real source. */
 const fs = require("fs");
 const path = require("path");
 const { split } = require("./split-points.js");
@@ -91,7 +91,7 @@ const isMil = (s) => {
 };
 const isWx = (s) => {
   const t = [s.kind, s.name, s.operator].join(" ");
-  return /weather|meteorolog|météorolog|CanRAD|Environment and Climate Change|EC /i.test(t) || s.src === "canrad" || s.wx_hint;
+  return /weather|meteorolog|m\u00e9t\u00e9orolog|CanRAD|Environment and Climate Change|EC /i.test(t) || s.src === "canrad" || s.wx_hint;
 };
 const rowOf = (s) => COLS.split(",").map((k) => (s[k] == null ? "" : s[k]));
 const near = (a, b, km) => {
@@ -136,7 +136,7 @@ const main = async () => {
   radars = dedupe(radars, 2.5);
   const items = radars.map((s) => {
     const mil = isMil(s);
-    /* weather stays civil even if name mentions CFB Cold Lake weather radar — those are EC */
+    /* weather stays civil even if name mentions CFB Cold Lake weather radar -- those are EC */
     const code = mil && !isWx(s) ? "radarm" : "radar";
     if (mil && !isWx(s) && !/military/i.test(s.kind)) s.kind = "military radar station";
     if (isWx(s) && !/weather/i.test(s.kind)) s.kind = "weather radar";

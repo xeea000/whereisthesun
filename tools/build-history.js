@@ -91,7 +91,7 @@ const main = async () => {
   console.error("ca castles", await batched(ccls, "?i wdt:P17 wd:Q16.", 0, band));
   console.error("ca sites", await batched(scls, "?i wdt:P17 wd:Q16.", 0, "site"));
   console.error("ca nhs", await rows("?i wdt:P1435 wd:Q1568567. OPTIONAL{?i wdt:P31 ?k}", 0, "nhsca"));
-  Object.values(by).filter((b) => { return b.code === "nhsca"; }).forEach((b) => { b.kind = "National Historic Site of Canada" + (b.kind ? " · " + b.kind : ""); });
+  Object.values(by).filter((b) => { return b.code === "nhsca"; }).forEach((b) => { b.kind = "National Historic Site of Canada" + (b.kind ? " \u00b7 " + b.kind : ""); });
   const items = Object.values(by);
   const c = {};
   items.forEach((s) => { c[s.code] = (c[s.code] || 0) + 1; });

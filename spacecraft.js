@@ -14,9 +14,9 @@
   var ATTRIB = 'Spacecraft debris: curated from NASA / ESA / Roscosmos / government reentry & accident reports (approximate fields labelled)';
   var R_EARTH = 6371;
   function yearLabel() {
-    if (yearMin === Y0 && yearMax === Y1) return Y0 + "–" + Y1;
+    if (yearMin === Y0 && yearMax === Y1) return Y0 + "\u2013" + Y1;
     if (yearMin === yearMax) return String(yearMin);
-    return yearMin + "–" + yearMax;
+    return yearMin + "\u2013" + yearMax;
   }
   function setYearRange(lo, hi, silent) {
     lo = Math.max(Y0, Math.min(Y1, lo | 0));
@@ -221,7 +221,7 @@
   }
   loadYearRange();
   L.add({
-    id: "spacecraft", name: "Spacecraft & debris", icon: "🛰️", group: "Sky & Space",
+    id: "spacecraft", name: "Spacecraft & debris", icon: "\ud83d\udef0\ufe0f", group: "Sky & Space",
     dflt: false, taps: [DOT, FILL, LINE],
     tip: "Documented spacecraft reentries, breakups, and debris fields. Rings are approximate published recovery scales when known",
     legend: K.legKeys([

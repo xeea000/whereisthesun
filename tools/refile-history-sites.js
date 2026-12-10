@@ -16,7 +16,7 @@ var COLS = "name,kind,year,country,qid,wiki,osm";
 var NOW = new Date().getFullYear();
 function cut(s, n) {
   s = String(s || "").replace(/\s+/g, " ").trim();
-  return s.length > n ? s.slice(0, n - 1) + "…" : s;
+  return s.length > n ? s.slice(0, n - 1) + "\u2026" : s;
 }
 function band(y) {
   if (y === "" || y == null || !isFinite(+y)) return "cnone";
@@ -121,7 +121,7 @@ function classify(code, kind, name, tags) {
   if (h === "castle" || /^(motte|bastle)$/.test(st) || /tower house|motte|bastle|peel tower|gatehouse fort/.test(b) ||
       /\bcastles?\b/.test((kind || "")) || /^castle\b|\bcastle$/.test((name || "").toLowerCase())) {
     return { code: band(parseYear(t.start_date || t["building:start_date"] || "")),
-      kind: (t.castle_type ? "castle · " + t.castle_type : (st === "motte" ? "motte" : "castle")).replace(/_/g, " ") };
+      kind: (t.castle_type ? "castle \u00b7 " + t.castle_type : (st === "motte" ? "motte" : "castle")).replace(/_/g, " ") };
   }
   if (h === "church" || (t.amenity === "place_of_worship" && /church|kirk/.test(b) && !/chapel|abbey|priory/.test(b)) ||
       /\b(parish church|\bkirk\b|old kirk|church of)\b/.test(b)) {
@@ -256,7 +256,7 @@ function main() {
     if (cl.drop) { tallies.dropDupeLayer++; byFrom["drop:" + cl.drop] = (byFrom["drop:" + cl.drop] || 0) + 1; return; }
     if (cl.code !== it.code) {
       tallies.refile++;
-      byFrom[(it.code || "site") + "→" + cl.code] = (byFrom[(it.code || "site") + "→" + cl.code] || 0) + 1;
+      byFrom[(it.code || "site") + "\u2192" + cl.code] = (byFrom[(it.code || "site") + "\u2192" + cl.code] || 0) + 1;
     } else tallies.keep++;
     var year = it.year;
     if (tags && (year === "" || year == null)) year = parseYear(tags.start_date || tags["building:start_date"] || "");

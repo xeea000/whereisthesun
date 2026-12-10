@@ -59,10 +59,10 @@
     if (p.rc === 2) rows.unshift("Recent eruption, ended " + ymd(p.rd) + " (GVP records as of " + built + ")");
     if (p.vei >= 0) rows.push("Biggest known eruption: VEI " + p.vei);
     if (p.n > 0) rows.push(p.n + " eruptions since 1500");
-    if (p.due >= 0) rows.push("Time since last ÷ average gap: " + p.due + (p.due >= 1 ? " (past its average gap; rough, not a forecast)" : ""));
+    if (p.due >= 0) rows.push("Time since last \u00f7 average gap: " + p.due + (p.due >= 1 ? " (past its average gap; rough, not a forecast)" : ""));
     K.show(map, e.lngLat, p.name, rows, ["Smithsonian GVP", "https://volcano.si.edu/volcano.cfm?vn=" + p.vn]);
   };
-  L.add({ id: "volcanoes", name: "Volcanoes", icon: "🌋", group: "Earth", taps: ["volc-dot"], dflt: true, apply: apply,
+  L.add({ id: "volcanoes", name: "Volcanoes", icon: "\ud83c\udf0b", group: "Earth", taps: ["volc-dot"], dflt: true, apply: apply,
     tip: "Volcanoes active in the last 12,000 years (Smithsonian GVP), coloured by last eruption (magenta: erupting or erupted in the 12 months " +
       "before the data build), sized by biggest eruption",
     legend: () => {
@@ -74,13 +74,13 @@
       map.on("click", "volc-dot", (e) => { card(map, e); });
       apply(map, on);
     } });
-  L.add({ id: "volcdue", name: "Volcanoes past their average gap", icon: "⏰", group: "Earth", taps: ["volc-due"], dflt: true, apply: dueApply,
+  L.add({ id: "volcdue", name: "Volcanoes past their average gap", icon: "\u23f0", group: "Earth", taps: ["volc-due"], dflt: true, apply: dueApply,
     tip: "Rough: years since the last eruption divided by the average gap since 1500, for volcanoes with 5+ eruptions since then. Not a forecast",
     legend: K.legKeys([["#ffe066", "dot", "1 to 2 times its average gap"], ["#ff9f1c", "dot", "2 to 5 times"], ["#e63946", "dot", "over 5 times"]]) +
       '<div class="ls-row"><small>Rough ratio, not a forecast</small></div>',
     attach: (map, on) => {
       map.on("click", "volc-due", (e) => { card(map, e); });
-      (window.SunnyHoverName = window.SunnyHoverName || {})["volc-due"] = (f) => Promise.resolve([f.properties.name, "time since last ÷ average gap " + f.properties.due]);
+      (window.SunnyHoverName = window.SunnyHoverName || {})["volc-due"] = (f) => Promise.resolve([f.properties.name, "time since last \u00f7 average gap " + f.properties.due]);
       dueApply(map, on);
     } });
 })();

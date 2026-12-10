@@ -34,7 +34,7 @@ const sparqlFile = (name, q) => {
 const v = (b, k) => { return b[k] ? b[k].value : ""; };
 const qid = (u) => { return String(u || "").split("/").pop(); };
 const yr = (s) => { const m = /^(-?\d+)-/.exec(s || ""); return m ? +m[1] : null; };
-const cut = (s, n) => { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
+const cut = (s, n) => { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "\u2026" : s; };
 const r5 = (x) => { return Math.round(x * 1e5) / 1e5; };
 /* the wars, with how many places are part of each */
 const LIST = "SELECT ?w ?wLabel ?n ?s ?e ?up (GROUP_CONCAT(DISTINCT ?tl;separator=\"|\") AS ?ty) WHERE { { SELECT ?w (COUNT(DISTINCT ?b) AS ?n) WHERE { " +
@@ -170,7 +170,7 @@ pick.forEach((w) => {
 const rowOf = (w) => {
   if (NAMED[w.id]) return NAMED[w.id];
   if (/national liberation|independence|revolution/i.test(w.ty + " " + w.name)) return "indep";
-  if (/civil war|chouannerie|vend[ée]e/i.test(w.ty + " " + w.name)) return "civil";
+  if (/civil war|chouannerie|vend[\u00e9e]e/i.test(w.ty + " " + w.name)) return "civil";
   if (/colonial|frontier|indian wars|boer|zulu|sioux|opium|apache|maori|anglo-.*(afghan|burmese|sikh|maratha|mysore|ashanti)/i.test(w.ty + " " + w.name)) return "colonial";
   return w.s != null && w.s < 1800 ? "early" : "modern";
 };

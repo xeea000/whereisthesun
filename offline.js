@@ -96,7 +96,7 @@
           return res.clone().blob().then((b) => { bytes += b.size; return cache.put(u, res); });
         }).catch(() => { failed++; }).then(() => {
           done++;
-          prog.textContent = done + " / " + urls.length + " · " + mb(bytes);
+          prog.textContent = done + " / " + urls.length + " \u00b7 " + mb(bytes);
           return next();
         });
       }
@@ -133,7 +133,7 @@
       var plan = withMap && !s ? tilePlan(r.bbox) : null;
       var est = packBytes(r, ix) + (plan ? plan.tiles.length * TILE_KB * 1000 : 0);
       row.appendChild(el("span", "off-name", r.name));
-      var info = el("span", "off-prog", s ? "Saved " + s.at + " · " + mb(s.bytes) + (s.map >= 0 ? " · map to zoom " + s.map : "") : mb(est) + (plan ? " (map to zoom " + plan.maxZ + ")" : ""));
+      var info = el("span", "off-prog", s ? "Saved " + s.at + " \u00b7 " + mb(s.bytes) + (s.map >= 0 ? " \u00b7 map to zoom " + s.map : "") : mb(est) + (plan ? " (map to zoom " + plan.maxZ + ")" : ""));
       row.appendChild(info);
       var b = el("button", "off-btn", s ? "Delete" : "Download");
       b.type = "button";
@@ -146,9 +146,9 @@
     var panel = document.getElementById("layers-panel");
     if (!panel || box) return;
     box = el("details", "lp-off");
-    box.innerHTML = "<summary>📥 Save for offline</summary><p class=\"off-tip\">Saves campsites, plaques and sky data for a region so they work with no signal. " +
+    box.innerHTML = "<summary>\ud83d\udce5 Save for offline</summary><p class=\"off-tip\">Saves campsites, plaques and sky data for a region so they work with no signal. " +
       "Nothing downloads until you tap Download.</p><label class=\"off-map\"><input type=\"checkbox\"> Also save the map (OpenFreeMap vector map, zoomed-out levels)</label>" +
-      '<div class="off-list"></div><p class="off-tip">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, ' +
+      '<div class="off-list"></div><p class="off-tip">Map data \u00a9 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, ' +
       '<a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a>. Built ' + ix.built + ".</p>";
     box.querySelector(".off-map input").addEventListener("change", () => { render(ix); });
     panel.insertBefore(box, document.getElementById("lp-tab"));

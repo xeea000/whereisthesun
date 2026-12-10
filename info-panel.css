@@ -70,12 +70,12 @@ body:not(.loc-on) .user-dot { display: none; }
 #btn-locate.is-on { background: #3b82f6; color: #fff; }
 .pc-code { margin-left: 8px; font: 12px/1.2 ui-monospace, monospace; color: #cfe3ff; white-space: nowrap; }
 .pc-copy { margin-left: 4px; padding: 1px 8px; font-size: 11px; border-radius: 10px; border: 1px solid rgba(143, 196, 255, 0.5); background: transparent; color: #cfe3ff; cursor: pointer; }
-/* t361u: shared green call button (SunnyKit.callBtn) — real harvested numbers only */
+/* t361u: shared green call button (SunnyKit.callBtn) -- real harvested numbers only */
 .sk-call{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 4px;padding:8px 12px;border-radius:999px;background:linear-gradient(180deg,#34d058,#1a9b3c);color:#fff !important;text-decoration:none;font:700 13px/1.1 system-ui,sans-serif;box-shadow:0 2px 8px rgba(26,155,60,.45),inset 0 1px 0 rgba(255,255,255,.35)}
 .sk-call:active{transform:scale(.97)}
 .sk-call-ico{font-size:16px;line-height:1}
 .sk-call-txt b{font-variant-numeric:tabular-nums;letter-spacing:.01em}
-/* t361u: phones — cards sit high and small, blades pop out less with smaller type; map stays usable */
+/* t361u: phones -- cards sit high and small, blades pop out less with smaller type; map stays usable */
 @media (max-width: 700px) {
   .ip-peek { font-size: 12px; line-height: 1.3; padding: 7px 10px 5px; border-radius: 11px; }
   .ip-peek .pk-more { padding: 4px 10px; font-size: 12px; }
@@ -100,7 +100,7 @@ body:not(.loc-on) .user-dot { display: none; }
 .tp-ll{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-width:0;max-width:100%}
 .tp-ll .pc-code{min-width:0;overflow-wrap:anywhere}
 .ip-panel .ip-card, .ip-panel .ip-body{min-width:0;overflow-x:hidden}
-/* t368u: compact card header — copy icon top right, round call button by the title */
+/* t368u: compact card header -- copy icon top right, round call button by the title */
 .tp-ll{position:relative;padding-right:30px}
 .tp-ll .pc-copy{position:absolute;right:0;top:0;margin:0;width:26px;height:24px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:7px}
 .tp-ll .pc-copy .pc-ico, .ip-peek .pk-body .tp-ll .pc-copy svg{display:block;width:15px;height:15px;fill:none;stroke:#cfe3ff;stroke-width:1.5}
@@ -108,7 +108,7 @@ body:not(.loc-on) .user-dot { display: none; }
 .tp-ll .pc-code{margin-left:2px}
 .sk-call{width:34px;height:34px;min-width:34px;margin:0;padding:0;border-radius:50%;gap:0;flex:0 0 auto}
 .sk-call-ico{font-size:17px}
-/* t368u: portrait phones — blades at half the opt233 width (228→114, 236→118); inner rows reflow, no sideways scroll */
+/* t368u: portrait phones -- blades at half the opt233 width (228->114, 236->118); inner rows reflow, no sideways scroll */
 @media (max-width: 700px) and (orientation: portrait) {
   .lp-panel { width: 150px; max-width: 150px; font-size: 10px; }
   .lp-body, .ip-body { overflow-x: hidden; }
@@ -134,7 +134,7 @@ body:not(.loc-on) .user-dot { display: none; }
   .ip-panel .pc-code { font-size: 9.5px; white-space: normal; }
   .ip-panel .pf-wx { font-size: 9.5px; padding: 0 5px; margin-left: 0; }
 }
-/* t370u: drag handles (drag-kit.js) — card header/footer/grips drag to move, panel tabs drag to move/resize */
+/* t370u: drag handles (drag-kit.js) -- card header/footer/grips drag to move, panel tabs drag to move/resize */
 .ip-peek .tp-ll, .ip-peek .mtg-card-head, .ip-peek .pk-foot, .lp-tab, .ip-tab { touch-action: none; }
 .lp-tab, .ip-tab { cursor: grab; }
 .ip-peek .pk-foot, .ip-peek .tp-ll { cursor: grab; }

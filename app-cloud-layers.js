@@ -45,7 +45,7 @@ var GIBS_GEOCOLOR_NATIVE_M_PER_PX, GIBS_NATIVE_OVERSAMPLE;
     if (!map || !map.getLayer("radar")) return;
     var before = radarStackBefore();
     try { map.moveLayer("radar", before); } catch (eMvR) {}
-    /* opt54: radar moved — keep Labels above if enabled */
+    /* opt54: radar moved -- keep Labels above if enabled */
     if (overlayVisible() && overlayReady) healLabels();
   }
   function restackCloudRasters() {
@@ -58,11 +58,11 @@ var GIBS_GEOCOLOR_NATIVE_M_PER_PX, GIBS_NATIVE_OVERSAMPLE;
         try { map.moveLayer(ids[i], before); } catch (eMv) {}
       }
     }
-    /* opt54: clouds moved — keep Labels above if enabled */
+    /* opt54: clouds moved -- keep Labels above if enabled */
     if (overlayVisible() && overlayReady) healLabels();
   }
   function cloudResamplingForZoom(z) {
-    /* opt33: GeoColor Level7 — always linear (esp. z>7 upscale); nearest only for sharp IEM */
+    /* opt33: GeoColor Level7 -- always linear (esp. z>7 upscale); nearest only for sharp IEM */
     void z;
     return "linear";
   }
@@ -70,11 +70,11 @@ var GIBS_GEOCOLOR_NATIVE_M_PER_PX, GIBS_NATIVE_OVERSAMPLE;
     var z = map && typeof map.getZoom === "function" ? map.getZoom() : 0;
     if (layerId === "iem-vis") {
       /* IEM native ~1km: nearest when close for crisp VIS; linear while blending in */
-      /* opt59: always linear — nearest made zoomed VIS look like a pixel mosaic */
+      /* opt59: always linear -- nearest made zoomed VIS look like a pixel mosaic */
       void z;
       return "linear";
     }
-    /* GeoColor max WMTS Level7 — linear softens blocky upscale at z>7 */
+    /* GeoColor max WMTS Level7 -- linear softens blocky upscale at z>7 */
     return "linear";
   }
   function applyCloudRasterResampling() {
@@ -206,7 +206,7 @@ var GIBS_GEOCOLOR_NATIVE_M_PER_PX, GIBS_NATIVE_OVERSAMPLE;
   }
   function playImageSize() {
     /* opt10: cache WMS size; only recompute on real resize/orientation (debounced).
-       opt37: at Speed ≥2 during Play, a smaller JPEG for faster WMS (≥2x shrink).
+       opt37: at Speed >=2 during Play, a smaller JPEG for faster WMS (>=2x shrink).
        opt38: narrow viewports (<700) use ~75% of desktop cap for faster mobile WMS.
        opt43: base caps tightened in wmsMaxSide / WMS_MAX_SIDE_*. */
     if (!playSizeCache) playSizeCache = computePlayImageSize();
@@ -218,12 +218,12 @@ var GIBS_GEOCOLOR_NATIVE_M_PER_PX, GIBS_NATIVE_OVERSAMPLE;
     var scale = 1;
     if (narrow) scale *= 0.75;
     scale *= window.SunnyDataSaver.imageScale(); /* opt88 Zoom-matched images */
-    /* opt59: removed Speed≥2 shrink (0.72) — lower-res at 2x+ and cache-key churn on Speed change */
+    /* opt59: removed Speed>=2 shrink (0.72) -- lower-res at 2x+ and cache-key churn on Speed change */
     void sp;
     if (scale >= 0.999) return base;
     var w = Math.round(base.w * scale);
     var h = Math.round(base.h * scale);
-    /* Clamp min edge ~512 when the base is large enough, else keep ≥64 floor */
+    /* Clamp min edge ~512 when the base is large enough, else keep >=64 floor */
     var minEdge = Math.min(w, h);
     var baseMin = Math.min(base.w, base.h);
     if (minEdge < 512 && baseMin >= 512) {
@@ -263,7 +263,7 @@ var GIBS_GEOCOLOR_NATIVE_M_PER_PX, GIBS_NATIVE_OVERSAMPLE;
     }, 180);
   }
   function roundPlayBbox(box) {
-    /* Stable LRU / URL key — ~100m web-mercator grid */
+    /* Stable LRU / URL key -- ~100m web-mercator grid */
     function r(v) { return Math.round(v / 100) * 100; }
     return { minx: r(box.minx), miny: r(box.miny), maxx: r(box.maxx), maxy: r(box.maxy) };
   }
@@ -349,7 +349,7 @@ var GIBS_GEOCOLOR_NATIVE_M_PER_PX, GIBS_NATIVE_OVERSAMPLE;
     cachingFramesHint = false;
     try {
       var el = statusEl || document.getElementById("status");
-      if (el && (el.textContent || "") === "Caching cloud frames…") setStatus("");
+      if (el && (el.textContent || "") === "Caching cloud frames\u2026") setStatus("");
     } catch (eCh) {}
   }
   function cancelPlayTimelineWarm() {
@@ -401,7 +401,7 @@ var GIBS_GEOCOLOR_NATIVE_M_PER_PX, GIBS_NATIVE_OVERSAMPLE;
       if (pendingLeft < PLAY_WARM_STATUS_MIN) return;
       playWarmHintShown = true;
       cachingFramesHint = true;
-      try { setStatus("Caching cloud frames…"); } catch (eSt) {}
+      try { setStatus("Caching cloud frames\u2026"); } catch (eSt) {}
     }
     function finishWarm() {
       if (gen !== playWarmGen) return;
@@ -416,7 +416,7 @@ var GIBS_GEOCOLOR_NATIVE_M_PER_PX, GIBS_NATIVE_OVERSAMPLE;
       var out = [];
       var i;
       if (pass === 0) {
-        /* behind + current — scrub-back range */
+        /* behind + current -- scrub-back range */
         for (i = head; i >= 0; i--) out.push(i);
       } else if (pass === 1) {
         /* beyond live prefetch window */
@@ -451,7 +451,7 @@ var GIBS_GEOCOLOR_NATIVE_M_PER_PX, GIBS_NATIVE_OVERSAMPLE;
         return;
       }
       var order = warmOrderIndices();
-      /* opt51: never steal more than soft concurrency while Play animates (cap 1–2) */
+      /* opt51: never steal more than soft concurrency while Play animates (cap 1-2) */
       var limit = PLAY_WARM_CONCURRENCY;
       if (!scrubbing && playAnimating) limit = 1;
       else if (!scrubbing && (playTimer || isPlaying() || playMode)) limit = 2;
@@ -544,7 +544,7 @@ var GIBS_GEOCOLOR_NATIVE_M_PER_PX, GIBS_NATIVE_OVERSAMPLE;
     return { iso: iso, box: box, sz: sz, url: url, key: playFrameKey(iso, box, sz) };
   }
   function computePlayHiResSize() {
-    /* opt50: near CSS pixels × DPR, sane max; soft preview stays in computePlayImageSize */
+    /* opt50: near CSS pixels x DPR, sane max; soft preview stays in computePlayImageSize */
     var el = map && map.getContainer ? map.getContainer() : document.getElementById("map");
     var cw = (el && el.clientWidth) || window.innerWidth || 800;
     var ch = (el && el.clientHeight) || window.innerHeight || 600;
@@ -623,7 +623,7 @@ var GIBS_GEOCOLOR_NATIVE_M_PER_PX, GIBS_NATIVE_OVERSAMPLE;
   }
 function sunnyStep03() {
   /* opt59: GIBS GOES GeoColor is GoogleMapsCompatible_Level7 (~1223 m/px in EPSG:3857).
-     Asking WMS for more pixels than that makes the SERVER nearest-upscale → blocky
+     Asking WMS for more pixels than that makes the SERVER nearest-upscale -> blocky
      mosaic baked into the JPEG. Cap at native; the display-res canvas upsamples with
      high-quality linear smoothing instead (soft, never blocky). */
   GIBS_GEOCOLOR_NATIVE_M_PER_PX = 40075016.686 / (256 * 128);

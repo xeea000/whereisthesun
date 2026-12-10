@@ -127,7 +127,7 @@
   function check(resumed) {
     if (updating) return;
     try {
-      /* Only pause while the GPS card is on screen — still offer UPDATE after confirm. */
+      /* Only pause while the GPS card is on screen -- still offer UPDATE after confirm. */
       var el = document.getElementById("geo-ask");
       if (el && !el.hidden) return;
     } catch (eHold) {}

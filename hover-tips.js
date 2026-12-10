@@ -13,19 +13,19 @@
   var PK = { sub: "Subduction edge", conv: "Collision edge", div: "Spreading edge", tr: "Transform edge" };
   /* layers whose features carry the name under their own keys, or whose id makes a poor type word */
   var OWN = {
-    "plate-edge": (p) => [PK[p.k] || "Plate edge", (p.pair || "").replace("-", " / ") + (p.v ? " · " + p.v + " mm a year" : "")],
+    "plate-edge": (p) => [PK[p.k] || "Plate edge", (p.pair || "").replace("-", " / ") + (p.v ? " \u00b7 " + p.v + " mm a year" : "")],
     "pipe-line": (p) => [p.n || (p.s ? p.s + " pipeline" : "Pipeline") + " (no name in OSM)", p.o ? "Operator " + p.o : "Undersea pipeline"],
     "pipe-hit": (p) => [p.n || (p.s ? p.s + " pipeline" : "Pipeline") + " (no name in OSM)", p.o ? "Operator " + p.o : "Undersea pipeline"],
     "sat-trk": (p) => [p.name || "Satellite", "Orbit track"],
-    "volc-due": (p) => [p.name || "Volcano", "Volcano · eruption may be due"],
+    "volc-due": (p) => [p.name || "Volcano", "Volcano \u00b7 eruption may be due"],
     "acc-ring": (p) => [p.name || p.n || "Accelerator ring", "Particle accelerator"],
-    "craton-line": (p) => [p.n || "Craton", "Craton · " + (p.t || "")],
-    "craton-fill": (p) => [p.n || "Craton", "Craton · " + (p.t || "")],
-    "quake-old": (p) => ["M " + (+p.m).toFixed(1) + " earthquake", String(p.t).slice(0, 4) + (p.d ? " · " + p.d + " km deep" : "")],
-    "eclipse-centre": (p) => [(p.kind || "") + " solar eclipse " + (p.date || ""), "Centre line" + (p.dur ? " · " + p.dur : "")],
-    "eclipse-fill": (p) => [(p.kind || "") + " solar eclipse " + (p.date || ""), "Eclipse path" + (p.dur ? " · up to " + p.dur : "")],
-    "eclipse-line": (p) => [(p.kind || "") + " solar eclipse " + (p.date || ""), "Eclipse path" + (p.dur ? " · up to " + p.dur : "")],
-    "obs-cluster": (p) => [p.point_count + " places", "Observatories · tap cluster"],
+    "craton-line": (p) => [p.n || "Craton", "Craton \u00b7 " + (p.t || "")],
+    "craton-fill": (p) => [p.n || "Craton", "Craton \u00b7 " + (p.t || "")],
+    "quake-old": (p) => ["M " + (+p.m).toFixed(1) + " earthquake", String(p.t).slice(0, 4) + (p.d ? " \u00b7 " + p.d + " km deep" : "")],
+    "eclipse-centre": (p) => [(p.kind || "") + " solar eclipse " + (p.date || ""), "Centre line" + (p.dur ? " \u00b7 " + p.dur : "")],
+    "eclipse-fill": (p) => [(p.kind || "") + " solar eclipse " + (p.date || ""), "Eclipse path" + (p.dur ? " \u00b7 up to " + p.dur : "")],
+    "eclipse-line": (p) => [(p.kind || "") + " solar eclipse " + (p.date || ""), "Eclipse path" + (p.dur ? " \u00b7 up to " + p.dur : "")],
+    "obs-cluster": (p) => [p.point_count + " places", "Observatories \u00b7 tap cluster"],
     "storm-track": (p) => [(p.n || "Storm") + (p.y ? " " + p.y : ""), "Storm track"]
   };
   var label = (f, upd) => {
@@ -38,7 +38,7 @@
       Promise.resolve(src.getClusterLeaves(cp.cluster_id, 4, 0)).then((lv) => Promise.all((lv || []).map((x) => {
         var q = x.properties || {}; return q.name || q.n || (lf ? lf(q).catch(() => "") : ""); }))).then((ns) => {
         ns = ns.filter(Boolean);
-        if (ns.length) upd("<b>" + ns.map(esc).join("<br>") + "</b><br><small>" + esc(cp.point_count + " places · tap cluster") + "</small>");
+        if (ns.length) upd("<b>" + ns.map(esc).join("<br>") + "</b><br><small>" + esc(cp.point_count + " places \u00b7 tap cluster") + "</small>");
       }).catch(() => {});
     }
     var reg = window.SunnyHoverName && window.SunnyHoverName[f.layer.id];
@@ -54,10 +54,10 @@
     /* the item's own name first; the layer's short label is only a type hint, or the title when there is no name */
     if (f.layer.id === "famous-star") return "<b>" + esc(name) + "</b><br><small>Famous</small>";
     var type = (window.SunnyLayers && window.SunnyLayers.nameOf && window.SunnyLayers.nameOf(f.layer.id)) || nice(f.layer.id) || nice(f.source); /* opt105 */
-    if (p.point_count) return "<b>" + p.point_count + " places</b><br><small>" + esc(type) + " · tap cluster</small>";
+    if (p.point_count) return "<b>" + p.point_count + " places</b><br><small>" + esc(type) + " \u00b7 tap cluster</small>";
     var kind = p.k || p.cat || p.type || ""; if (String(kind).length < 3) kind = "";
     if (!name) kind = ""; /* a bare code ("found", "div") is not a name */
-    return "<b>" + esc(name || type) + "</b>" + (name ? "<br><small>" + esc(type + (kind && kind !== name ? " · " + nice(kind) : "")) + "</small>" : "");
+    return "<b>" + esc(name || type) + "</b>" + (name ? "<br><small>" + esc(type + (kind && kind !== name ? " \u00b7 " + nice(kind) : "")) + "</small>" : "");
   };
   var hook = () => {
     var m = window.map;

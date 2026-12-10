@@ -16,7 +16,7 @@
     adv.innerHTML = '<section class="set-group"><h3 class="set-title">Advanced</h3><div class="set-row">' +
       '<label class="ov switch" title="Frames per second, top left"><input id="toggle-fps" type="checkbox"><span class="knob" aria-hidden="true"></span>Show FPS</label></div></section>';
     var open = get("sunny-adv-open", "0") === "1";
-    var show = () => { adv.hidden = !open; btn.textContent = "⚙ Advanced " + (open ? "▾" : "▸"); btn.setAttribute("aria-expanded", open ? "true" : "false"); };
+    var show = () => { adv.hidden = !open; btn.textContent = "\u2699 Advanced " + (open ? "\u25be" : "\u25b8"); btn.setAttribute("aria-expanded", open ? "true" : "false"); };
     btn.addEventListener("click", () => { open = !open; put("sunny-adv-open", open ? "1" : "0"); show(); });
     show();
     var build = document.getElementById("set-build");

@@ -165,13 +165,13 @@ const ADM_TYPES = [
   "Q107390",   /* federated state */
   "Q34876",    /* province */
   "Q5098",     /* region of a country, often first-level */
-  "Q1048835",  /* political territorial entity — too broad, skip */
+  "Q1048835",  /* political territorial entity -- too broad, skip */
   "Q10856968", /* first-level administrative division in a specific country? */
   "Q1631888",  /* oblast */
   "Q867530",   /* governorate */
   "Q13220204", /* region of France? */
   "Q24754",    /* oblast of Russia? handled as oblast */
-  "Q5852411",  /* state of the United States — actually Q35657 */
+  "Q5852411",  /* state of the United States -- actually Q35657 */
   "Q35657",    /* state of the United States */
   "Q11828004", /* province of Canada */
   "Q9357527",  /* territory of Canada */
@@ -190,9 +190,9 @@ const ADM_TYPES = [
   "Q108169",   /* canton of Switzerland? Q23058 */
   "Q23058",    /* canton of Switzerland */
   "Q12915478", /* department of France? Q6465 */
-  "Q6465",     /* department of France — second-level; skip */
+  "Q6465",     /* department of France -- second-level; skip */
   "Q18677813", /* region of France */
-  "Q108640",   /* municipality — too low, skip */
+  "Q108640",   /* municipality -- too low, skip */
   "Q170156",   /* administrative territorial entity of China? */
   "Q1209498",  /* province of China */
   "Q1768198",  /* autonomous region of China */
@@ -216,7 +216,7 @@ const ADM_TYPES = [
   "Q83471",    /* county of Ireland? Q179872 */
   "Q179872",
   "Q203547",   /* council area of Scotland */
-  "Q1138495",  /* ceremonial county — skip */
+  "Q1138495",  /* ceremonial county -- skip */
   "Q1138499",  /* principal area of Wales */
   "Q1169517",  /* district of Northern Ireland? */
   "Q671511",   /* province of Turkey */
@@ -239,7 +239,7 @@ const ADM_TYPES = [
   "Q16553",    /* province of Belgium? Q239540 */
   "Q239540",
   "Q12530",    /* region of Belgium */
-  "Q16644",    /* municipality of the Netherlands — skip */
+  "Q16644",    /* municipality of the Netherlands -- skip */
   "Q134390",   /* province of the Netherlands */
   "Q261542",   /* district of Austria? Q261543 already; Q261543 is Spain */
   "Q2615420",
@@ -329,7 +329,7 @@ function ingestWd(rows, code) {
     if (rec.code === "adm1") {
       /* do not also list a national capital as a first-level seat */
       const nearNat = findNear(rec, "nat", 25, (o) => { return norm(o.name) === norm(rec.name) || true && km(rec, o) < 15; });
-      /* the `true &&` above is too loose — only skip when the name matches or it is the same city very close with same country */
+      /* the `true &&` above is too loose -- only skip when the name matches or it is the same city very close with same country */
     }
     const nearNat = findNear(rec, "nat", 20, (o) => {
       return norm(o.name) === norm(rec.name) || (o.country && rec.country && norm(o.country) === norm(rec.country) && km(rec, o) < 12);

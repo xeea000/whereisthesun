@@ -16,14 +16,14 @@ const CLASSES = [
     "archaeolog|art\\b|arts\\b|music|\\bcultur|byzant|pluralism|genocide|catholic|gandhi|museum|conservation|architect|louvre", "i")],
   ["life", new RegExp("medic|health|biolog|bioscien|biomed|genet|genom|cancer|oncolog|neuro|immun|virus|virolog|disease|clinic|patholog|pharma|" +
     "epidemiol|life scien|zoolog|botan|ecolog|marine biol|microbio|protein|cell|brain|vaccin|hospital|infect|malaria|" +
-    "biodivers|pasteur|butantan|broad institute|médic|biolog|pathogen|thérap|psyched|primate", "i")],
+    "biodivers|pasteur|butantan|broad institute|m\u00e9dic|biolog|pathogen|th\u00e9rap|psyched|primate", "i")],
   ["earth", new RegExp("geolog|geophys|earth|climat|meteorolog|weather|ocean|marine|atmospher|seismo|volcan|glaci|polar|hydrolog|environment|" +
     "water|limnolog|geograph|ecosystem|grassland|desert|usgs", "i")],
   ["space", new RegExp("physic|astronom|astrophys|space|cosmolog|nuclear|particle|quantum|optic|laser|plasma|fusion|planet|aerospace|aeronaut|" +
     "rocket|physique|reactor|lunar|balloon|telescop|accelerat|radiat", "i")],
-  ["chem", new RegExp("chemi|material|polymer|metallurg|cataly|ceramic|nanotech|nanosci|crystal|chimie|química", "i")],
+  ["chem", new RegExp("chemi|material|polymer|metallurg|cataly|ceramic|nanotech|nanosci|crystal|chimie|qu\u00edmica", "i")],
   ["eng", new RegExp("engineer|technolog|comput|informat|software|electron|electric|robot|telecom|mechanic|energy|automat|artificial intellig|" +
-    "mathemat|data|transport|semiconductor|industr|construct|science park|innovation|technopark|mécanique|battlelab|" +
+    "mathemat|data|transport|semiconductor|industr|construct|science park|innovation|technopark|m\u00e9canique|battlelab|" +
     "science city|hi-tech|naukograd", "i")],
   ["soc", new RegExp("social|econom|sociolog|polit|psycholog|educat|law|legal|demograph|statist|public policy|management|business|finance|" +
     "anthropolog|urban|studies|labour|globalis|society|philanthrop|rights|europe", "i")]

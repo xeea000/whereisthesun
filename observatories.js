@@ -10,7 +10,7 @@
   var KEY = "sunny-observatories";
   var SRC = "observatories";
   var IDS = ["obs-cluster", "obs-point"];
-  var ATTRIB = 'Observatories: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> (ODbL), <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a> (CC0)';
+  var ATTRIB = 'Observatories: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">\u00a9 OpenStreetMap</a> (ODbL), <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a> (CC0)';
   var data = null;
   var loading = null;
   var map = null;
@@ -83,7 +83,7 @@
   function pointFilter() {
     var KK = window.SunnyKit && window.SunnyKit.kids;
     var codes = activeCodes();
-    /* opt220: empty codes → kids.noneFilter / false (never ["==",1,0]) */
+    /* opt220: empty codes -> kids.noneFilter / false (never ["==",1,0]) */
     var cat = KK ? KK.inFilter(["get", "cat"], codes)
       : (codes.length ? ["in", ["get", "cat"], ["literal", codes]] : false);
     return ["all", ["!", ["has", "point_count"]], cat];
@@ -129,7 +129,7 @@
   function applyLoaded() {
     if (!isOn()) return;
     try { addLayers(); } catch (eA) { return; }
-    /* opt220: parent on with every class kid off → hide shared layers */
+    /* opt220: parent on with every class kid off -> hide shared layers */
     var KK = window.SunnyKit && window.SunnyKit.kids;
     setVisible(KK ? KK.parentShow(true, OBS_KIDS) : true);
     refresh();
@@ -205,7 +205,7 @@
       if (!f.layer || f.layer.id !== "obs-point") return prev ? prev(f, upd) : null;
       var c = CLS.find((x) => { return x[0] === f.properties.cat; }), hint = c ? c[1].split(" (")[0] : "Observatory";
       if (meta) window.SunnyPoints.detail(BASE, meta, f.properties.i, "opt96").then((d) => {
-        upd("<b>" + esc(d.name || hint) + "</b><br><small>" + esc(hint + (d.type && d.type !== hint ? " · " + d.type : "")) + "</small>"); }).catch(() => {});
+        upd("<b>" + esc(d.name || hint) + "</b><br><small>" + esc(hint + (d.type && d.type !== hint ? " \u00b7 " + d.type : "")) + "</small>"); }).catch(() => {});
       return "<b>" + esc(hint) + "</b>";
     };
     map.on("click", "obs-point", onClick);

@@ -1,6 +1,6 @@
 // workspace/whereisthesun/ca-cell.js
 /* SUNNY Canadian cell sites for the Towers layer: every site in ISED Canada's Terrestrial Spectrum Licence Site Data Extract
- * (Open Government Licence - Canada), merged per location and coloured by carrier. Zoom 8+: loads 1° tiles for the viewport
+ * (Open Government Licence - Canada), merged per location and coloured by carrier. Zoom 8+: loads 1 deg tiles for the viewport
  * (cached for good). Zoom under 8: a cluster centroids of real sites (opt208 LOD, ~22 km town/corridor clusters;
  * no grid). Own switch under Towers: "Canada cell sites (ISED)". */
 (() => {
@@ -8,7 +8,7 @@
   var K = window.SunnyKit, BASE = "data/ca-cell/", man = null, feats = {}, asked = {}, map = null, hooked = false;
   var ov = null, ovLoading = false, band = null, pending = 0;
   var ST = { T: "Purpose-built tower", R: "Rooftop", P: "Pole", O: "Other (e.g. indoor)", S: "Water tower or silo", F: "Street furniture", M: "Transportable" };
-  var BR = [["Bell", "#1f6fe0"], ["Rogers", "#e0301e"], ["TELUS", "#4b286d"], ["Freedom", "#ff7a00"], ["Vidéotron", "#ffd400"], ["SaskTel", "#00a650"],
+  var BR = [["Bell", "#1f6fe0"], ["Rogers", "#e0301e"], ["TELUS", "#4b286d"], ["Freedom", "#ff7a00"], ["Vid\u00e9otron", "#ffd400"], ["SaskTel", "#00a650"],
     ["Eastlink", "#00b5e2"], ["Xplore", "#8bc34a"], ["TBayTel", "#795548"], ["Ice Wireless", "#9fd8ff"], ["Other", "#9e9e9e"]];
   /* opt199: towers-ca is a subset kid of Towers (SunnyKit.kids) */
   var on = () => {
@@ -108,9 +108,9 @@
     if (p.ov) {
       return ["About " + (p.sites || p.n) + " ISED sites near here",
         p.h ? "Tallest about <b>" + p.h + " m</b>" : "",
-        K.esc(names(p.b).filter((x) => x !== "Other").slice(0, 4).join(" · "))];
+        K.esc(names(p.b).filter((x) => x !== "Other").slice(0, 4).join(" \u00b7 "))];
     }
-    return [(p.h ? "<b>" + p.h + " m</b> · " : "") + K.esc(ST[p.s] || "Structure not given"), K.esc(techs(p.t).join(" · ")),
+    return [(p.h ? "<b>" + p.h + " m</b> \u00b7 " : "") + K.esc(ST[p.s] || "Structure not given"), K.esc(techs(p.t).join(" \u00b7 ")),
       p.l ? K.esc(p.l) : "", p.n > 1 ? "Shared by " + p.n + " licensees" : "",
       p.bd && window.SunnyCaCover ? "Reach about " + (window.SunnyCaCover.reach(p.bd, p.h) / 1000).toFixed(1) + " km <small>(estimate, not official coverage)</small>" : ""];
   };
@@ -135,7 +135,7 @@
         K.show(m, e.features[0].geometry.coordinates, title(p), lines(p), ["ISED Site Data Extract " + (man ? man.date : ""),
           "https://www.ised-isde.canada.ca/site/spectrum-management-system/en/spectrum-management-system-data/download-sms-data"]); });
       (window.SunnyHoverName = window.SunnyHoverName || {})["ca-cell-dot"] = (f) => Promise.resolve([title(f.properties) + (f.properties.ov ? "" : " cell site"),
-        f.properties.ov ? (f.properties.sites || f.properties.n) + " sites" : ((f.properties.h ? f.properties.h + " m · " : "") + (ST[f.properties.s] || "")) ]);
+        f.properties.ov ? (f.properties.sites || f.properties.n) + " sites" : ((f.properties.h ? f.properties.h + " m \u00b7 " : "") + (ST[f.properties.s] || "")) ]);
       apply();
     },
     apply: apply,

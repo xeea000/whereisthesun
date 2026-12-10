@@ -1,6 +1,6 @@
 // workspace/whereisthesun/storms.js
 /* SUNNY opt126: tropical cyclones (hurricanes, typhoons, cyclones).
- * Tracks: every storm that reached category 3 or more, seasons 1980–2025, NOAA IBTrACS (public domain), 57 KB gzipped, cached for good.
+ * Tracks: every storm that reached category 3 or more, seasons 1980-2025, NOAA IBTrACS (public domain), 57 KB gzipped, cached for good.
  * Active: GDACS tropical cyclone list for the past two weeks, about 20 KB, fetched at most once an hour while the layer is on. */
 (() => {
   "use strict";
@@ -40,8 +40,8 @@
     }).catch(() => {});
   };
   var legend = K.legKeys(CAT.map((c) => { return [c[0], "line", c[1]]; }).concat([["#90a4ae", "line", "weaker, before or after"]]));
-  L.add({ id: "stormtracks", name: "Hurricane and typhoon tracks", icon: "🌀", group: "Weather", taps: ["storm-track"], dflt: true, apply: trackApply, legend: legend,
-    tip: "Paths of every tropical cyclone that reached category 3 or more, 1980–2025 (NOAA IBTrACS), coloured by strength along the way",
+  L.add({ id: "stormtracks", name: "Hurricane and typhoon tracks", icon: "\ud83c\udf00", group: "Weather", taps: ["storm-track"], dflt: true, apply: trackApply, legend: legend,
+    tip: "Paths of every tropical cyclone that reached category 3 or more, 1980\u20132025 (NOAA IBTrACS), coloured by strength along the way",
     attach: (map, on) => {
       map.on("idle", () => { if (L.isOn("stormtracks") && !map.getLayer("storm-track")) trackApply(map, true); });
       map.on("click", "storm-track", (e) => {
@@ -76,13 +76,13 @@
         K.vis(map, ["storm-now", "storm-now-label"], L.isOn("stormsnow"));
       }).catch(() => { liveAt = 0; });
   };
-  L.add({ id: "stormsnow", name: "Active tropical storms", icon: "🌀", group: "Weather", taps: ["storm-now"], dflt: true, apply: liveApply,
+  L.add({ id: "stormsnow", name: "Active tropical storms", icon: "\ud83c\udf00", group: "Weather", taps: ["storm-now"], dflt: true, apply: liveApply,
     legend: K.legKeys(CAT.map((c) => { return [c[0], "dot", c[1]]; })),
     tip: "Tropical storms, hurricanes and typhoons happening now (GDACS), refreshed at most once an hour",
     attach: (map, on) => {
       map.on("click", "storm-now", (e) => {
         var p = e.features[0].properties;
-        K.show(map, e.lngLat, p.name, ["Max wind " + p.kmh + " km/h, " + CAT[p.c][1], "GDACS alert: " + p.alert + (p.land ? " · " + K.esc(p.land) : ""),
+        K.show(map, e.lngLat, p.name, ["Max wind " + p.kmh + " km/h, " + CAT[p.c][1], "GDACS alert: " + p.alert + (p.land ? " \u00b7 " + K.esc(p.land) : ""),
           "Updated " + new Date(p.to + "Z").toLocaleString([], { dateStyle: "medium", timeStyle: "short" })], ["GDACS report", p.url]);
       });
       map.on("idle", () => { if (L.isOn("stormsnow") && !map.getLayer("storm-now") && !liveAt) liveApply(map, true); });

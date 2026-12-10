@@ -114,7 +114,7 @@
     return fetch(url).then((r) => r.json());
   }
   function credit() {
-    return window.SunnyLabelTiers ? window.SunnyLabelTiers.OFM_CREDIT : "OpenFreeMap · OSM";
+    return window.SunnyLabelTiers ? window.SunnyLabelTiers.OFM_CREDIT : "OpenFreeMap \u00b7 OSM";
   }
   function install(map) {
     try {

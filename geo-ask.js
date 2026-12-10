@@ -37,7 +37,7 @@
     notifyHold();
   }
   function holdReload() {
-    /* Card up, timer after confirm, or this page already confirmed location — never
+    /* Card up, timer after confirm, or this page already confirmed location -- never
      * let an SW takeover reload mid-flow or right after results land. */
     if (waiting || (card && !card.hidden)) return true;
     if (allowedThisPage) return true;

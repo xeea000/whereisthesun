@@ -18,7 +18,7 @@ var windCellCounts;
     placeDest(null);
     if (popup) { popup.remove(); popup = null; }
     map.flyTo({ center: [lon, lat], zoom: 9.2, speed: 1.2 });
-    setStatus("Finding clouds and beaches…");
+    setStatus("Finding clouds and beaches\u2026");
     ensureBeachLayers();
     setCloudFrame(cloudTimes.length ? cloudTimes.length - 1 : 0);
     /* opt203: country lookup and region shards in parallel (country only needed for beach filter) */
@@ -57,7 +57,7 @@ var windCellCounts;
         btnSun.disabled = false;
         if (btnAll) btnAll.disabled = false;
         var n0 = beachesForMode(nearbyBeaches).length;
-        setStatus((n0 === 1 ? "1 beach nearby. " : n0 + " beaches nearby. ") + "Checking the sun…");
+        setStatus((n0 === 1 ? "1 beach nearby. " : n0 + " beaches nearby. ") + "Checking the sun\u2026");
         return fetchCurrentWeather(list).then((wx) => {
           nearbyBeaches = wx.slice();
           if (allMode) {
@@ -90,13 +90,13 @@ var windCellCounts;
         }
         btnSun.disabled = false;
         if (btnAll) btnAll.disabled = false;
-        setStatus(beachDb ? "Couldn't load nearby beaches. Clouds are still up — try Locate me again." : "Couldn't load the beach list. Try a refresh.");
+        setStatus(beachDb ? "Couldn't load nearby beaches. Clouds are still up \u2014 try Locate me again." : "Couldn't load the beach list. Try a refresh.");
       });
   }
   function windParticleCap() {
     try {
       var w = window.innerWidth || 800;
-      /* opt55: moderate density — Windy-like, avoid overdraw */
+      /* opt55: moderate density -- Windy-like, avoid overdraw */
       if (w < 520) return 140;
       if (w < 900) return 220;
       return 320;
@@ -320,7 +320,7 @@ var windCellCounts;
           }
         }
       }
-      if (best >= 0 && bestD < 4) { /* ~2° snap tolerance */
+      if (best >= 0 && bestD < 4) { /* ~2 deg snap tolerance */
         assigned[i] = rows[best];
         used[best] = true;
       }
@@ -364,7 +364,7 @@ var windCellCounts;
       if (!Object.prototype.hasOwnProperty.call(windCache, ck)) continue;
       var hit = windCache[ck];
       /* opt59: reuse ONLY if that field actually covers this view (reusing a
-         shifted field and clamped to its edge → particles bunched at one side) */
+         shifted field and clamped to its edge -> particles bunched at one side) */
       if (hit && hit.key && hit.key.split("|")[0] === key.split("|")[0] &&
           (Date.now() - hit.t) < WIND_CACHE_TTL_MS &&
           windFieldCoversView(hit)) {
@@ -411,9 +411,9 @@ var windCellCounts;
         okMask[idx] = 1;
         nOk += 1;
       }
-      /* opt59: failed/limited fetch → no data. Never cache an all-calm fake field. */
+      /* opt59: failed/limited fetch -> no data. Never cache an all-calm fake field. */
       if (nOk === 0) {
-        try { setStatus("Wind data unavailable right now (Open-Meteo) — will retry."); } catch (eNo) {}
+        try { setStatus("Wind data unavailable right now (Open-Meteo) \u2014 will retry."); } catch (eNo) {}
         return windField;
       }
       /* partial batch failure: fill gaps from nearest valid samples (no fake calm holes) */
@@ -474,7 +474,7 @@ var windCellCounts;
         if (!windOn || tabHidden) return;
         if (!field || !windFieldCoversView(field)) {
           if (!field) {
-            try { setStatus("Wind field empty — try again in a moment."); } catch (eEmpty2) {}
+            try { setStatus("Wind field empty \u2014 try again in a moment."); } catch (eEmpty2) {}
           }
           /* opt59: slow retry so a failed/limited fetch recovers without a map move */
           if (!windMoveTimer) windMoveTimer = setTimeout(run, 20000);
@@ -548,7 +548,7 @@ var windCellCounts;
     return { w: (el && el.clientWidth) || 800, h: (el && el.clientHeight) || 600 };
   }
   function buildWindGrid(n) {
-    /* Stratified strata ≈ n cells over the viewport (aspect-aware) */
+    /* Stratified strata ~ n cells over the viewport (aspect-aware) */
     var v = windViewCss();
     var cols = Math.max(1, Math.round(Math.sqrt(n * v.w / Math.max(1, v.h))));
     var rows = Math.max(1, Math.round(n / cols));
@@ -562,7 +562,7 @@ var windCellCounts;
     var n = g.cols * g.rows;
     var ci;
     if (cellIdx == null && windCellCounts && windCellCounts.length === n) {
-      /* least-populated stratum (random scan start) → density stays even even though
+      /* least-populated stratum (random scan start) -> density stays even even though
          wind drains the upwind edge and piles into convergence zones */
       var start = Math.floor(Math.random() * n);
       var best = start, bestC = Infinity, k, idx;
@@ -573,7 +573,7 @@ var windCellCounts;
       ci = best;
       windCellCounts[ci] += 1;
     } else if (cellIdx == null) {
-      /* golden-ratio stride over cells → even coverage over time, no clumping */
+      /* golden-ratio stride over cells -> even coverage over time, no clumping */
       windSpawnCursor = (windSpawnCursor + Math.max(1, Math.round(n * 0.618034))) % n;
       ci = windSpawnCursor;
     } else {
@@ -587,7 +587,7 @@ var windCellCounts;
     p.life = 1.8 + Math.random() * 2.8;
   }
 function sunnyStep10() {
-  /* === BEGIN WIND LINES (opt53–opt56) — Open-Meteo Windy-style particles === */
+  /* === BEGIN WIND LINES (opt53-opt56) -- Open-Meteo Windy-style particles === */
   WIND_CACHE_TTL_MS = 8 * 60 * 1000;
   WIND_COLS = 10;
   WIND_ROWS = 7;

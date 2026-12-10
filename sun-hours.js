@@ -1,7 +1,7 @@
 // workspace/whereisthesun/sun-hours.js
 /* SUNNY Sun hours: an estimate of direct sun over the current calendar day on a clear day.
  * Far zoom (under 13): clear-sky daylight hours only (sun geometry, no hills) on a coarse grid so something shows worldwide.
- * Closer (13+): shade from hills, buildings and woods — terrain from AWS Terrarium, buildings/woods from OpenFreeMap (OSM).
+ * Closer (13+): shade from hills, buildings and woods -- terrain from AWS Terrarium, buildings/woods from OpenFreeMap (OSM).
  * Sun sampled every 15 minutes. Trees 12 m in leaf; buildings without height 8 m. */
 (() => {
   "use strict";
@@ -229,7 +229,7 @@
   };
   var fmt = (v) => { return (Math.round(v * 4) / 4).toFixed(2).replace(/\.?0+$/, "") + " h"; };
   window.SunnySunHours = { at: at, fmt: fmt, last: () => { return last; }, worker: () => { return !!worker; } };
-  L.add({ id: "sunhours", name: "Sun hours (estimate)", icon: "⏱️", group: "Sky & Space", taps: [ID + "-hit"], dflt: true, apply: apply,
+  L.add({ id: "sunhours", name: "Sun hours (estimate)", icon: "\u23f1\ufe0f", group: "Sky & Space", taps: [ID + "-hit"], dflt: true, apply: apply,
     legend: K.legRamp(RAMP.map((r) => { return r[1]; }).join(","), "0 h", "6 h", "12+ h"),
     tip: "Estimated hours of direct sun today on a clear day. Far out: daylight only (no hills). Closer: shade from hills, buildings, woods; satellite trees fill OSM gaps. Tap for the value",
     attach: (map, on) => {

@@ -1,6 +1,6 @@
 // workspace/whereisthesun/tools/build-history-uk.js
 /* SUNNY History fill for the United Kingdom (Scotland first, then England, Wales and Northern Ireland).
- * Adds named places from Wikidata (CC0, no Wikipedia-count gate — the same rule as Canada's
+ * Adds named places from Wikidata (CC0, no Wikipedia-count gate -- the same rule as Canada's
  * castle and site fill in tools/build-history.js) and OpenStreetMap (ODbL) historic tags:
  * castles, towers, brochs, hillforts, abbeys, battlefields, standing stones, cairns,
  * Roman sites, and other named historic places. Each location is kept once: an existing
@@ -42,7 +42,7 @@ function sleep(ms) {
 }
 function cut(s, n) {
   s = String(s || "").replace(/\s+/g, " ").trim();
-  return s.length > n ? s.slice(0, n - 1) + "…" : s;
+  return s.length > n ? s.slice(0, n - 1) + "\u2026" : s;
 }
 function band(y) {
   if (y === "" || y == null || !isFinite(+y)) return "cnone";
@@ -261,7 +261,7 @@ function classifyOsm(t) {
   var civ = t["historic:civilization"] || "";
   if (h === "castle") {
     return { code: band(parseYear(t.start_date || t["building:start_date"] || "")),
-      kind: (t.castle_type ? "castle · " + t.castle_type : "castle").replace(/_/g, " ") };
+      kind: (t.castle_type ? "castle \u00b7 " + t.castle_type : "castle").replace(/_/g, " ") };
   }
   if (h === "broch" || /broch/.test(st)) return { code: "broch", kind: "broch" };
   if (h === "hillfort" || /hillfort/.test(st) || t.fortification_type === "hillfort") return { code: "hillfort", kind: "hillfort" };
@@ -270,7 +270,7 @@ function classifyOsm(t) {
   if (/^(standing_stone|stone_circle|menhir|megalith)$/.test(h)) return { code: "stone", kind: h.replace(/_/g, " ") };
   if (h === "cairn" || /cairn/.test(st)) return { code: "cairn", kind: "cairn" };
   if (h === "roman_villa" || /^(roman|ancient_roman)$/.test(civ) || /roman/.test(st)) return { code: "roman", kind: (h === "roman_villa" ? "Roman villa" : "Roman site") };
-  if (h === "tower") return { code: "tower", kind: t["tower:type"] ? "tower · " + t["tower:type"].replace(/_/g, " ") : "tower" };
+  if (h === "tower") return { code: "tower", kind: t["tower:type"] ? "tower \u00b7 " + t["tower:type"].replace(/_/g, " ") : "tower" };
   if (h === "fort") return { code: band(parseYear(t.start_date || "")), kind: "fort" };
   if (h === "manor") return { code: "site", kind: "manor" };
   if (h === "city_gate") return { code: "tower", kind: "city gate" };

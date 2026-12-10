@@ -28,7 +28,7 @@
     if (!p) return "";
     var ll = p._sLL || p._lngLat;
     var w = ll.lat.toFixed(4) + "," + ll.lng.toFixed(4);
-    var at = pinOn ? PIN + " " + ll.lat.toFixed(4) + "°, " + ll.lng.toFixed(4) + "° " : ""; /* Weather stays in every tap card; pin and coordinates follow the switch */
+    var at = pinOn ? PIN + " " + ll.lat.toFixed(4) + "\u00b0, " + ll.lng.toFixed(4) + "\u00b0 " : ""; /* Weather stays in every tap card; pin and coordinates follow the switch */
     var pc = window.SunnyPlusCode ? window.SunnyPlusCode(ll.lat, ll.lng) : ""; /* opt157: Plus Code with Copy */
     var pcH = pc ? '<span class="pc-code" title="Plus Code (Open Location Code)">' + pc + '</span><button type="button" class="pc-copy" data-c="' + pc + '" title="Copy Plus Code" aria-label="Copy Plus Code"><svg class="pc-ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.6"/><path d="M11 3.5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h.5"/></svg></button>' : "";
     return '<div class="tp-ll">' + at + '<button type="button" class="pf-wx" data-ll="' + w + '">Weather</button>' + pcH + '</div>';
@@ -82,7 +82,7 @@
   function setOpen(on) {
     if (!panel) build();
     panel.classList.toggle("is-open", on);
-    tab.textContent = on ? "›" : "‹";
+    tab.textContent = on ? "\u203a" : "\u2039";
     tab.appendChild(dot);
     tab.setAttribute("aria-expanded", on ? "true" : "false");
     if (on) { dot.hidden = true; tab.classList.remove("ip-new"); }
@@ -101,7 +101,7 @@
   var peek = null;
   /* opt99: the tapped thing first; wide-area cards (aurora, night sky, eclipse paths) after it */
   /* t409u: a bare dropped-pin card goes last, behind the card of the thing that was tapped */
-  var BROAD = /Aurora chance|Night-sky score|solar eclipse|lunar eclipse/, PIN_ONLY = /^<div class="pf-src">(Dropped pin|Loading forecast…)<\/div>$/;
+  var BROAD = /Aurora chance|Night-sky score|solar eclipse|lunar eclipse/, PIN_ONLY = /^<div class="pf-src">(Dropped pin|Loading forecast\u2026)<\/div>$/;
   function order(list) {
     var rank = (c) => { return PIN_ONLY.test(c.html) ? 2 : BROAD.test(c.html) ? 1 : 0; };
     return list.map((c, i) => { return [rank(c), i, c]; }).sort((a, b) => { return a[0] - b[0] || a[1] - b[1]; }).map((r) => { return r[2]; });
@@ -119,13 +119,13 @@
     var src = tmp.querySelector(".pf-src");
     if (src) src.remove();
     peek.innerHTML = '<div class="pk-body"></div><div class="pk-foot"><span class="pk-src"></span>' +
-      '<button type="button" class="pk-more">More ›</button><button type="button" class="pk-x" aria-label="Close">×</button></div>';
+      '<button type="button" class="pk-more">More \u203a</button><button type="button" class="pk-x" aria-label="Close">\u00d7</button></div>';
     var ring = tmp.querySelector(".bx-ring"), h2 = tmp.querySelector("h2");
     peek.classList.toggle("pk-tall", !!ring);
     peek.querySelector(".pk-body").innerHTML = ring ? (h2 ? h2.outerHTML : "") + ring.outerHTML : tmp.innerHTML;
     peek.querySelector(".pk-body").insertAdjacentHTML("afterbegin", coordHtml());
     if (src) peek.querySelector(".pk-src").appendChild(src);
-    if (live.length > 1) peek.querySelector(".pk-more").textContent = "More (+" + (live.length - 1) + ") ›";
+    if (live.length > 1) peek.querySelector(".pk-more").textContent = "More (+" + (live.length - 1) + ") \u203a";
     peek.querySelectorAll("a:not([href^=\"tel:\"])").forEach((a) => { a.target = "_blank"; a.rel = "noopener noreferrer"; });
     peek.querySelector(".pk-more").addEventListener("click", () => { setOpen(true); });
     var px = peek.querySelector(".pk-x");
@@ -147,7 +147,7 @@
     dot = el("span", "ip-dot");
     dot.hidden = true;
     var head = el("div", "ip-head", "Info");
-    var close = el("button", "ip-close", "×");
+    var close = el("button", "ip-close", "\u00d7");
     close.type = "button";
     close.setAttribute("aria-label", "Close the info panel");
     close.addEventListener("click", () => { setOpen(false); });
@@ -176,7 +176,7 @@
     if (!live.length) return;
     var box = el("div", "ip-card");
     box.insertAdjacentHTML("beforeend", coordHtml());
-    var x = el("button", "ip-x", "×");
+    var x = el("button", "ip-x", "\u00d7");
     x.type = "button";
     x.setAttribute("aria-label", "Close");
     x.addEventListener("click", () => { cards.slice().forEach((c) => { c.p.remove(); }); });

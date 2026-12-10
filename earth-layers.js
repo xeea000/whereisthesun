@@ -93,7 +93,7 @@
       '<div class="ls-row"><small>Smoke and haze: aerosol optical depth, how much sunlight the air column blocks (no unit). ' +
       "NASA MODIS, the day before; blank where clouds hid the ground. Tap a spot, then Weather, for PM2.5 and the air quality index there</small></div>" : "";
   };
-  L.add({ id: "fires", name: "Wildfires & smoke", icon: "🔥", group: "Weather", taps: ["fire-dot"],
+  L.add({ id: "fires", name: "Wildfires & smoke", icon: "\ud83d\udd25", group: "Weather", taps: ["fire-dot"],
     tip: "Fire perimeters this season and satellite hotspots from the last 24 hours, North America (CWFIS, NRCan); smoke and haze from space " +
       "(NASA MODIS aerosol optical depth, the day before) with PM2.5, air quality index and pollen at a tapped spot in the Weather card (Open-Meteo)",
     apply: fireApply,
@@ -107,7 +107,7 @@
       map.on("click", (e) => { if (!(window.SunnyTapSnap && window.SunnyTapSnap.hit(e))) perimTap(map, e); });
       (window.SunnyHoverName = window.SunnyHoverName || {})["fire-dot"] = (f) => { var p = f.properties;
         var t = p.t ? new Date(p.t).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "";
-        return Promise.resolve(["Fire hotspot" + (t ? ", " + t : ""), (p.frp ? p.frp + " MW fire power · " : "") + (p.sat || "satellite")]); };
+        return Promise.resolve(["Fire hotspot" + (t ? ", " + t : ""), (p.frp ? p.frp + " MW fire power \u00b7 " : "") + (p.sat || "satellite")]); };
       map.on("click", "fire-dot", (e) => {
         var p = e.features[0].properties;
         var t = p.t ? new Date(p.t).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "";
@@ -156,9 +156,9 @@
     if (g == null) return "";
     return g >= 1000 ? (Math.round(g / 100) / 10) + " kg" : g + " g";
   }
-  L.add({ id: "meteorites", name: "Meteorites", icon: "🪨", group: "Earth", taps: ["meteor-dot"],
+  L.add({ id: "meteorites", name: "Meteorites", icon: "\ud83e\udea8", group: "Earth", taps: ["meteor-dot"],
     tip: "Meteorites seen falling, plus finds of 1 kg or more, worldwide (Meteoritical Society, NASA), sized by mass",
-    legend: () => { return (K.magnitude ? K.magnitude.legend("meteorites") : "") + '<div class="ls-row"><small>Bigger ≈ heavier find/fall</small></div>'; },
+    legend: () => { return (K.magnitude ? K.magnitude.legend("meteorites") : "") + '<div class="ls-row"><small>Bigger \u2248 heavier find/fall</small></div>'; },
     apply: metApply,
     attach: (map, on) => {
       idleAdd(map, "meteorites", "meteor-dot", metApply);
@@ -173,7 +173,7 @@
         window.SunnyPoints.detail(MET, metMeta, e.features[0].properties.i, "opt99").then((p) => {
           var rec = "https://www.lpi.usra.edu/meteor/metbull.php?sea=" + encodeURIComponent(p.n) + "&srt=name&lrec=50";
                     var yrs = p.y ? new Date().getFullYear() - +p.y : 0;
-          if (pp.isOpen()) pp.setHTML(K.card(p.n + " meteorite", [(fell ? "Seen falling" : "Found") + (p.y ? " in " + K.esc(p.y) + (yrs > 0 ? " · " + yrs + " years ago" : "") : ""), "Type " + K.esc(p.c),
+          if (pp.isOpen()) pp.setHTML(K.card(p.n + " meteorite", [(fell ? "Seen falling" : "Found") + (p.y ? " in " + K.esc(p.y) + (yrs > 0 ? " \u00b7 " + yrs + " years ago" : "") : ""), "Type " + K.esc(p.c),
             p.m != null && p.m !== "" ? "Found: " + mass(+p.m) : ""], ["Meteoritical Bulletin record", rec]));
         }).catch(() => { if (pp.isOpen()) pp.setHTML(K.card("Meteorite fall", ["Could not load details. Tap again when online."], "Meteoritical Bulletin")); });
       });
@@ -197,9 +197,9 @@
   }
   function age(p) {
     if (p.best_age_bottom == null) return "";
-    return "Age " + Math.round(p.best_age_top) + "–" + Math.round(p.best_age_bottom) + " million years";
+    return "Age " + Math.round(p.best_age_top) + "\u2013" + Math.round(p.best_age_bottom) + " million years";
   }
-  L.add({ id: "geology", name: "Rock geology", icon: "🗻", group: "Earth", taps: ["geo-fill"], dflt: false,
+  L.add({ id: "geology", name: "Rock geology", icon: "\ud83d\uddfb", group: "Earth", taps: ["geo-fill"], dflt: false,
     tip: "Bedrock geology worldwide (Macrostrat). Tap for the rock type",
     note: () => { return ""; }, apply: geoApply,
     attach: (map, on) => {
@@ -238,7 +238,7 @@
     } catch (e) {}
     K.vis(map, ["age-fill"], L.isOn("rockage"));
   }
-  L.add({ id: "rockage", name: "Rock age", icon: "⏳", group: "Earth", taps: ["age-fill"], dflt: false,
+  L.add({ id: "rockage", name: "Rock age", icon: "\u23f3", group: "Earth", taps: ["age-fill"], dflt: false,
     tip: "Age of the bedrock in ICS colours (Macrostrat). Tap for the period",
     legend: K.legKeys(ICS.slice().reverse().map((c) => { return [c[2], "area", c[0] + (c[1] ? ", from " + c[1].toLocaleString() + " Ma" : "")]; })),
     note: () => { return ""; }, apply: ageApply,
@@ -266,14 +266,14 @@
       K.vis(map, ["craton-fill", "craton-line"], L.isOn("cratons"));
     }).catch(() => {});
   }
-  L.add({ id: "cratons", name: "Cratons", icon: "🪨", group: "Earth", taps: ["craton-fill"], dflt: true,
+  L.add({ id: "cratons", name: "Cratons", icon: "\ud83e\udea8", group: "Earth", taps: ["craton-fill"], dflt: true,
     tip: "The oldest cores of the continents, with Archean basement older than 2.5 billion years (Hasterok et al. 2022)",
     legend: K.legKeys([["#f0047f", "area", "craton, older than 2.5 Ga"], ["#c98bdb", "area", "Archean basement, reworked later"]]), apply: cratonApply,
     attach: (map, on) => {
       idleAdd(map, "cratons", "craton-fill", cratonApply);
       map.on("click", "craton-fill", (e) => {
         var p = e.features[0].properties;
-        K.show(map, e.lngLat, p.n, ["Age: older than 2.5 Ga (Archean)", K.esc(p.t ? p.t.charAt(0).toUpperCase() + p.t.slice(1) : "") + (p.c ? " · " + K.esc(p.c) : ""),
+        K.show(map, e.lngLat, p.n, ["Age: older than 2.5 Ga (Archean)", K.esc(p.t ? p.t.charAt(0).toUpperCase() + p.t.slice(1) : "") + (p.c ? " \u00b7 " + K.esc(p.c) : ""),
           p.w ? "Reworked later" + (p.o && p.o !== "cratonic" ? " (" + K.esc(p.o) + ")" : "") : "Stable since the Archean"], CR_SRC);
       });
       cratonApply(map, on);

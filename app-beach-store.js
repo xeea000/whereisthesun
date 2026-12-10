@@ -15,14 +15,14 @@ var BEACH_DB_IDB, BEACH_DB_STORE, BEACH_DB_VER, beachWorker, beachWorkerSeq, bea
       r = rows[i];
       if (!r) continue;
       if (Array.isArray(r)) {
-        /* compact row [id,name,lat,lon,country] — read in place, one object */
+        /* compact row [id,name,lat,lon,country] -- read in place, one object */
         id = r[0] != null ? String(r[0]) : ("b/" + i);
         name = r[1] == null ? "" : String(r[1]).trim();
         lat = Number(r[2]);
         lon = Number(r[3]);
         country = r[4] == null || r[4] === "" ? null : String(r[4]).toUpperCase().slice(0, 2);
       } else if (r.id != null && r.lat != null && r.lon != null && !r.geom) {
-        /* already a compact object from a prior merge — reuse */
+        /* already a compact object from a prior merge -- reuse */
         if (beachSeenIds[String(r.id)]) continue;
         if (!isFinite(Number(r.lat)) || !isFinite(Number(r.lon))) continue;
         out[n++] = r;
@@ -123,7 +123,7 @@ var BEACH_DB_IDB, BEACH_DB_STORE, BEACH_DB_VER, beachWorker, beachWorkerSeq, bea
       if (typeof DecompressionStream === "undefined") throw new Error("no decompress");
       return res.arrayBuffer().then((buf) => {
         var u8 = new Uint8Array(buf);
-        // gzip magic 1f 8b — if missing, body was already inflated by the host
+        // gzip magic 1f 8b -- if missing, body was already inflated by the host
         if (u8.length >= 2 && u8[0] === 0x1f && u8[1] === 0x8b) {
           var stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"));
           return new Response(stream).json();
@@ -526,14 +526,14 @@ var BEACH_DB_IDB, BEACH_DB_STORE, BEACH_DB_VER, beachWorker, beachWorkerSeq, bea
   function fetchOneRegion(region) {
     var id = region.id;
     if (beachRegionsLoaded[id]) {
-      /* already merged this session — optional SWR once */
+      /* already merged this session -- optional SWR once */
       revalidateRegionInBackground(region);
       return Promise.resolve(null);
     }
     if (beachRegionInflight[id]) return beachRegionInflight[id];
     beachRegionInflight[id] = idbGetRegionRows(id).then((cached) => {
       if (cached && cached.length) {
-        /* opt10: stronger IDB SWR — serve cached region immediately */
+        /* opt10: stronger IDB SWR -- serve cached region immediately */
         if (!beachRegionsLoaded[id]) {
           beachRegionsLoaded[id] = true;
           mergeBeachRows(cached);
@@ -588,13 +588,13 @@ var BEACH_DB_IDB, BEACH_DB_STORE, BEACH_DB_VER, beachWorker, beachWorkerSeq, bea
     return loadBeachManifest().then((manifest) => {
       if (manifest.regions && manifest.regions.length) {
         var regs = pickRegionsAround(lat, lon, radiusKm == null ? 120 : radiusKm, 1);
-        return ensureRegionsList(regs, "Loading beaches for this area…");
+        return ensureRegionsList(regs, "Loading beaches for this area\u2026");
       }
-      // flat files — load all once
+      // flat files -- load all once
       if (beachDbComplete && beachDb) return beachDb;
       var files = manifest.files;
       if (!files || !files.length) throw new Error("beach list");
-      setStatus("Loading beaches for this area…");
+      setStatus("Loading beaches for this area\u2026");
       return Promise.all(files.map((f) => {
         return fetchJsonMaybeGzip(f);
       })).then((parts) => {
@@ -615,7 +615,7 @@ function sunnyStep07() {
   BEACH_DB_STORE = "beachdb";
   BEACH_DB_VER = "region1-bin1-idb4-opt12";
   /* --- beach worker + binary shards (opt5/8) ---
-   * opt8 C: lazy Worker — do NOT new Worker at startup; create on first
+   * opt8 C: lazy Worker -- do NOT new Worker at startup; create on first
    * region/decode need via getBeachWorker(); main-thread fallback always kept.
    */
   beachWorker = null;

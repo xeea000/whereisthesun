@@ -20,8 +20,8 @@
     BCo: "Status: BC Parks API lists an active operating season", BCn: "Status: BC Parks API lists no operating season or services",
     ABo: "Status: Alberta Parks facility points (campground, day use, visitor centre) inside",
     ABn: "Status: no Alberta Parks facility points inside (no facilities listed)",
-    QCo: "Status: established Québec national park (CPCAD type; these run visitor services)",
-    QCn: "Status: Québec national park reserve, not yet an operating park (CPCAD type)" };
+    QCo: "Status: established Qu\u00e9bec national park (CPCAD type; these run visitor services)",
+    QCn: "Status: Qu\u00e9bec national park reserve, not yet an operating park (CPCAD type)" };
   var stNote = (r) => { if (r[7] === "osm") return r[9] ? "Closed " + r[9] + " (Wikidata)" : "Location: OpenStreetMap; status not in open data";
     return NOTE[r[3] + r[4]] || (r[4] === "u" ? "Operating status not in open data" : ""); };
   var row = (p) => { return data.r[p.i]; };
@@ -46,7 +46,7 @@
       K.size({ stops: [[2, 2], [8, 4], [14, 6]] })),
       "circle-color": color, "circle-stroke-color": "#fff", "circle-stroke-width": ["match", ["get", "s"], "n", 1.6, 0.8] } }, K.before(map));
   };
-  /* t361u: progressive disclosure — dots show at every zoom; outline files load only from z5 so world view stays under 1 MB */
+  /* t361u: progressive disclosure -- dots show at every zoom; outline files load only from z5 so world view stays under 1 MB */
   var OUTLINE_Z = 5;
   var loadB = () => {
     if (!data || map.getZoom() < OUTLINE_Z) return;
@@ -67,14 +67,14 @@
     if (want && !data) { data = { r: [], b: {} }; K.loadJson("data/parks-ca.json?v=298ab790").then((d) => { data = d; apply(); }).catch(() => { data = null; }); return; }
     if (want && data.r.length) { try { add(); } catch (e) { setTimeout(apply, 2000); return; } loadB(); }
     ["parks-fill", "parks-edge", "parks-dot"].forEach((id) => { if (map.getLayer(id)) map.setFilter(id, filt()); });
-    /* opt220: parent on with every status kid off → hide shared layers (no undisableable dots) */
+    /* opt220: parent on with every status kid off -> hide shared layers (no undisableable dots) */
     K.vis(map, ["parks-fill", "parks-edge", "parks-dot"], K.kids.parentShow(want, PARK_KIDS));
   };
   var card = (e) => { var r = props(e.features[0]); if (r) K.show(map, e.lngLat, title(r), lines(r), r[7] === "ab" ? SRC_AB : r[7] === "osm" ? SRC_OSM : SRC); };
-  L.add({ id: "parks", name: "Provincial & territorial parks (Canada)", icon: "🏞️", group: "Outdoors", taps: ["parks-dot", "parks-fill"], apply: () => apply(),
+  L.add({ id: "parks", name: "Provincial & territorial parks (Canada)", icon: "\ud83c\udfde\ufe0f", group: "Outdoors", taps: ["parks-dot", "parks-fill"], apply: () => apply(),
     kids: PARK_KIDS.map((k) => { return { id: k.id, name: SS[k.code][0], dflt: true, code: k.code }; }), kidSet: () => apply(),
     legend: () => { return K.kids.legKeys(PARK_KIDS, (k) => { return [SS[k.code][1], "dot", SS[k.code][0]]; }); },
-    tip: "1,764 provincial and territorial parks (CPCAD; Alberta recreation areas from Alberta Parks; 224 more from OpenStreetMap). Orange = non-operating (Ontario LIO; BC Parks API; Alberta facility points; Québec park type). Outlines load for the view; tap for details",
+    tip: "1,764 provincial and territorial parks (CPCAD; Alberta recreation areas from Alberta Parks; 224 more from OpenStreetMap). Orange = non-operating (Ontario LIO; BC Parks API; Alberta facility points; Qu\u00e9bec park type). Outlines load for the view; tap for details",
     attach: (m) => {
       map = m;
       if (hooked) return; hooked = true;

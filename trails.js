@@ -1,5 +1,5 @@
 // workspace/whereisthesun/trails.js
-/* SUNNY Trails & hikes (opt299–opt305): prebuilt hiking, walking, cycling and mountain-bike
+/* SUNNY Trails & hikes (opt299-opt305): prebuilt hiking, walking, cycling and mountain-bike
  * routes plus summits, in region packs for Scotland, Canada, the rest of the UK and Iceland.
  * Type switches and a difficulty legend; a grade is shown only when the source states
  * one (sac_scale, mtb:scale, or an explicit grade), otherwise not graded. Named-route
@@ -35,7 +35,7 @@
   var NETS = { iwn: "International walking network", nwn: "National walking network", rwn: "Regional walking network",
     lwn: "Local walking network", icn: "International cycle network", ncn: "National cycle network",
     rcn: "Regional cycle network", lcn: "Local cycle network" };
-  var ATTR = '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>' +
+  var ATTR = '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">\u00a9 OpenStreetMap</a>' +
     ', <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a>';
   function want() { return L.isOn(ID) && K.kids.anyOn(KIDS); }
   function allow(k) { return K.kids.matchAny(KIDS, (kid) => { return (kid.kinds || []).indexOf(k) >= 0; }); }
@@ -204,7 +204,7 @@
     if (p.src === "b" && p.ref && p.ref.indexOf("|") >= 0) {
       var parts = p.ref.split("|");
       srcLine = ["OpenStreetMap (ODbL)", osmUrl(parts[0])];
-      gd = (gd ? gd + " · " : "") + '<a href="https://www.wikidata.org/wiki/' + K.esc(parts[1]) + '" target="_blank" rel="noopener">Wikidata</a>';
+      gd = (gd ? gd + " \u00b7 " : "") + '<a href="https://www.wikidata.org/wiki/' + K.esc(parts[1]) + '" target="_blank" rel="noopener">Wikidata</a>';
     }
     return K.card(title, [typ, grade, measure, netLabel(p.net) ? K.esc(netLabel(p.net)) : "", gd], srcLine);
   }
@@ -219,7 +219,7 @@
   var TIP = "Hiking, walking, cycling and mountain-bike trails in Scotland, Canada, the rest of the UK and Iceland, " +
     "plus named summits and tourist and heritage routes. Graded only where the source states a grade; otherwise not graded. " +
     "Lines when closer, named routes as pins farther out";
-  L.add({ id: ID, name: "Trails & hikes", icon: "🥾", group: "Outdoors", tip: TIP,
+  L.add({ id: ID, name: "Trails & hikes", icon: "\ud83e\udd7e", group: "Outdoors", tip: TIP,
     taps: [DOT, LINE, HIT], kids: KIDS, apply: apply,
     kidSet: () => { shown = ""; if (mapRef) apply(mapRef, L.isOn(ID)); },
     legend: () => { return K.legKeys([[GCOL.e, "line", "Easy"], [GCOL.d, "line", "Moderate"], [GCOL.r, "line", "Hard"],

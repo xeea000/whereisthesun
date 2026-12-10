@@ -3,7 +3,7 @@
  *   node tools/build-wifi.js <osm wifi json from tools/osm-wifi.py> <MTLWiFi csv>
  * OpenStreetMap (ODbL): places tagged internet_access (Wi-Fi or yes), coded by internet_access:fee:
  *   f free (no), c customers or students only, p paid (yes), u fee not stated.
- * Ville de Montréal (CC BY 4.0), Bornes du réseau sans fil MTLWiFi: m city Wi-Fi spots; one within 50 m of an OpenStreetMap spot is left out
+ * Ville de Montreal (CC BY 4.0), Bornes du reseau sans fil MTLWiFi: m city Wi-Fi spots; one within 50 m of an OpenStreetMap spot is left out
  * (many were imported into OpenStreetMap); city rows at the same spot (about 10 m) are one spot
  * with all their types. An OpenStreetMap spot with the same name as one within 50 m is listed once. */
 "use strict";
@@ -49,7 +49,7 @@ lines.forEach((l) => {
   if (spot[at]) { ty.forEach((t) => { if (spot[at].ty.indexOf(t) < 0) spot[at].ty.push(t); }); return; }
   mtl++;
   spot[at] = { ty: ty, it: { lat: Math.round(p.lat * 1e5) / 1e5, lon: Math.round(p.lon * 1e5) / 1e5, code: "m",
-    row: [c[col("Lieu")], "", "no", "Ville de Montréal", "MTLWiFi", c[col("Arrondissement")] || "Montréal", ""] } };
+    row: [c[col("Lieu")], "", "no", "Ville de Montr\u00e9al", "MTLWiFi", c[col("Arrondissement")] || "Montr\u00e9al", ""] } };
 });
 Object.values(spot).forEach((s) => { s.it.row[1] = s.ty.join(", "); items.push(s.it); });
 console.log("osm", items.length - mtl, "mtl", mtl, "mtl near osm", dup);

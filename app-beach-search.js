@@ -81,15 +81,15 @@
     map.flyTo({ center: [b.lon, b.lat], zoom: Math.max(map.getZoom(), 11), speed: 0.9 });
     showPopup(b);
     var prefix = kind === "sunny" ? "Sunny: " : "Nearest: ";
-    /* No Wikipedia on Find / list / preview cycle — hourly only. Wiki via map dwell/click. */
+    /* No Wikipedia on Find / list / preview cycle -- hourly only. Wiki via map dwell/click. */
     enrichBeach(b, false).then(() => {
       return fetchHourly(b.lat, b.lon);
     }).then((data) => {
       var line = sunForecast(data);
-      var cloud = b.cloud != null ? Math.round(b.cloud) + "% cloudy · " : "";
-      setStatus(prefix + b.name + " · " + formatKm(b.dist) + refWords() + " · " + cloud + line);
+      var cloud = b.cloud != null ? Math.round(b.cloud) + "% cloudy \u00b7 " : "";
+      setStatus(prefix + b.name + " \u00b7 " + formatKm(b.dist) + refWords() + " \u00b7 " + cloud + line);
     }).catch(() => {
-      setStatus(prefix + b.name + " · " + formatKm(b.dist) + refWords());
+      setStatus(prefix + b.name + " \u00b7 " + formatKm(b.dist) + refWords());
     });
   }
   function refWords() {
@@ -142,7 +142,7 @@
       if (mapGesturing) return "wait";
       var chunk = list.slice(i, i + WX_BATCH);
       i += chunk.length;
-      setStatus("Checking the sun… " + Math.min(i, list.length) + "/" + list.length);
+      setStatus("Checking the sun\u2026 " + Math.min(i, list.length) + "/" + list.length);
       return chunk;
     }
     function runWorker() {
@@ -231,24 +231,24 @@
       var room = maxLen - prefix.length - 1;
       if (room < 8) room = 8;
       if (place.length > room) {
-        place = place.slice(0, room).replace(/\s+$/g, "") + "…";
+        place = place.slice(0, room).replace(/\s+$/g, "") + "\u2026";
       }
       return prefix + place;
     }
-    return s.slice(0, maxLen - 1).replace(/\s+$/g, "") + "…";
+    return s.slice(0, maxLen - 1).replace(/\s+$/g, "") + "\u2026";
   }
   function fillSheetItem(btn, b, idx) {
-    var cloud = b.cloud != null ? Math.round(b.cloud) + "% cloudy" : "—";
+    var cloud = b.cloud != null ? Math.round(b.cloud) + "% cloudy" : "\u2014";
     var label = shortBeachName(b.name || "Beach", 40);
     var spans = btn.children;
     if (spans && spans.length >= 3) {
       spans[0].textContent = label;
       spans[1].textContent = formatKm(b.dist);
-      spans[2].textContent = "#" + (idx + 1) + " · " + cloud;
+      spans[2].textContent = "#" + (idx + 1) + " \u00b7 " + cloud;
     } else {
       btn.innerHTML = "<span>" + escapeHtml(label) + "</span>" +
         "<span class=\"dist\">" + escapeHtml(formatKm(b.dist)) + "</span>" +
-        "<span class=\"meta\">#" + (idx + 1) + " · " + escapeHtml(cloud) + "</span>";
+        "<span class=\"meta\">#" + (idx + 1) + " \u00b7 " + escapeHtml(cloud) + "</span>";
     }
     btn.title = b.name || "Beach";
     btn._beach = b;
@@ -377,7 +377,7 @@
     var km = Math.round(maxR / 1000);
     bumpWxSearchGen();
     var myGen = wxSearchGen;
-    setStatus((wantSunny ? "No sun close by. " : "") + "Looking" + where + ", within " + km + " km…");
+    setStatus((wantSunny ? "No sun close by. " : "") + "Looking" + where + ", within " + km + " km\u2026");
     fetchBeaches(sunnyApp_origin.lat, sunnyApp_origin.lon, maxR, false, code, null, 400, null, only)
       .then((list) => {
         if (myGen !== wxSearchGen) { unlockSearch(); return; }
@@ -486,7 +486,7 @@
       var center = map.getCenter();
       var only = homeOnlyCode();
       if (btnAll) btnAll.classList.add("is-busy");
-      if (!beachDb) setStatus("Loading beaches in view…");
+      if (!beachDb) setStatus("Loading beaches in view\u2026");
       if (viewAbort) viewAbort.abort();
       viewAbort = new AbortController();
       fetchBeaches(center.lat, center.lng, null, false, null, qb, cap, viewAbort.signal, only)
@@ -544,7 +544,7 @@
     loadAround(c.lat, c.lng);
   }
   function goNearestBeaches() {
-    if (searchingSunny) { setStatus("Still looking for beaches…"); return; }
+    if (searchingSunny) { setStatus("Still looking for beaches\u2026"); return; }
     if (!sunnyApp_origin) { beachesAtMapCentre(); return; }
     // Repeated Find: cycle next beach in the open sheet (wrap); else search.
     if (advanceSunnySheet()) return;
@@ -561,7 +561,7 @@
         searchingSunny = true;
         btnSun.disabled = true;
         if (localSunny.length) {
-          setStatus("Found " + localSunny.length + " nearby. Looking farther for more…");
+          setStatus("Found " + localSunny.length + " nearby. Looking farther for more\u2026");
         }
         searchBeachesFar(true);
         return;
@@ -576,7 +576,7 @@
       searchingSunny = true;
       btnSun.disabled = true;
       if (localNear.length) {
-        setStatus("Found " + localNear.length + " nearby. Looking farther for more…");
+        setStatus("Found " + localNear.length + " nearby. Looking farther for more\u2026");
       }
       searchBeachesFar(false);
     });

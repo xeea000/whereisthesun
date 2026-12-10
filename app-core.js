@@ -329,7 +329,7 @@ var map, GOES_STEP_MS, GOES_AVAIL_LAG_MS, GOES_PROBE_TTL_MS, GOES_PROBE_BACK_STE
   }
   /*
    * opt27: Drop gappy daily MODIS Terra + VIIRS SNPP CorrectedReflectance from the
-   * live stack (granule gaps → widespread 404s even on "available" days). Keep
+   * live stack (granule gaps -> widespread 404s even on "available" days). Keep
    * GOES GeoColor (static + Play WMS) and IEM GOES VIS 1km for zoomed NOW sharpness.
    * Remove leftover modis/viirs sources/layers on hot reload.
    */
@@ -404,7 +404,7 @@ function sunnyStep01() {
   PLAY_MS = 450;
   FRAME_MIN = 10;
   HOURS_BACK = 24;
-  PLAY_WINDOW_MS = 60 * 60 * 1000; /* opt48: Play window Now−1h */
+  PLAY_WINDOW_MS = 60 * 60 * 1000; /* opt48: Play window Now-1h */
   SLIDER_RES = 100; /* opt48: substeps per frame for smooth scrubber */
   METEO_URL = "https://api.open-meteo.com/v1/forecast";
   WIKI_URL = "https://en.wikipedia.org/api/rest_v1/page/summary/";
@@ -488,14 +488,14 @@ function sunnyStep01() {
   LOOP_KEY = "sunny-loop";
   SPEED_KEY = "sunny-play-speed";
   RANGE_KEY = "sunny-hours-back";
-  LOOP_START_KEY = "sunny-loop-start"; /* opt49: 0–1 fraction of timeline */
+  LOOP_START_KEY = "sunny-loop-start"; /* opt49: 0-1 fraction of timeline */
   _sunnySavedLoopStartFrac = null;
-  /* opt19: overlayMode clouds|radar — remember opacity while radar mutes clouds */
+  /* opt19: overlayMode clouds|radar -- remember opacity while radar mutes clouds */
   overlayMode = "clouds"; /* "clouds" | "radar" */
   playLoop = true; /* opt21: Loop checkbox default ON */
   playSpeed = 1; /* opt22: 0.5|1|1.5|2|3 */
-  cloudOpacitySavedForRadar = null; /* 0–100 or null while muted */
-  OVERLAY_XFADE_MS = 380; /* opt57: Clouds↔Radar crossfade */
+  cloudOpacitySavedForRadar = null; /* 0-100 or null while muted */
+  OVERLAY_XFADE_MS = 380; /* opt57: Clouds<->Radar crossfade */
   overlayXfadeRaf = 0;
   overlayXfadeGen = 0;
   overlayXfadeActive = false;
@@ -552,7 +552,7 @@ function sunnyStep01() {
       overlayNone = false;
     }
   } catch (eRadar) {}
-  windOn = false; /* opt53: default off — light boot */
+  windOn = false; /* opt53: default off -- light boot */
   try {
     savedWind = localStorage.getItem(WIND_KEY);
     if (savedWind === "1") windOn = true;
@@ -563,7 +563,7 @@ function sunnyStep01() {
     savedLoop = localStorage.getItem(LOOP_KEY);
     if (savedLoop === "0") playLoop = false;
     else if (savedLoop === "1") playLoop = true;
-    /* absent / other → default ON */
+    /* absent / other -> default ON */
   } catch (eLoop) {}
   try {
     savedSpeed = localStorage.getItem(SPEED_KEY);
@@ -595,7 +595,7 @@ function sunnyStep01() {
   resumePlay = false;
   tabHidden = false;
   LOCATE_KEY = "sunny-last-locate";
-  playSizeCache = null; /* {w,h} — recompute only on real resize/orientation */
+  playSizeCache = null; /* {w,h} -- recompute only on real resize/orientation */
   playSizeResizeTimer = null;
   beachRegionRevalidated = Object.create(null); /* session SWR once per region */
   beachDb = null;
@@ -640,7 +640,7 @@ function sunnyStep01() {
     container: "map",
     style: {
       version: 8,
-      /* glyphs deferred until Labels on — see ensureOverlayLayers / setGlyphs */
+      /* glyphs deferred until Labels on -- see ensureOverlayLayers / setGlyphs */
       sources: {
         osm: {
           type: "raster",
@@ -705,7 +705,7 @@ function sunnyStep01() {
   });
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-left");
   map.addControl(
-    new maplibregl.AttributionControl({ compact: true, customAttribution: 'NASA GIBS / NOAA GOES · Open-Meteo · NOAA NEXRAD radar (IEM) · free tiles' }),
+    new maplibregl.AttributionControl({ compact: true, customAttribution: 'NASA GIBS / NOAA GOES \u00b7 Open-Meteo \u00b7 NOAA NEXRAD radar (IEM) \u00b7 free tiles' }),
     "bottom-right"
   );
   /* t390u: credits sit behind the small "i" button, closed at start on every screen size; tap it to read them */
@@ -716,14 +716,14 @@ function sunnyStep01() {
     at.removeAttribute("open");
   })();
   /*
-   * opt15: GOES GeoColor time — snap to GIBS 10-min step, lag wall clock so NOW
+   * opt15: GOES GeoColor time -- snap to GIBS 10-min step, lag wall clock so NOW
    * never asks for an unpublished slot, probe last published tile, remember
    * last-known-good from Play WMS / probe. Play WMS + static WMTS share these.
    */
   GOES_STEP_MS = FRAME_MIN * 60 * 1000;
-  GOES_AVAIL_LAG_MS = 55 * 60 * 1000; /* opt40: wall−55m — 40m still 404ed unpublished slots */
+  GOES_AVAIL_LAG_MS = 55 * 60 * 1000; /* opt40: wall-55m -- 40m still 404ed unpublished slots */
   GOES_PROBE_TTL_MS = 20 * 60 * 1000;
-  GOES_PROBE_BACK_STEPS = 12; /* walk back ≤2h in 10-min steps */
+  GOES_PROBE_BACK_STEPS = 12; /* walk back <=2h in 10-min steps */
   goesTimeCache = null; /* { iso, t } */
   goesLastGoodIso = null;
   goesTimeProbe = null;

@@ -28,8 +28,8 @@ function showBuild(v) {
   var meta = document.querySelector('meta[name="sunny-build"]');
   var mine = meta ? meta.getAttribute("content") : "";
   if (!buildLine || !v || !v.build) return;
-  if (mine && mine !== v.build) { buildLine.textContent = "Build " + mine + " · update " + v.build + " ready"; return; }
-  buildLine.textContent = "Build " + v.build + (v.hash ? " · " + v.hash.slice(0, 7) : "") + (v.at ? " · " + v.at : "");
+  if (mine && mine !== v.build) { buildLine.textContent = "Build " + mine + " \u00b7 update " + v.build + " ready"; return; }
+  buildLine.textContent = "Build " + v.build + (v.hash ? " \u00b7 " + v.hash.slice(0, 7) : "") + (v.at ? " \u00b7 " + v.at : "");
 }
 function readJson(r) {
   return r.ok ? r.json() : null;

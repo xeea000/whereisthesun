@@ -6,7 +6,7 @@
   "use strict";
   var K = window.SunnyKit, L = window.SunnyLayers, WK = window.SunnyWorldKit;
   if (!K || !L || !WK) return;
-  var OWA = '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>';
+  var OWA = '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">\u00a9 OpenStreetMap</a>';
   var WDA = '<a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a>';
   var tidy = (s) => { return K.esc(String(s || "").replace(/_/g, " ").replace(/;/g, ", ")); };
   /* one layer per set: o.kinds [[code, label, emoji, colour]], o.extra (r) -> a card line from the set's extra column */
@@ -22,14 +22,14 @@
           WK.place(r), WK.wikiLine(r)];
       } });
   }
-  placeLayer({ id: "fun", name: "Zoos, theme parks & climbing", icon: "🎢", group: "Fun & Games", untitled: "Place",
+  placeLayer({ id: "fun", name: "Zoos, theme parks & climbing", icon: "\ud83c\udfa2", group: "Fun & Games", untitled: "Place",
     tip: "Zoos and aquariums and theme parks worldwide (Wikidata); in Canada also arcades, paintball, climbing and bouldering gyms, " +
       "outdoor crags and boulders (OpenStreetMap)",
     attrib: "Fun: " + OWA + ", " + WDA,
-    kinds: [["zoo", "Zoo or aquarium", "🦁", "#e0a040"], ["park", "Theme or amusement park", "🎢", "#ff5fa2"], ["arcade", "Arcade (Canada)", "🕹️", "#a070ff"],
-      ["paint", "Paintball field or shop (Canada)", "🎯", "#ff7043"], ["cgym", "Climbing gym (Canada)", "🧗", "#4fc3f7"],
-      ["bgym", "Bouldering gym (Canada)", "🧱", "#26a69a"], ["crag", "Outdoor climbing, crag (Canada)", "⛰️", "#9ccc65"],
-      ["rock", "Outdoor bouldering (Canada)", "🪨", "#bcaaa4"]],
+    kinds: [["zoo", "Zoo or aquarium", "\ud83e\udd81", "#e0a040"], ["park", "Theme or amusement park", "\ud83c\udfa2", "#ff5fa2"], ["arcade", "Arcade (Canada)", "\ud83d\udd79\ufe0f", "#a070ff"],
+      ["paint", "Paintball field or shop (Canada)", "\ud83c\udfaf", "#ff7043"], ["cgym", "Climbing gym (Canada)", "\ud83e\uddd7", "#4fc3f7"],
+      ["bgym", "Bouldering gym (Canada)", "\ud83e\uddf1", "#26a69a"], ["crag", "Outdoor climbing, crag (Canada)", "\u26f0\ufe0f", "#9ccc65"],
+      ["rock", "Outdoor bouldering (Canada)", "\ud83e\udea8", "#bcaaa4"]],
     extra: (r, k) => { return r.extra && k !== "zoo" && k !== "park" ? "Sport: " + tidy(r.extra) : ""; } });
   window.SunnyPlaces = placeLayer;
 })();

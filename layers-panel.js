@@ -71,7 +71,7 @@
   }
   function overlayRow() {
     var r = el("div", "lp-row lp-seg");
-    r.appendChild(el("span", "lp-ico", "🛰️"));
+    r.appendChild(el("span", "lp-ico", "\ud83d\udef0\ufe0f"));
     var w = el("span", "lp-name", "Map overlay");
     r.appendChild(w);
     var g = el("span", "lp-segs");
@@ -112,12 +112,12 @@
     rows[d.id] = { row: r, input: i, note: note };
     var w = el("div", "lp-fold");
     w.dataset.layer = d.id;
-    var tw = el("button", "lp-twisty", "▸");
+    var tw = el("button", "lp-twisty", "\u25b8");
     tw.type = "button";
     tw.setAttribute("aria-label", "Show " + d.name + " options");
     var box = el("div", d.kids ? "lp-ctrls lp-kids" : "lp-ctrls");
     var open = saved(d.id + "-open", !!d.open);
-    var show = (o) => { box.hidden = !o; tw.textContent = o ? "▾" : "▸"; tw.setAttribute("aria-expanded", o ? "true" : "false"); };
+    var show = (o) => { box.hidden = !o; tw.textContent = o ? "\u25be" : "\u25b8"; tw.setAttribute("aria-expanded", o ? "true" : "false"); };
     show(open);
     var flip = (ev) => { ev.preventDefault(); ev.stopPropagation(); open = !open; show(open);
       try { localStorage.setItem("sunny-L-" + d.id + "-open", open ? "1" : "0"); } catch (e) {} };
@@ -240,7 +240,7 @@
     var box = el("div", "lp-grp");
     var set = (o) => {
       box.hidden = !o;
-      h.textContent = (o ? "▾ " : "▸ ") + label;
+      h.textContent = (o ? "\u25be " : "\u25b8 ") + label;
       h.setAttribute("aria-expanded", o ? "true" : "false");
     };
     set(open);
@@ -287,7 +287,7 @@
     document.body.classList.toggle("lp-open", open);
     var tab = document.getElementById("lp-tab");
     tab.setAttribute("aria-expanded", open ? "true" : "false");
-    tab.textContent = open ? "‹" : "›";
+    tab.textContent = open ? "\u2039" : "\u203a";
     try { localStorage.setItem("sunny-lp-open", open ? "1" : "0"); } catch (e) {}
     if (open) {
       /* opt204: load deferred layer scripts the first time the blade opens */
@@ -318,12 +318,12 @@
     var msRow = el("div", "lp-msize");
     msRow.innerHTML = '<span class="lp-msize-h">Marker size</span>' +
       '<input type="range" min="0.5" max="3" step="0.25" aria-label="Marker size">' +
-      '<span class="lp-msize-v">1×</span>';
+      '<span class="lp-msize-v">1\u00d7</span>';
     var msInp = msRow.querySelector("input");
     var msLab = msRow.querySelector(".lp-msize-v");
     var syncMs = (v) => {
       msInp.value = String(v);
-      msLab.textContent = v + "×";
+      msLab.textContent = v + "\u00d7";
     };
     var MS = window.SunnyKit && window.SunnyKit.markerScale;
     if (MS) {
@@ -332,7 +332,7 @@
       MS.onChange(syncMs);
     }
     head.appendChild(msRow);
-    /* opt223: Map brightness sticky under Marker size — basemap only */
+    /* opt223: Map brightness sticky under Marker size -- basemap only */
     var brRow = el("div", "lp-msize lp-bright");
     brRow.innerHTML = '<span class="lp-msize-h">Map brightness</span>' +
       '<input type="range" min="0.3" max="1.2" step="0.05" aria-label="Map brightness">' +
@@ -368,7 +368,7 @@
     head.appendChild(relRow);
     panel.appendChild(head);
     panel.appendChild(el("div", "lp-body"));
-    var tab = el("button", "lp-tab", "›");
+    var tab = el("button", "lp-tab", "\u203a");
     tab.id = "lp-tab";
     tab.type = "button";
     tab.setAttribute("aria-label", "Layers");

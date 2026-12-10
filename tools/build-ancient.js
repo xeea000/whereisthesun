@@ -65,7 +65,7 @@ const wd = (name) => {
   throw new Error(name + ": Wikidata did not answer, run again");
 };
 const v = (b, k) => { return b[k] ? b[k].value : ""; };
-const cut = (s, n) => { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
+const cut = (s, n) => { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "\u2026" : s; };
 const r5 = (x) => { return Math.round(x * 1e5) / 1e5; };
 /* one grid of kept points in 0.01 degree cells for the distance checks */
 const grid = {};

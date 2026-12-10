@@ -12,7 +12,7 @@
   "use strict";
   var K = window.SunnyKit, L = window.SunnyLayers;
   if (!K || !L) return;
-  var GROUPS = [["crewed", "Crewed", true, "#ffd34d", 0], ["stations", "Space stations (ISS, Tiangong)", true, "#ffd34d", 0], ["science", "Major science (Hubble…)", false, "#c08bff", 0],
+  var GROUPS = [["crewed", "Crewed", true, "#ffd34d", 0], ["stations", "Space stations (ISS, Tiangong)", true, "#ffd34d", 0], ["science", "Major science (Hubble\u2026)", false, "#c08bff", 0],
     ["weather", "Weather", false, "#5ad1ff", 0], ["gnss", "GNSS / GPS", false, "#7fe08a", 0], ["visual", "Visible to the naked eye", false, "#ffffff", 0],
     ["starlink", "Starlink (big, ~1.8 MB)", false, "#9fb4d9", 1], ["active", "Other active (big, ~2.7 MB)", false, "#8a93a6", 1]];
   var CACHE = "sunny-tle-v1", DAY = 864e5;
@@ -27,7 +27,7 @@
   var sizeOf = (s) => { return MAJOR[s.id] || (CREWED.test(s.name) ? 10 : 0); };
   var map = null, recs = {}, loading = {}, fails = {}, focus = null, hereFix = null;
   var on = () => { return L.isOn("sats"); };
-  /* opt199: group kids via SunnyKit.kids (unset → group default g[2]) */
+  /* opt199: group kids via SunnyKit.kids (unset -> group default g[2]) */
   var gOn = (g) => { return K.kids.isOn(["sats", g[0]].join("-"), g[2]); };
   var url = (g) => { return "https://celestrak.org/NORAD/elements/gp.php?GROUP=" + g + "&FORMAT=tle"; };
   function parse(txt) {
@@ -166,7 +166,7 @@
         map.getSource("sat-pts").setData(K.fc(pts));
         if (full) map.getSource("sat-trk").setData(K.fc(lines));
       }
-      /* opt220: no subset group on → hide shared layers */
+      /* opt220: no subset group on -> hide shared layers */
       K.vis(map, ["sat-trk", "sat-dot", "sat-star"], GROUPS.some((g) => { return gOn(g); }));
     } catch (e) {}
   }
@@ -201,7 +201,7 @@
           el = sl.ecfToLookAngles(obs, sl.eciToEcf(p2.position, sl.gstime(new Date(tm)))).elevation * 180 / Math.PI;
           max = Math.max(max, el);
         }
-        return (t - t0 < 60000 ? "Overhead now" : d.toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })) + ", up to " + Math.round(max) + "° high";
+        return (t - t0 < 60000 ? "Overhead now" : d.toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })) + ", up to " + Math.round(max) + "\u00b0 high";
       }
     }
     return "None in the next 24 h";
@@ -228,10 +228,10 @@
     if (!K.kids.anyOn(SAT_KIDS)) return "";
     var groups = K.kids.legKeys(SAT_KIDS, (k) => { return [k.color, "dot", k.name]; });
     return '<div class="sat-leg"><div class="sat-ramp"></div><div class="sat-rl"><span>faint +6</span><span>mag</span><span>-4 bright</span></div>' +
-      '<div>Grey = magnitude unknown · dim = in Earth\'s shadow</div><div>★ = crewed or major object; bigger star = more crew (crewed) or bigger craft</div>' +
+      '<div>Grey = magnitude unknown \u00b7 dim = in Earth\'s shadow</div><div>\u2605 = crewed or major object; bigger star = more crew (crewed) or bigger craft</div>' +
       (groups || "") + '</div>';
   }
-  L.add({ id: "sats", name: "Satellites", icon: "🛰️", group: "Sky & Space", taps: ["sat-dot", "sat-star"], apply: apply,
+  L.add({ id: "sats", name: "Satellites", icon: "\ud83d\udef0\ufe0f", group: "Sky & Space", taps: ["sat-dot", "sat-star"], apply: apply,
     tip: "Live satellites with projected ground tracks, by type (CelesTrak orbits, kept a day)",
     kids: SAT_KIDS, legend: satLegend,
     kidSet: () => { if (map) { if (on()) draw(true); } },

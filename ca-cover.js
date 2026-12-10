@@ -5,7 +5,7 @@
  *   reach = largest band reach among its transmit frequencies: under 1 GHz (600/700/850 MHz) 8 km, 1-2.7 GHz (PCS/AWS/2100) 3 km,
  *   3-6 GHz (3500 MHz) 1.2 km, 20 GHz+ (mmWave) 0.3 km; then capped by the radio horizon 4.12 km x (sqrt(structure height m) + sqrt(1.5 m handset)),
  *   using 30 m when the height is not given. Drawn as a heatmap whose radius is that reach (detail) or a density overview (far out);
- *   sites within 0.01° merge and the radius stops at 180 px close in (opt167). */
+ *   sites within 0.01 deg merge and the radius stops at 180 px close in (opt167). */
 (() => {
   "use strict";
   var L = window.SunnyLayers, K = window.SunnyKit, C = window.SunnyCaCell, map = null;
@@ -25,13 +25,13 @@
     TG.forEach((g) => { if (kOn(g[0])) g[2].forEach((t) => { ok[t] = 1; }); });
     return ok;
   };
-  /* Detail: per-site merge at 0.01° from loaded tiles (or overview features with rad stubs). */
+  /* Detail: per-site merge at 0.01 deg from loaded tiles (or overview features with rad stubs). */
   var buildRaw = () => {
     var techOk = techOkBits(), out = [], cell = {};
     C.all().forEach((f) => {
       var bands = 0;
       (f.rad || []).forEach((x) => { if (techOk[x[1]] && kOn("c" + x[0])) bands |= x[2]; });
-      /* overview stub: rad is [[0,0,bd]] — treat as all brands in bitmask if kids match */
+      /* overview stub: rad is [[0,0,bd]] -- treat as all brands in bitmask if kids match */
       if (!bands && f.properties && f.properties.ov) {
         var b = f.properties.b || 0, t = f.properties.t || 0, bd = f.properties.bd || 0, brandOk = false, techHit = false;
         C.brands.forEach((br, i) => { if ((b >> i) & 1 && kOn("c" + i)) brandOk = true; });
@@ -64,8 +64,8 @@
     });
     return K.fc(out);
   };
-  var PX = 1 / 100600; /* pixels per metre at zoom 0 near 50°N (156,543 m/px x cos 50°) */
-  /* opt210: one continuous radius curve across the z8 LOD cut — density floor far out, metre reach closer.
+  var PX = 1 / 100600; /* pixels per metre at zoom 0 near 50 degN (156,543 m/px x cos 50 deg) */
+  /* opt210: one continuous radius curve across the z8 LOD cut -- density floor far out, metre reach closer.
    * Both ov and raw features carry r and n, so the same expression works on either band. */
   /* Soft continuous radius: density far out, mild reach closer; <~25% per half-zoom, seamless at z8 cut. */
   var RAD_ALL = ["interpolate", ["linear"], ["zoom"],
@@ -100,13 +100,13 @@
   var apply = (m, want) => {
     map = m;
     if (want) { try { add(); } catch (e) { setTimeout(() => { if (on()) apply(m, true); }, 2000); return; } }
-    /* opt220: every tech/carrier kid off → hide heatmap */
+    /* opt220: every tech/carrier kid off -> hide heatmap */
     K.vis(m, ["ca-cov-heat"], K.kids.parentShow(want, CELL_KIDS));
     C.apply();
     if (want) redraw();
   };
   window.SunnyCaCover = { on: on, redraw: redraw, reach: reachOf };
-  L.add({ id: "cellcover", name: "Cell coverage, Canada (estimate)", icon: "📶", group: "Transmission", apply: apply,
+  L.add({ id: "cellcover", name: "Cell coverage, Canada (estimate)", icon: "\ud83d\udcf6", group: "Transmission", apply: apply,
     tip: "Estimate, not official coverage. Worked out from ISED site data: band reach capped by the radio horizon from the structure height. Overview at far zooms, sites when closer.",
     note: (m, isOn) => {
       if (!isOn) return "";

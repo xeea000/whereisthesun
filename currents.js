@@ -75,7 +75,7 @@
     }).catch(() => { key = ""; });
   };
   var text = (p) => {
-    return "Current " + (+p.v).toFixed(1) + " kilometres per hour, flowing towards the " + compass(p.dir) + " (" + Math.round(p.dir) + "°)";
+    return "Current " + (+p.v).toFixed(1) + " kilometres per hour, flowing towards the " + compass(p.dir) + " (" + Math.round(p.dir) + "\u00b0)";
   };
   window.SunnyCurrents = { on: on, draw: draw, text: text, stops: STOPS };
   L.add({ id: "currents-attach", group: "none", taps: [ID], attach: (m) => {

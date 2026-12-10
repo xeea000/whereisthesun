@@ -37,7 +37,7 @@
     var draw = () => {
       var on = L.list();
       box.hidden = !on.length;
-      head.textContent = "Legend (" + on.length + ") " + (open ? "▾" : "▸");
+      head.textContent = "Legend (" + on.length + ") " + (open ? "\u25be" : "\u25b8");
       body.hidden = !open;
       if (!open) return;
       var html = on.map((d) => {
@@ -45,7 +45,7 @@
         var inner = leg ? '<div class="ls-own">' + leg + "</div>" : '<span class="ls-auto">' + auto(map, d) + "</span>";
         return '<div class="ls-row"><b>' + (d.icon || "") + " " + d.name + "</b>" + inner + "</div>";
       }).join("");
-      if (window.SunnyFamousOn && window.SunnyFamousOn()) html += '<div class="ls-row"><b style="color:#ffd34d">★</b> Famous</div>';
+      if (window.SunnyFamousOn && window.SunnyFamousOn()) html += '<div class="ls-row"><b style="color:#ffd34d">\u2605</b> Famous</div>';
       if (html !== last) { body.innerHTML = html; last = html; }
     };
     head.addEventListener("click", () => { open = !open; put("sunny-leg-open", open ? "1" : "0"); last = ""; draw(); });

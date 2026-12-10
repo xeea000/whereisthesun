@@ -1,10 +1,10 @@
 // workspace/whereisthesun/forest-loss.js
-/* SUNNY opt232: Forests & logging — phone gets compact tiles, not raw GFW.
+/* SUNNY opt232: Forests & logging -- phone gets compact tiles, not raw GFW.
  * z < LIVE_Z: year-encoded local overview (~160 KB), slider recolours (0 network).
- * z ≥ LIVE_Z: prebuilt WebP-LA pack (year|drv<<5) from data/human/forest-pack/;
+ * z >= LIVE_Z: prebuilt WebP-LA pack (year|drv<<5) from data/human/forest-pack/;
  * slider recolours from decoded cache (0 network). Outside pack coverage, parent-fill
  * from z6 world pack. Above packMaxZoom: live GFW loss-only (no 256 KB driver/IFL).
- * Kids: loss-by-year, drivers, intact. Off by default; lazy. Hansen/Curtis/IFL · CC BY. */
+ * Kids: loss-by-year, drivers, intact. Off by default; lazy. Hansen/Curtis/IFL - CC BY. */
 (() => {
   "use strict";
   var K = window.SunnyKit;
@@ -37,7 +37,7 @@
   ];
   var KIDS = [
     { id: "forest-loss", name: "Tree cover loss by year", dflt: true },
-    { id: "forest-drv", name: "Loss drivers (logging…)", dflt: true },
+    { id: "forest-drv", name: "Loss drivers (logging\u2026)", dflt: true },
     { id: "forest-ifl", name: "Intact forests", dflt: true }
   ];
   var DRV_RGB = {
@@ -302,7 +302,7 @@
   }
   function packTile(mode, z, x, y, y0, y1, signal) {
     return loadManifest().then(() => {
-      /* Loss past pack max → live GFW loss-only for sharpness. Drv/IFL always from pack (overzoom). */
+      /* Loss past pack max -> live GFW loss-only for sharpness. Drv/IFL always from pack (overzoom). */
       if (z > packMaxZoom && mode === "loss") return null;
       var useZ = Math.min(z, packMaxZoom);
       var shift = z - useZ;
@@ -384,7 +384,7 @@
       var signal = abort && abort.signal;
       return packTile(p.mode, p.z, p.x, p.y, p.y0, p.y1, signal).then((res) => {
         if (res) return res;
-        /* above pack: loss live only; drv/ifl → empty (overzoom handles lower) */
+        /* above pack: loss live only; drv/ifl -> empty (overzoom handles lower) */
         if (p.mode === "loss") return liveLossOnly(p.z, p.x, p.y, p.y0, p.y1, signal);
         return emptyTile().then((data) => { return { data: data }; });
       }).catch(() => emptyTile().then((data) => { return { data: data }; }));
@@ -484,9 +484,9 @@
     }
   }
   function yearLabel() {
-    if (yearMin === Y0 && yearMax === Y1) return Y0 + "–" + Y1;
+    if (yearMin === Y0 && yearMax === Y1) return Y0 + "\u2013" + Y1;
     if (yearMin === yearMax) return String(yearMin);
-    return yearMin + "–" + yearMax;
+    return yearMin + "\u2013" + yearMax;
   }
   function setYearRange(lo, hi, silent) {
     lo = Math.max(Y0, Math.min(Y1, lo | 0));
@@ -647,7 +647,7 @@
       ["#c45a8c", "area", "Loss, driver unknown"],
       ["#466e50", "area", "Intact forest (outline/hatch)"]
     ]) +
-    '<div class="forest-cred">Overview &lt; z' + LIVE_Z + ' local (~160 KB). Live band uses SUNNY compact WebP tiles (year+driver packed, CC BY rebuild of Hansen/Curtis/IFL) — heavy GFW PNGs never hit the phone. Slider recolours from cache. Past pack max, loss-only live fallback. CC BY 4.0.</div>';
+    '<div class="forest-cred">Overview &lt; z' + LIVE_Z + ' local (~160 KB). Live band uses SUNNY compact WebP tiles (year+driver packed, CC BY rebuild of Hansen/Curtis/IFL) \u2014 heavy GFW PNGs never hit the phone. Slider recolours from cache. Past pack max, loss-only live fallback. CC BY 4.0.</div>';
   loadYearRange();
   loadManifest();
   window.__sunnyForestTest = {
@@ -679,19 +679,19 @@
     packMaxZoom: () => packMaxZoom
   };
   L.add({
-    id: "forest", name: "Forests & logging", icon: "🌲", group: "Human impact",
+    id: "forest", name: "Forests & logging", icon: "\ud83c\udf32", group: "Human impact",
     dflt: false, kids: KIDS,
-    tip: "Tree cover loss and logging drivers. Compact local tiles — light far out, sharp when you zoom, no raw GFW on your phone",
+    tip: "Tree cover loss and logging drivers. Compact local tiles \u2014 light far out, sharp when you zoom, no raw GFW on your phone",
     legend: legend,
     note: () => {
       if (!L.isOn("forest")) return "";
       var bits = [];
       var live = pMap && isLive(pMap);
-      bits.push(live ? "pack z≥" + LIVE_Z : "overview");
+      bits.push(live ? "pack z\u2265" + LIVE_Z : "overview");
       if (K.kids.isOn("forest-drv", true)) bits.push("drivers " + yearLabel());
       else if (K.kids.isOn("forest-loss", true)) bits.push("loss " + yearLabel());
       if (K.kids.isOn("forest-ifl", true)) bits.push("intact");
-      return bits.join(" · ");
+      return bits.join(" \u00b7 ");
     },
     apply: apply,
     kidSet: () => { if (pMap) kidVis(pMap, L.isOn("forest")); },

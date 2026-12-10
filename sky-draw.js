@@ -128,7 +128,7 @@
       out = out.concat(lines(arc, "pass"));
       if (top) {
         out.push({ type: "Feature", properties: { k: "pass-link" }, geometry: { type: "LineString", coordinates: [[h.lng, h.lat], [top.lng, top.lat]] } });
-        label([top.lng, top.lat], "🛰️ " + K.esc(p.name) + " " + K.esc(sky.fmtTime(p.start)) + ", " + Math.round(p.max) + "° high", "sky-pass");
+        label([top.lng, top.lat], "\ud83d\udef0\ufe0f " + K.esc(p.name) + " " + K.esc(sky.fmtTime(p.start)) + ", " + Math.round(p.max) + "\u00b0 high", "sky-pass");
       }
     }
     return out;
@@ -144,7 +144,7 @@
       f.push(night(now));
       var mp = subPoint(moonRaDec(now), now);
       f.push({ type: "Feature", properties: { k: "moon" }, geometry: { type: "Point", coordinates: mp } });
-      label(mp, "🌙 Moon overhead here", "sky-moon");
+      label(mp, "\ud83c\udf19 Moon overhead here", "sky-moon");
       if (h && window.SunCalc) {
         var mt = window.SunCalc.getMoonTimes(now, h.lat, h.lng);
         [["rise", mt.rise, "Moonrise"], ["set", mt.set, "Moonset"]].forEach((r) => {
@@ -165,8 +165,8 @@
       var g2 = ray(h, aa.az, 280, "radiant");
       f.push(g2);
       var when = sh.d.toLocaleDateString([], { month: "short", day: "numeric" });
-      label(g2.geometry.coordinates[10], "☄️ " + K.esc(sh.n) + " radiant, peak " + K.esc(when) + "<br>" + sky.compass(aa.az) + ", " +
-        Math.max(0, Math.round(aa.alt)) + "° up at 2 AM", "sky-met");
+      label(g2.geometry.coordinates[10], "\u2604\ufe0f " + K.esc(sh.n) + " radiant, peak " + K.esc(when) + "<br>" + sky.compass(aa.az) + ", " +
+        Math.max(0, Math.round(aa.alt)) + "\u00b0 up at 2 AM", "sky-met");
     }
     if (L.isOn("sats") && sky.sats().length) f = f.concat(satFeats(h, now));
     try {

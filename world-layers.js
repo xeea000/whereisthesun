@@ -14,7 +14,7 @@
   /* live OpenStreetMap (Overpass) tiles can take a minute or more; the row says so, and says when the servers did not answer */
   function osmNote(loader) {
     var st = loader ? loader.state() : "";
-    if (st === "loading") return "Loading OpenStreetMap detail (can take a minute)…";
+    if (st === "loading") return "Loading OpenStreetMap detail (can take a minute)\u2026";
     return st === "failed" ? "OpenStreetMap servers did not answer; trying again in 30 s" : "";
   }
   if (!K || !L || !P) return;
@@ -26,7 +26,7 @@
   var age = (verb, y) => {
     if (y === "" || y == null || isNaN(+y)) return "";
     var n = NOW - +y;
-    return verb + " " + K.esc(y) + (n > 0 ? " · " + n + " year" + (n === 1 ? "" : "s") + " old" : "");
+    return verb + " " + K.esc(y) + (n > 0 ? " \u00b7 " + n + " year" + (n === 1 ? "" : "s") + " old" : "");
   };
   var src = (r, dflt) => {
     if (r.qid) return ["Wikidata " + r.qid, "https://www.wikidata.org/wiki/" + r.qid];
@@ -41,7 +41,7 @@
   function pointLayer(o) {
     o.layers.forEach((l) => { hoverOf[l.id] = o; });
     /* opt113: kids: true gives each map layer its own switch under the row (saved as sunny-L-<id>-<layer id>) */
-    /* opt199: per-sublayer visibility via SunnyKit.kids (zero kids on → all hidden) */
+    /* opt199: per-sublayer visibility via SunnyKit.kids (zero kids on -> all hidden) */
     var kidVis = (map, on) => {
       o.layers.forEach((l) => {
         var show = !o.kids ? !!on : K.kids.layerOn(on, o.id + "-" + l.id, l.dflt !== false);
@@ -131,7 +131,7 @@
   var place = (r) => { return [r.country].filter(Boolean).map(K.esc).join(""); };
   /* Ocean: seafloor features */
   var SEA_KIND = { trench: "Oceanic trench", vent: "Hydrothermal vent", seamount: "Seamount", feature: "" };
-  pointLayer({ id: "seafloor", file: "seafloor", name: "Seafloor features", icon: "🌊", group: "Ocean",
+  pointLayer({ id: "seafloor", file: "seafloor", name: "Seafloor features", icon: "\ud83c\udf0a", group: "Ocean",
     tip: "Ocean trenches, seamounts, ridges, canyons and hydrothermal vents (Wikidata)",
     attrib: 'Seafloor: <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a>', src: ["Wikidata", "https://www.wikidata.org/"],
     layers: [{ id: "sea-trench", codes: ["trench"], color: "#1b3fa8", r: 3.5 }, { id: "sea-vent", codes: ["vent"], color: "#ff4fa3", r: 3.5 },
@@ -141,7 +141,7 @@
         r.height !== "" ? "Rises " + Number(r.height).toLocaleString() + " m" : "", wikiLine(r)];
     } });
   /* Ocean: offshore platforms */
-  pointLayer({ id: "platforms", file: "platforms", name: "Offshore platforms", icon: "🛢️", group: "Ocean",
+  pointLayer({ id: "platforms", file: "platforms", name: "Offshore platforms", icon: "\ud83d\udee2\ufe0f", group: "Ocean",
     tip: "Offshore oil and gas platforms still standing: US federal waters (BOEM), named platforms worldwide (Wikidata); Canada adds Grand Banks and Scotian Shelf fields and FPSOs (Wikidata) and Beaufort Sea platforms (OSM)",
     attrib: 'Platforms: <a href="https://www.data.boem.gov/" target="_blank" rel="noopener">BOEM</a>, Wikidata', src: ["BOEM platform structures", "https://www.data.boem.gov/Main/PlatformStructures.aspx"],
     layers: [{ id: "plat-dot", codes: ["boem", "wd", "osm"], color: "#ffcc33", r: 2 }],
@@ -151,7 +151,7 @@
         r.wiki === "manned" ? "Crewed around the clock" : "", wikiLine(r)];
     } });
   /* research stations */
-  pointLayer({ id: "stations", file: "stations", name: "Research stations", icon: "🔬", group: "Science",
+  pointLayer({ id: "stations", file: "stations", name: "Research stations", icon: "\ud83d\udd2c", group: "Science",
     tip: "Research stations worldwide (Wikidata) and every Antarctic station and camp (COMNAP)",
     legend: K.legKeys([["#e8f6ff", "dot", "polar station or camp"], ["#7fd1a8", "dot", "other research station"]]),
     attrib: 'Stations: <a href="https://www.comnap.aq/" target="_blank" rel="noopener">COMNAP</a>, Wikidata', src: ["COMNAP Antarctic facilities", "https://github.com/PolarGeospatialCenter/comnap-antarctic-facilities"],
@@ -170,7 +170,7 @@
     return [K.esc(cap(r.kind)), place(r), age("Opened", r.year), r.operator ? "Run by " + K.esc(r.operator) : "", wikiLine(r)];
   };
   var WD = 'Science: <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a>';
-  pointLayer({ id: "accelerators", file: "accelerators", name: "Particle accelerators", icon: "⚛️", group: "Science", dflt: true,
+  pointLayer({ id: "accelerators", file: "accelerators", name: "Particle accelerators", icon: "\u269b\ufe0f", group: "Science", dflt: true,
     tip: "Particle accelerators and the big accelerator labs (CERN, Fermilab, SLAC, DESY, KEK, TRIUMF, Brookhaven), Wikidata", attrib: WD,
     src: ["Wikidata", "https://www.wikidata.org/"], legend: K.legKeys([["#ff4fa3", "dot", "accelerator lab"], ["#ffa6d2", "dot", "accelerator"],
       ["#ff4fa3", "line", "LHC ring, 27 km"]]),
@@ -186,13 +186,13 @@
   var LABS = [["space", "Physics & space", "#b48cff"], ["life", "Life sciences & medicine", "#ff6b8a"], ["earth", "Earth, climate & ocean", "#3fb6c9"],
     ["eng", "Engineering, tech & computing", "#ffb347"], ["chem", "Chemistry & materials", "#f5e663"], ["agri", "Agriculture & food", "#9be564"],
     ["soc", "Social sciences", "#5fb8ff"], ["rel", "Religion & humanities", "#d9a6ff"], ["mil", "Military & defence", "#a0a0a0"], ["other", "Other or not known", "#e8e8e8"]];
-  pointLayer({ id: "labs", file: "labs", name: "Research labs & centres", icon: "🧪", group: "Science", dflt: true, kids: true,
+  pointLayer({ id: "labs", file: "labs", name: "Research labs & centres", icon: "\ud83e\uddea", group: "Science", dflt: true, kids: true,
     tip: "Laboratories, research centres and well-known research institutes by field (Wikidata)", attrib: WD, src: ["Wikidata", "https://www.wikidata.org/"],
     legend: K.legKeys(LABS.map((c) => { return [c[2], "dot", c[1]]; })),
     layers: LABS.map((c) => { return { id: "lab-" + c[0], codes: [c[0]], color: c[2], r: 2.4, name: c[1] }; }),
     lines: (r) => { return sciLines(r).concat(r.field ? ["Field: " + K.esc(r.field)] : []); } });
   var OSMA = '<a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a>, ' +
-    '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>';
+    '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">\u00a9 OpenStreetMap</a>';
   var osmSrc = (r) => {
     if (r.qid) return ["Wikidata " + r.qid, "https://www.wikidata.org/wiki/" + r.qid];
     var t = { n: "node", w: "way", r: "relation" }[String(r.osm || "").charAt(0)];
@@ -205,8 +205,8 @@
   /* History: one place per point, in the first group that claims it (tools/build-history.js) */
   var HIST = [["wonder", "Ancient Wonders (original sites)", "#ffd34d", 5], ["new7", "New 7 Wonders", "#ffb000", 5], ["whs", "UNESCO World Heritage", "#3f8cff", 3],
     ["temple", "Temples & shrines, 800+ years", "#c08bff", 2.8], ["c200", "Castles & forts, under 200 years", "#f6d6a8", 2.4],
-    ["c500", "Castles & forts, 201–500 years", "#e8a25c", 2.4], ["c1000", "Castles & forts, 501–1,000 years", "#c46a2a", 2.6],
-    ["c1500", "Castles & forts, 1,001–1,500 years", "#8e3b1a", 2.8], ["cold", "Castles & forts, over 1,500 years", "#5a1d0c", 3],
+    ["c500", "Castles & forts, 201\u2013500 years", "#e8a25c", 2.4], ["c1000", "Castles & forts, 501\u20131,000 years", "#c46a2a", 2.6],
+    ["c1500", "Castles & forts, 1,001\u20131,500 years", "#8e3b1a", 2.8], ["cold", "Castles & forts, over 1,500 years", "#5a1d0c", 3],
     ["cnone", "Castles & forts, age not known", "#9a9a9a", 2.2],
     ["tower", "Towers", "#6f7f99", 2.3], ["broch", "Brochs", "#b07a2a", 2.6],
     ["hillfort", "Hillforts", "#5e8a3a", 2.5], ["abbey", "Abbeys, priories & monasteries", "#8d6bb8", 2.5],
@@ -223,7 +223,7 @@
     ["nhsca", "National Historic Sites of Canada", "#e53935", 2.6]];
   /* opt166: for a designation (monument, park, historic site...) the Wikidata date is when it was designated, not built */
   var DESIG = /archaeolog|monument|park|historic site|historic district|heritage|reserve|protected|landmark|national historic/i;
-  pointLayer({ id: "history", file: "history", name: "Heritage & ancient sites", icon: "🏛️", group: "History", dflt: true, kids: true,
+  pointLayer({ id: "history", file: "history", name: "Heritage & ancient sites", icon: "\ud83c\udfdb\ufe0f", group: "History", dflt: true, kids: true,
     tip: "World Heritage, the Wonders, temples, castles and forts by age, towers, brochs, hillforts, abbeys, " +
       "battlefields, standing stones, cairns, Roman sites, parish churches and kirks, chapels and crosses, " +
       "burial sites and kirkyards, manors, ruins, industrial heritage, archaeological digs, a small other group, " +
@@ -231,15 +231,15 @@
     src: ["Wikidata", "https://www.wikidata.org/"], srcOf: osmSrc, legend: K.legKeys(HIST.map((h) => { return [h[2], "dot", h[1]]; })),
     layers: HIST.map((h) => { return { id: "hist-" + h[0], codes: [h[0]], color: h[2], r: h[3], name: h[1] }; }),
     lines: (r) => { return [K.esc(cap(r.kind)), place(r), (+r.year >= 0 && DESIG.test(r.kind || "") ? (r.year ? "Designated or founded " + K.esc(r.year) + " (Wikidata; not the build date)" : "") :
-      +r.year < 0 ? "Built about " + (-r.year) + " BC · " + (NOW - r.year) + " years old" : age("Built", r.year)), wikiLine(r)]; } });
+      +r.year < 0 ? "Built about " + (-r.year) + " BC \u00b7 " + (NOW - r.year) + " years old" : age("Built", r.year)), wikiLine(r)]; } });
   /* t388u: ghost towns and abandoned places (tools/build-wrecks-ghost.js): Wikidata worldwide, OpenStreetMap adds Canada.
    * Ruins stay with Historic plaques & sites */
-  pointLayer({ id: "ghost", file: "ghost", name: "Ghost towns & abandoned places", icon: "🏚️", group: "History",
+  pointLayer({ id: "ghost", file: "ghost", name: "Ghost towns & abandoned places", icon: "\ud83c\udfda\ufe0f", group: "History",
     tip: "Ghost towns and abandoned villages worldwide (Wikidata), with abandoned camps and settlements in Canada from OpenStreetMap. " +
       "Ruins are under Ancient cities, ruins & digs and, in Canada, Historic plaques & sites",
     attrib: OSMA, src: ["Wikidata", "https://www.wikidata.org/"], srcOf: osmSrc,
     title: (r) => { return r.name || "Abandoned place"; },
-    legend: K.legKeys([["#c9a27e", "dot", "ghost town or abandoned village"], ["#8d8d8d", "dot", "other abandoned place, Canada (camp, hamlet, farm…)"]]) +
+    legend: K.legKeys([["#c9a27e", "dot", "ghost town or abandoned village"], ["#8d8d8d", "dot", "other abandoned place, Canada (camp, hamlet, farm\u2026)"]]) +
       '<div class="ls-row"><small>Wikidata worldwide; OpenStreetMap adds Canada</small></div>',
     layers: [{ id: "ghost-town", codes: ["t"], color: "#c9a27e", r: 3 }, { id: "ghost-other", codes: ["a"], color: "#8d8d8d", r: 2.2 }],
     lines: (r, k) => {
@@ -262,19 +262,19 @@
   };
   var ancLines = (r) => { return [K.esc(cap(r.kind)), ancYear(r.year), place(r), wikiLine(r) || wikiOsm(r.wiki)]; };
   var ANCA = 'Ancient: <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a>, ' +
-    '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>';
-  pointLayer({ id: "ancient", file: "ancient", name: "Ancient cities, ruins & digs", icon: "🏺", group: "History", kids: true,
+    '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">\u00a9 OpenStreetMap</a>';
+  pointLayer({ id: "ancient", file: "ancient", name: "Ancient cities, ruins & digs", icon: "\ud83c\udffa", group: "History", kids: true,
     tip: "Ancient cities, prehistoric and ancient villages no one lives in now, ruins, and archaeological sites with a Wikipedia article (Wikidata)",
     attrib: ANCA, src: ["Wikidata", "https://www.wikidata.org/"], srcOf: ancSrc,
     layers: ANC.map((a) => { return { id: "anc-" + a[0], codes: [a[0]], color: a[2], r: a[3], name: a[1] }; }), lines: ancLines });
-  pointLayer({ id: "vikings", file: "ancient", name: "Viking sites", icon: "🛡️", group: "History", kids: true,
+  pointLayer({ id: "vikings", file: "ancient", name: "Viking sites", icon: "\ud83d\udee1\ufe0f", group: "History", kids: true,
     tip: "Viking Age settlements, trading towns and ports, ring forts, ship graves and landing sites such as L'Anse aux Meadows, plus runestones (Wikidata, OpenStreetMap)",
     attrib: ANCA, src: ["Wikidata", "https://www.wikidata.org/"], srcOf: ancSrc,
     layers: VIK.map((a) => { return { id: "vik-" + a[0], codes: [a[0]], color: a[2], r: a[3], name: a[1] }; }), lines: ancLines });
   /* t397u: expeditions: the Antarctic Treaty's Historic Sites and Monuments (huts, graves, landing places) and places that
    * commemorate an expedition, a voyage of discovery or a first landing (Wikidata); no routes, as no mapped route data is free */
   var EXPA = 'Expeditions: <a href="https://doi.org/10.5285/7a6fddc4-291c-4673-af87-0a040616e812" target="_blank" rel="noopener">British Antarctic Survey</a> (CC BY 4.0), Wikidata';
-  pointLayer({ id: "expeditions", file: "expeditions", name: "Expeditions & first landings", icon: "🧭", group: "History", kids: true,
+  pointLayer({ id: "expeditions", file: "expeditions", name: "Expeditions & first landings", icon: "\ud83e\udded", group: "History", kids: true,
     tip: "Antarctic Historic Sites and Monuments (huts, graves and landing places of the polar expeditions) and places that mark an expedition, " +
       "a voyage of discovery or a first landing, such as Plymouth Rock",
     attrib: EXPA, src: ["Antarctic historic sites and monuments, British Antarctic Survey (CC BY 4.0)", "https://doi.org/10.5285/7a6fddc4-291c-4673-af87-0a040616e812"],
@@ -286,13 +286,13 @@
    * each place is on one row only, and places already on Heritage & ancient sites stay there */
   var WAR_KIND = [["battle", "Battle or siege", "#e53935", 2.8], ["landing", "Landing", "#29b6f6", 3.2], ["fort", "Fort or bunker", "#a1887f", 2.4],
     ["memorial", "Memorial", "#ffd54f", 2.2], ["cemetery", "War cemetery", "#b0bec5", 2.2], ["site", "Camp, headquarters or other place", "#9575cd", 2.2]];
-  var WARS = [["ww1", "World War I", "🪖", "1914 to 1918"], ["ww2", "World War II", "🎖️", "1939 to 1945, with Nazi camps"],
-    ["korea", "Korean War", "⚔️", "1950 to 1953"], ["vietnam", "Vietnam War", "⚔️", "1955 to 1975"],
-    ["indep", "Independence wars & revolutions", "🏳️", "American Revolutionary War, French Revolutionary Wars, Spanish American and Greek independence, Croatian War of Independence and more"],
-    ["civil", "Civil wars", "⚔️", "American, Russian, Spanish, English and Chinese civil wars, Wars of the Roses and more"],
-    ["colonial", "Colonial & frontier wars", "⚔️", "First and Second Boer Wars, American Indian Wars, Australian frontier wars, Opium Wars"],
-    ["modern", "Other wars since 1800", "⚔️", "Napoleonic Wars, War of 1812, Franco-Prussian, Austro-Prussian and Balkan wars, Falklands and more"],
-    ["early", "Wars before 1800", "🛡️", "Crusades, Reconquista, Seven Years' War, Punic Wars, Great Northern War and more"]];
+  var WARS = [["ww1", "World War I", "\ud83e\ude96", "1914 to 1918"], ["ww2", "World War II", "\ud83c\udf96\ufe0f", "1939 to 1945, with Nazi camps"],
+    ["korea", "Korean War", "\u2694\ufe0f", "1950 to 1953"], ["vietnam", "Vietnam War", "\u2694\ufe0f", "1955 to 1975"],
+    ["indep", "Independence wars & revolutions", "\ud83c\udff3\ufe0f", "American Revolutionary War, French Revolutionary Wars, Spanish American and Greek independence, Croatian War of Independence and more"],
+    ["civil", "Civil wars", "\u2694\ufe0f", "American, Russian, Spanish, English and Chinese civil wars, Wars of the Roses and more"],
+    ["colonial", "Colonial & frontier wars", "\u2694\ufe0f", "First and Second Boer Wars, American Indian Wars, Australian frontier wars, Opium Wars"],
+    ["modern", "Other wars since 1800", "\u2694\ufe0f", "Napoleonic Wars, War of 1812, Franco-Prussian, Austro-Prussian and Balkan wars, Falklands and more"],
+    ["early", "Wars before 1800", "\ud83d\udee1\ufe0f", "Crusades, Reconquista, Seven Years' War, Punic Wars, Great Northern War and more"]];
   var WARA = 'Wars: <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a>';
   WARS.forEach((w) => {
     pointLayer({ id: "war-" + w[0], file: "wars-" + w[0], name: w[1], icon: w[2], group: "History/Wars", kids: true,
@@ -314,7 +314,7 @@
     return "a";
   };
   var r5 = (v) => { return Math.round(v * 1e5) / 1e5; };
-  osmLayer({ id: "rail-abandoned", name: "Abandoned railways", icon: "🛤️", group: "History", src: "w-rail-ab", minZoom: 9, maxTiles: 16,
+  osmLayer({ id: "rail-abandoned", name: "Abandoned railways", icon: "\ud83d\udee4\ufe0f", group: "History", src: "w-rail-ab", minZoom: 9, maxTiles: 16,
     local: (b) => { return window.SunnyCanada ? window.SunnyCanada.rail(b) : null; },
     ids: ["rail-ab-line", "rail-ab-dash", "rail-ab-hit"], taps: ["rail-ab-hit"],
     tip: "Old railway lines from OpenStreetMap: track removed, out of use, or now a trail. Loads when you zoom in to a town or county",
@@ -343,7 +343,7 @@
         paint: { "line-color": "#c98a5a", "line-width": w, "line-opacity": 0.9, "line-dasharray": [2, 1.2] } }, K.before(map));
     } });
   /* Travel: airports */
-  pointLayer({ id: "airports", file: "airports", name: "Airports", icon: "✈️", group: "Travel", dflt: true,
+  pointLayer({ id: "airports", file: "airports", name: "Airports", icon: "\u2708\ufe0f", group: "Travel", dflt: true,
     tip: "Large airports and medium airports with scheduled flights; in Canada also every small airfield and water aerodrome (OurAirports, public domain)",
     attrib: 'Airports: <a href="https://ourairports.com/" target="_blank" rel="noopener">OurAirports</a>', src: ["OurAirports", "https://ourairports.com/data/"],
     legend: K.legKeys([["#e8eef7", "dot", "large airport"], ["#9aa7bd", "dot", "medium airport, scheduled flights"],
@@ -351,7 +351,7 @@
     layers: [{ id: "ap-large", codes: ["large"], color: "#e8eef7", r: 3.6 }, { id: "ap-med", codes: ["medium"], color: "#9aa7bd", r: 2.4 },
       { id: "ap-ca", codes: ["camed", "casmall"], color: "#7fa8d6", r: 1.8 }, { id: "ap-casea", codes: ["casea"], color: "#4dd0e1", r: 1.8 }],
     lines: (r) => {
-      return [[r.iata, r.icao].filter(Boolean).map(K.esc).join(" · "), [r.city, r.country].filter(Boolean).map(K.esc).join(", "),
+      return [[r.iata, r.icao].filter(Boolean).map(K.esc).join(" \u00b7 "), [r.city, r.country].filter(Boolean).map(K.esc).join(", "),
         r.elev !== "" ? "Elevation " + Number(r.elev).toLocaleString() + " ft" : "", wikiLine(r)];
     } });
   /* Transmission */
@@ -366,7 +366,7 @@
    * Code = type letter + height bucket. 150 m+ load once for all zooms; shorter ones stream per 10 degree tile from zoom 6. */
   var TT = [["b", "TV & radio broadcast", "#ff5a2a"], ["c", "Cell / LTE", "#4fc3f7"], ["m", "Microwave & utility", "#b388ff"], ["o", "Other", "#ffc2a6"]];
   var TN = {}; TT.forEach((t) => { TN[t[0]] = t[1]; });
-  /* opt199: tower type kids via SunnyKit.kids; empty → show nothing */
+  /* opt199: tower type kids via SunnyKit.kids; empty -> show nothing */
   var TOWER_KIDS = TT.map((t) => { return { id: "towers-" + t[0], dflt: true, code: t[0] }; });
   var tTypeOn = () => { return K.kids.anyOn(TOWER_KIDS); };
   var tFilter = () => {
@@ -391,11 +391,11 @@
   var tMeta = {}, tFeats = {}, tMap = null;
   var tBase = (k) => { return k === "big" ? BASE + "masts" : BASE + "towers-t/" + k + "/t"; };
   var tLines = (r, k) => {
-    return ["<b>" + (r.height !== "" ? Number(r.height).toLocaleString() + " m" : "Height unknown") + "</b> · " + K.esc(TN[String(k)[0]] || "Tower"),
+    return ["<b>" + (r.height !== "" ? Number(r.height).toLocaleString() + " m" : "Height unknown") + "</b> \u00b7 " + K.esc(TN[String(k)[0]] || "Tower"),
       K.esc(cap(r.kind || "tower")), K.esc(r.country || ""), age("Built", r.year), r.name && r.operator ? "Owner " + K.esc(r.operator) : "", wikiLine(r)];
   };
   /* opt209: 150 m+ ("big") at every zoom; shorter towers use cluster-centroid overview under z6
-   * (real locations, no grid), then 10° tiles at z6+. */
+   * (real locations, no grid), then 10 deg tiles at z6+. */
   var tOv = null, tOvLoading = false;
   var tBand = () => { return K.lod.band(tMap ? tMap.getZoom() : 0, K.lod.CUT_TOWERS); };
   var tOvFeats = () => {
@@ -482,7 +482,7 @@
     tLoad("big");
   };
   var tDetail = (f) => { var k = f.properties.t; return P.detail(tBase(k), tMeta[k], f.properties.i, V); };
-  L.add({ id: "towers", name: "Towers", icon: "🗼", group: "Transmission", taps: ["tower-dot", "ca-cell-dot"], apply: tApply,
+  L.add({ id: "towers", name: "Towers", icon: "\ud83d\uddfc", group: "Transmission", taps: ["tower-dot", "ca-cell-dot"], apply: tApply,
     note: (map, on) => { return on && tOvLoading ? K.lod.note(true) : ""; },
     tip: "Broadcast masts, cell towers, microwave and other towers; bigger dot = taller. 150 m+ always; shorter towers as corridor clusters far out, each tower when closer. Types are guessed from the owner.",
     kids: TT.map((t) => { return { id: "towers-" + t[0], name: t[1], dflt: true }; }).concat([{ id: "towers-ca", name: "Canada cell sites (ISED), by carrier", dflt: true }]),
@@ -515,30 +515,30 @@
   window.SunnyHoverExt = (f, upd) => {
     var id = f.layer && f.layer.id, k = String(f.properties.k || "");
     if (id === "tower-dot" && tMeta[f.properties.t]) {
-      tDetail(f).then((r) => { upd("<b>" + K.esc(mastName(r)) + "</b><br><small>" + (r.height !== "" ? r.height + " m · " : "") + K.esc(TN[k[0]] || "Tower") + "</small>"); }).catch(() => {});
+      tDetail(f).then((r) => { upd("<b>" + K.esc(mastName(r)) + "</b><br><small>" + (r.height !== "" ? r.height + " m \u00b7 " : "") + K.esc(TN[k[0]] || "Tower") + "</small>"); }).catch(() => {});
       return "<b>" + K.esc(TN[k[0]] || "Tower") + "</b>" + (+k.slice(1) ? "<br><small>about " + k.slice(1) + " m</small>" : "");
     }
     var o = hoverOf[id];
     if (!o || !meta[o.file]) return prevExt ? prevExt(f, upd) : null;
     P.detail(BASE + o.file, meta[o.file], f.properties.i, o.v || V).then((r) => {
       var ty = o.id === "platforms" ? (k === "boem" ? BT[r.kind] || "Offshore platform" : cap(r.kind || "offshore platform")) : cap(r.kind || o.name);
-      upd("<b>" + K.esc((o.title ? o.title(r) : r.name) || o.name) + "</b><br><small>" + K.esc(ty) + (r.operator ? " · " + K.esc(r.operator) : "") + "</small>");
+      upd("<b>" + K.esc((o.title ? o.title(r) : r.name) || o.name) + "</b><br><small>" + K.esc(ty) + (r.operator ? " \u00b7 " + K.esc(r.operator) : "") + "</small>");
     }).catch(() => {});
     return "<b>" + K.esc(o.name) + "</b>";
   };
   /* t404u: Wi-Fi spots in Canada (tools/osm-wifi.py, tools/build-wifi.js): OpenStreetMap places with internet access, by fee,
-   * plus Ville de Montréal MTLWiFi spots not already on OpenStreetMap */
+   * plus Ville de Montreal MTLWiFi spots not already on OpenStreetMap */
   var WIFI = [["f", "Free", "#43a047"], ["c", "Free for customers or students", "#29b6f6"], ["p", "Paid", "#ef6c00"],
-    ["u", "Fee not stated", "#9e9e9e"], ["m", "MTLWiFi, City of Montréal (free)", "#00e5a0"]];
+    ["u", "Fee not stated", "#9e9e9e"], ["m", "MTLWiFi, City of Montr\u00e9al (free)", "#00e5a0"]];
   var FEE_TXT = { no: "Free", customers: "Free for customers", students: "Free for students", yes: "Paid" };
-  var WIFIA = 'Wi-Fi: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>, ' +
-    '<a href="https://donnees.montreal.ca/dataset/couverture-du-reseau-wifi-mtlwifi" target="_blank" rel="noopener">Ville de Montréal</a> (CC BY 4.0; spots already on OpenStreetMap left out)';
-  pointLayer({ id: "wifi", file: "wifi", name: "Wi-Fi spots, Canada", icon: "🛜", group: "Transmission", kids: true,
-    tip: "Cafés, libraries, hotels and other places in Canada with Wi-Fi, by fee (OpenStreetMap), and the City of Montréal's free MTLWiFi spots",
+  var WIFIA = 'Wi-Fi: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">\u00a9 OpenStreetMap</a>, ' +
+    '<a href="https://donnees.montreal.ca/dataset/couverture-du-reseau-wifi-mtlwifi" target="_blank" rel="noopener">Ville de Montr\u00e9al</a> (CC BY 4.0; spots already on OpenStreetMap left out)';
+  pointLayer({ id: "wifi", file: "wifi", name: "Wi-Fi spots, Canada", icon: "\ud83d\udedc", group: "Transmission", kids: true,
+    tip: "Caf\u00e9s, libraries, hotels and other places in Canada with Wi-Fi, by fee (OpenStreetMap), and the City of Montr\u00e9al's free MTLWiFi spots",
     attrib: WIFIA, src: ["OpenStreetMap (ODbL)", "https://www.openstreetmap.org/"],
     srcOf: (r) => {
       if (r.osm) return ["OpenStreetMap " + r.osm, "https://www.openstreetmap.org/" + r.osm];
-      return ["Ville de Montréal, MTLWiFi (CC BY 4.0)", "https://donnees.montreal.ca/dataset/couverture-du-reseau-wifi-mtlwifi"];
+      return ["Ville de Montr\u00e9al, MTLWiFi (CC BY 4.0)", "https://donnees.montreal.ca/dataset/couverture-du-reseau-wifi-mtlwifi"];
     },
     title: (r) => { return r.name || "Wi-Fi spot"; },
     layers: WIFI.map((w) => { return { id: "wifi-" + w[0], codes: [w[0]], color: w[2], r: 2.4, name: w[1] }; }),
@@ -546,11 +546,11 @@
       return [K.esc(cap(r.kind)), "Wi-Fi: " + (FEE_TXT[r.fee] || "fee not stated"), r.op ? "Run by " + K.esc(r.op) : "",
         r.ssid ? "Network " + K.esc(r.ssid) : "", K.esc(r.city)];
     } });
-  pointLayer({ id: "radioscopes", file: "transmission", name: "Radio telescopes", icon: "📡", group: "Transmission",
+  pointLayer({ id: "radioscopes", file: "transmission", name: "Radio telescopes", icon: "\ud83d\udce1", group: "Transmission",
     tip: "Radio telescopes and arrays (Wikidata)", attrib: TXA, src: ["Wikidata", "https://www.wikidata.org/"],
     layers: [{ id: "tx-scope", codes: ["scope"], color: "#c08bff", r: 3.2 }], lines: txLines("Opened") });
-  pointLayer({ id: "radars", file: "transmission", name: "Radar sites", icon: "🛰️", group: "Transmission",
-    tip: "Weather radars (Environment Canada CanRAD), North Warning System sites, ATC surveillance radars where mapped, and other radar stations (Wikidata, OpenStreetMap). Only places a real source lists as radar — CFB airfields are not assumed.",
+  pointLayer({ id: "radars", file: "transmission", name: "Radar sites", icon: "\ud83d\udef0\ufe0f", group: "Transmission",
+    tip: "Weather radars (Environment Canada CanRAD), North Warning System sites, ATC surveillance radars where mapped, and other radar stations (Wikidata, OpenStreetMap). Only places a real source lists as radar \u2014 CFB airfields are not assumed.",
     attrib: 'Radar: <a href="https://en.wikipedia.org/wiki/Canadian_weather_radar_network" target="_blank" rel="noopener">CanRAD</a>, <a href="https://en.wikipedia.org/wiki/North_Warning_System" target="_blank" rel="noopener">NWS</a>, <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a>, <a href="https://www.openstreetmap.org/" target="_blank" rel="noopener">OSM</a>',
     src: ["Canadian weather radar network (Wikipedia / ECCC)", "https://en.wikipedia.org/wiki/Canadian_weather_radar_network"],
     kids: true, legend: K.legKeys([["#5ad1ff", "dot", "civil and weather radar"], ["#ff7a59", "dot", "military radar"]]),
@@ -574,7 +574,7 @@
     }).catch(() => {});
   }
   var CSRC = ["TeleGeography Submarine Cable Map", "https://www.submarinecablemap.com/"];
-  L.add({ id: "cables", name: "Submarine cables", icon: "🧵", group: "Ocean", taps: ["cable-line", "cable-plan"], apply: cableApply,
+  L.add({ id: "cables", name: "Submarine cables", icon: "\ud83e\uddf5", group: "Ocean", taps: ["cable-line", "cable-plan"], apply: cableApply,
     legend: K.legKeys([["#8a94a8", "line", "before 1995 or year unknown"], ["#4fc3f7", "line", "1995 to 2009"], ["#7cf29a", "line", "2010 to 2019"],
       ["#ffd34d", "line", "2020 to now"], ["#ff6ad5", "line", "planned (dashed)"]]),
     tip: "Undersea internet and power cables (TeleGeography, CC BY-NC-SA)",
@@ -594,7 +594,7 @@
       var hn = window.SunnyHoverName = window.SunnyHoverName || {};
       hn["cable-line"] = hn["cable-plan"] = (f) => {
         if (!cableRows) cableRows = K.loadJson(BASE + "cables.d.json?h=" + V);
-        return cableRows.then((rows) => { var r = rows[f.properties.i]; return r ? [r[0], "Submarine cable" + (r[2] ? " · " + r[2] : "")] : null; });
+        return cableRows.then((rows) => { var r = rows[f.properties.i]; return r ? [r[0], "Submarine cable" + (r[2] ? " \u00b7 " + r[2] : "")] : null; });
       };
       map.on("click", "cable-line", cableTap); map.on("click", "cable-plan", cableTap);
       cableApply(map, on);
@@ -666,7 +666,7 @@
     if (!on) return;
     K.loadJson(BASE + "pipelines.geo.json").then((g) => {
       if (!map.getSource("w-pipes")) map.addSource("w-pipes", { type: "geojson", data: g,
-        attribution: 'Pipelines: <a href="https://download.geofabrik.de/" target="_blank" rel="noopener">Geofabrik</a> · OpenStreetMap (ODbL)' });
+        attribution: 'Pipelines: <a href="https://download.geofabrik.de/" target="_blank" rel="noopener">Geofabrik</a> \u00b7 OpenStreetMap (ODbL)' });
       if (!map.getLayer("pipe-hit")) map.addLayer({ id: "pipe-hit", type: "line", source: "w-pipes", paint: { "line-color": "#000", "line-width": 16, "line-opacity": 0 } });
       if (!map.getLayer("pipe-line")) map.addLayer({ id: "pipe-line", type: "line", source: "w-pipes", paint: {
         "line-color": ["match", ["get", "s"], "gas", "#ff9a3c", "oil", "#c0662b", "#e3c07a"],
@@ -674,7 +674,7 @@
       K.vis(map, PIPE_IDS, L.isOn("pipelines"));
     }).catch(() => {});
   }
-  L.add({ id: "pipelines", name: "Undersea pipelines", icon: "🛢️", group: "Ocean", taps: ["pipe-hit"], dflt: true, apply: pipeApply,
+  L.add({ id: "pipelines", name: "Undersea pipelines", icon: "\ud83d\udee2\ufe0f", group: "Ocean", taps: ["pipe-hit"], dflt: true, apply: pipeApply,
     tip: "Undersea oil and gas pipelines at every zoom, from OpenStreetMap (North Sea, Gulf of Mexico, Persian Gulf, Asia, Australia, Brazil, Nigeria)",
     legend: K.legKeys([["#ff9a3c", "line", "gas"], ["#c0662b", "line", "oil"], ["#e3c07a", "line", "other or not tagged"]]),
     attach: (map, on) => {
@@ -686,7 +686,7 @@
       });
       pipeApply(map, on);
     } });
-  /* opt209: undersea OSM — static Geofabrik pipelines as overview (real geometry), Overpass detail + platforms at z9+ */
+  /* opt209: undersea OSM -- static Geofabrik pipelines as overview (real geometry), Overpass detail + platforms at z9+ */
   (function () {
     var IDS = ["osm-pipe", "osm-plat"], SRC = "w-osm-sea", ov = null, ovLoading = false, loader = null, mapRef = null;
     var band = () => { return K.lod.band(mapRef ? mapRef.getZoom() : 0, K.lod.CUT_UNDERSEA); };
@@ -732,7 +732,7 @@
       if (loader) loader.refresh();
     };
     var apply = (map, on) => { K.vis(map, IDS, on); if (on) sync(map); };
-    L.add({ id: "osm-undersea", name: "Undersea pipelines (OSM)", icon: "🛢️", group: "Ocean", taps: IDS, apply: apply,
+    L.add({ id: "osm-undersea", name: "Undersea pipelines (OSM)", icon: "\ud83d\udee2\ufe0f", group: "Ocean", taps: IDS, apply: apply,
       legend: K.legKeys([["#d98c2b", "line", "pipeline"], ["#ffcc33", "dot", "platform"]]),
       tip: "Underwater pipelines and offshore platforms (OpenStreetMap). Overview from the Geofabrik extract; live OSM detail and platforms when closer",
       note: () => {
@@ -781,7 +781,7 @@
       } });
   })();
   /* t388u: shipwrecks next to the undersea layers (tools/build-wrecks-ghost.js): Wikidata worldwide, OpenStreetMap adds Canada */
-  pointLayer({ id: "wrecks", file: "wrecks", name: "Shipwrecks", icon: "⚓", group: "Ocean",
+  pointLayer({ id: "wrecks", file: "wrecks", name: "Shipwrecks", icon: "\u2693", group: "Ocean",
     tip: "Shipwrecks worldwide with a known spot (Wikidata, about 30,000), and in Canada also the wrecks mapped in OpenStreetMap, " +
       "including those marked on sea charts",
     attrib: OSMA, src: ["Wikidata", "https://www.wikidata.org/"], srcOf: osmSrc,

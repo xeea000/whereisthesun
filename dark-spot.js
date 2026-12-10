@@ -3,7 +3,7 @@
  * in NASA Black Marble night lights (VIIRS, 2016 composite, the same tiles the score reads). Ties go to the nearest spot.
  * Water and the pixels touching it are left out (water reads darkest of all, and a shore pixel mixes the two):
  * seas and the Great Lakes from the NASA GIBS OSM land and water map, other lakes by their dark blue colour.
- * Tiles at zoom 7 (about 1 km pixels at 45° N), zoom 5 with Low data. A green ring marks the spot; a line in the Tonight's sky block. */
+ * Tiles at zoom 7 (about 1 km pixels at 45 deg N), zoom 5 with Low data. A green ring marks the spot; a line in the Tonight's sky block. */
 (() => {
   "use strict";
   var K = window.SunnyKit, L = window.SunnyLayers;
@@ -70,9 +70,9 @@
   };
   var lines = () => {
     if (!here) return [];
-    if (!spot) return ["🌑 Darkest sky within " + KM + " km: working…"];
-    if (spot === "none") return ["🌑 Darkest sky within " + KM + " km: only water nearby"];
-    return ["🌑 Darkest sky within " + KM + " km: " + (spot.km < 2 ? "right here" : spot.km + " km " + compass(spot.az)) + " · night light " + spot.lum + "/255" +
+    if (!spot) return ["\ud83c\udf11 Darkest sky within " + KM + " km: working\u2026"];
+    if (spot === "none") return ["\ud83c\udf11 Darkest sky within " + KM + " km: only water nearby"];
+    return ["\ud83c\udf11 Darkest sky within " + KM + " km: " + (spot.km < 2 ? "right here" : spot.km + " km " + compass(spot.az)) + " \u00b7 night light " + spot.lum + "/255" +
       (spot.here != null ? " (map centre " + spot.here + "/255)" : "")];
   };
   var draw = () => {

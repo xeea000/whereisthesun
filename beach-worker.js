@@ -1,5 +1,5 @@
 // workspace/whereisthesun/beach-worker.js
-/* SUNNY beach-worker — gunzip + parse JSON or SNY1 binary; posts beach arrays. No deps. */
+/* SUNNY beach-worker -- gunzip + parse JSON or SNY1 binary; posts beach arrays. No deps. */
 /* global self, DecompressionStream */
 function gunzipToU8(buf) {
   var u8 = buf instanceof Uint8Array ? buf : new Uint8Array(buf);

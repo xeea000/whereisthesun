@@ -47,7 +47,7 @@ const near = (lat, lon, km) => {
   return false;
 };
 const put = (lat, lon) => { const k = Math.round(lat * 50) + "," + Math.round(lon * 50); (grid[k] = grid[k] || []).push([lat, lon]); };
-const cut = (s, n) => { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
+const cut = (s, n) => { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "\u2026" : s; };
 const items = [];
 const crw = get("https://coralreefwatch.noaa.gov/product/vs/vs_polygons.json", "crw-stations.json").features;
 crw.filter((f) => { return f.geometry.type === "Point"; }).forEach((f) => {

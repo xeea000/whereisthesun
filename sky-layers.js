@@ -118,7 +118,7 @@
       K.vis(map, AUR_IDS, L.isOn("aurora"));
     }).catch(() => {});
   }
-  L.add({ id: "aurora", name: "Aurora forecast", icon: "🟢", group: "Sky & Space", taps: AUR_IDS,
+  L.add({ id: "aurora", name: "Aurora forecast", icon: "\ud83d\udfe2", group: "Sky & Space", taps: AUR_IDS,
     legend: K.legRamp("#00ff5a,#ffff00,#ff1e00,#ff00dc", "low", "chance overhead", "high"),
     tip: "NOAA 30-minute aurora forecast: chance of seeing the northern lights overhead",
     apply: aurApply,
@@ -165,7 +165,7 @@
       K.vis(map, ECL_IDS, L.isOn("eclipses"));
     }).catch(() => {});
   }
-  L.add({ id: "eclipses", name: "Eclipse paths", icon: "🌑", group: "Sky & Space", taps: ["eclipse-fill"],
+  L.add({ id: "eclipses", name: "Eclipse paths", icon: "\ud83c\udf11", group: "Sky & Space", taps: ["eclipse-fill"],
     tip: "Where upcoming total, annular and hybrid solar eclipses are central (NASA)",
     apply: eclApply,
     attach: (map, on) => {

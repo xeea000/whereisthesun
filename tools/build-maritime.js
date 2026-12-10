@@ -40,7 +40,7 @@ const near = (lat, lon, km, code) => {
   return false;
 };
 const put = (lat, lon, code) => { const k = Math.round(lat * 50) + "," + Math.round(lon * 50); (grid[k] = grid[k] || []).push([lat, lon, code]); };
-const cut = (s, n) => { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
+const cut = (s, n) => { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "\u2026" : s; };
 const taken = {};
 fs.readdirSync(OUT).filter((f) => { return f.startsWith("history.d"); }).forEach((f) => {
   JSON.parse(fs.readFileSync(path.join(OUT, f), "utf8")).forEach((row) => { row.forEach((v) => { if (/^Q\d+$/.test(v)) taken[v] = 1; }); });

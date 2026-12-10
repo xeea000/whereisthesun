@@ -1,12 +1,12 @@
 // workspace/whereisthesun/land-value.js
-/* SUNNY Land value, in Human impact. Heatmap of real assessed or appraised LAND value per m² of land:
- *   Quebec      every municipal assessment roll (MAMH, rôle d'évaluation foncière 2026, CC BY 4.0): land value ÷ land area, per census DA
- *   Vancouver   City of Vancouver property tax report 2026 (BC Assessment land values, July 1 2025) ÷ parcel area, per census DA
+/* SUNNY Land value, in Human impact. Heatmap of real assessed or appraised LAND value per m2 of land:
+ *   Quebec      every municipal assessment roll (MAMH, role d'evaluation fonciere 2026, CC BY 4.0): land value U+00F7 land area, per census DA
+ *   Vancouver   City of Vancouver property tax report 2026 (BC Assessment land values, July 1 2025) U+00F7 parcel area, per census DA
  *   United States FHFA Working Paper 19-01 v4 (Davis, Larson, Oliner, Shui): single-family land price per acre, 2022, census tracts,
  *               county average where the tract has no estimate
  * and, on its own switch and its own scale, 2021 Census median value of dwellings (Statistics Canada, per home, not land).
  * No value is drawn where no source covers the ground. Far out: one prebaked Web Mercator image (data/land/ov-*.png);
- * zoom 7 and in: 2° vector tiles (data/land/t/*.json) with each area's own value on tap.
+ * zoom 7 and in: 2 deg vector tiles (data/land/t/*.json) with each area's own value on tap.
  * Draws under every dot, badge and smell plume so the Stinky map reads on top; the ramp avoids the plume's yellow-green.
  * Tools: tools/build-land.py. */
 (() => {
@@ -25,7 +25,7 @@
     smells: "data/world/smells.p.json?v=b5b05e4a"
   };
   var SRC = {
-    q: ["Rôle d'évaluation foncière du Québec 2026 (MAMH, CC BY 4.0)", "https://www.donneesquebec.ca/recherche/dataset/roles-d-evaluation-fonciere-du-quebec"],
+    q: ["R\u00f4le d'\u00e9valuation fonci\u00e8re du Qu\u00e9bec 2026 (MAMH, CC BY 4.0)", "https://www.donneesquebec.ca/recherche/dataset/roles-d-evaluation-fonciere-du-quebec"],
     v: ["City of Vancouver property tax report 2026 (BC Assessment)", "https://opendata.vancouver.ca/explore/dataset/property-tax-report/"],
     t: ["FHFA Working Paper 19-01, land prices 2022", "https://www.fhfa.gov/research/papers/wp1901"],
     c: ["FHFA Working Paper 19-01, land prices 2022", "https://www.fhfa.gov/research/papers/wp1901"],
@@ -54,7 +54,7 @@
     if (!ov[kind]) ov[kind] = K.field({ id: "land-ov-" + kind, urls: { ov: kind === "land" ? URLS.ovLand : URLS.ovHome }, bounds: man.ov.bounds, opacity: OPA[opa] });
     return ov[kind];
   };
-  /* decode one tile row: [id, kind, v, ..., polys]; rings are 1e-4° ints, first point absolute then deltas */
+  /* decode one tile row: [id, kind, v, ..., polys]; rings are 1e-4 deg ints, first point absolute then deltas */
   var poly = (enc) => {
     return enc.map((rings) => {
       return rings.map((d) => {
@@ -165,16 +165,16 @@
     if (k === "h" || home) return ["Median value of dwellings <b>" + money(v, "CAD") + "</b>", "Owners' own estimate of the whole home (land and building), 2021 Census",
       "<small>Not land value; on its own colour scale</small>"];
     if (k === "q" || k === "v") {
-      return ["Land <b>" + money(v, "CAD") + " per m²</b> (" + money(v / FX(+String(r[3]).slice(0, 4)), "USD") + ")",
-        "Typical lot " + money(r[1], "CAD") + " per m² (median of " + r[2] + " roll entries)",
-        "Assessed land value ÷ land area, market date " + K.esc(r[3]),
+      return ["Land <b>" + money(v, "CAD") + " per m\u00b2</b> (" + money(v / FX(+String(r[3]).slice(0, 4)), "USD") + ")",
+        "Typical lot " + money(r[1], "CAD") + " per m\u00b2 (median of " + r[2] + " roll entries)",
+        "Assessed land value \u00f7 land area, market date " + K.esc(r[3]),
         "<small>Average over all assessed land in this census area; roads and untaxed land are not counted</small>"];
     }
     var how = k === "c" ? r[4] : r[3];
-    return ["Land <b>" + money(r[1], "USD") + " per m²</b> (" + money(v, "CAD") + ")",
+    return ["Land <b>" + money(r[1], "USD") + " per m\u00b2</b> (" + money(v, "CAD") + ")",
       "About " + money(r[1] * 4046.86, "USD") + " per acre" + (r[2] ? ", land share " + Math.round(r[2] * 100) + "%" + (how ? " (2015 base)" : "") : ""),
       k === "c" ? "County average, shown where the tract has no estimate of its own" + (r[3] ? ": " + K.esc(r[3]) : "") : "Census tract estimate",
-      how ? "Pooled 2012–2022 estimate, moved to 2022 with FHFA's own " + how + " land price change" : "2022 estimate",
+      how ? "Pooled 2012\u20132022 estimate, moved to 2022 with FHFA's own " + how + " land price change" : "2022 estimate",
       "<small>Single-family lots only, from home appraisals (FHFA, experimental)</small>"];
   };
   var title = (k) => { return { q: "Land value, Quebec", v: "Land value, Vancouver", t: "Land value, US", c: "Land value, US", h: "Home value (census)" }[k] || "Land value"; };
@@ -192,24 +192,24 @@
   var legend = () => {
     if (!man) return "";
     var r = man.ramp.join(","), out = "";
-    if (landOn()) out += K.legRamp(r, "under $2", "$250", "$25k+ per m² of land (CAD)");
+    if (landOn()) out += K.legRamp(r, "under $2", "$250", "$25k+ per m\u00b2 of land (CAD)");
     if (homeOn()) out += K.legRamp(r, "under $100k", "$600k", "$4M+ per home (CAD, census)");
-    return out + '<div class="ls-row"><small>Land per m²: Quebec 2026 assessment rolls (market dates 2022–2025), City of Vancouver 2026 roll (1 July 2025), US FHFA 2022 single-family land. ' +
+    return out + '<div class="ls-row"><small>Land per m\u00b2: Quebec 2026 assessment rolls (market dates 2022\u20132025), City of Vancouver 2026 roll (1 July 2025), US FHFA 2022 single-family land. ' +
       "Home value: 2021 Census of Canada, per dwelling, not land. Not adjusted for inflation; US$ at the Bank of Canada yearly average. " +
       "No data (blank) where no source covers the land</small></div>";
   };
   window.SunnyTapValue = Object.assign(window.SunnyTapValue || {}, {
     landvalue: (ll) => {
       if (!L.isOn(ID) || !man) return "";
-      if (map && map.getZoom() >= man.liveZ) return "No data at this spot — no assessment roll, land-price estimate or census home value covers this ground";
+      if (map && map.getZoom() >= man.liveZ) return "No data at this spot \u2014 no assessment roll, land-price estimate or census home value covers this ground";
       return "Picture of land value at this zoom. Zoom in to 7 or closer for each area's figure. Blank areas have no data.";
     }
   });
-  L.add({ id: ID, name: "Land value", icon: "💰", group: "Human impact", dflt: false, taps: ["land-fill", "land-home"], apply: () => { sync(); },
-    kids: [{ id: ID + "-land", name: "Land value per m² (Quebec, Vancouver, US)", dflt: true }, { id: ID + "-home", name: "Home value, 2021 Census (Canada)", dflt: false }],
+  L.add({ id: ID, name: "Land value", icon: "\ud83d\udcb0", group: "Human impact", dflt: false, taps: ["land-fill", "land-home"], apply: () => { sync(); },
+    kids: [{ id: ID + "-land", name: "Land value per m\u00b2 (Quebec, Vancouver, US)", dflt: true }, { id: ID + "-home", name: "Home value, 2021 Census (Canada)", dflt: false }],
     kidSet: () => { sync(); }, legend: legend,
     tip: "Real assessed or appraised land value per square metre, from open assessment rolls and FHFA land prices; census home values on their own switch. Blank where there is no data",
-    note: () => { return pending ? "Loading land values…" : (man && map && map.getZoom() < man.liveZ && L.isOn(ID) ? "Zoom in for each area's value" : ""); },
+    note: () => { return pending ? "Loading land values\u2026" : (man && map && map.getZoom() < man.liveZ && L.isOn(ID) ? "Zoom in for each area's value" : ""); },
     attach: (m) => {
       map = m;
       K.loadJson(URLS.man).then((d) => { man = d; sync(); }).catch(() => {});

@@ -45,7 +45,7 @@
   var card = (e) => {
     var p = e.features[0].properties, ll = e.features[0].geometry.coordinates;
     var seen = new Date(p.t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-    var move = p.sog > 0.5 ? "Moving " + (+p.sog).toFixed(1) + " knots (nautical miles per hour), course " + Math.round(p.cog) + "°" : "Stopped or moored";
+    var move = p.sog > 0.5 ? "Moving " + (+p.sog).toFixed(1) + " knots (nautical miles per hour), course " + Math.round(p.cog) + "\u00b0" : "Stopped or moored";
     var pp = K.show(map, ll, "Ship " + p.m, [move, "Position at " + seen], SRC);
     fetch(API + "vessels/" + p.m, HDR).then((r) => { return r.ok ? r.json() : null; }).then((v) => {
       if (!v || !pp.isOpen()) return;
@@ -53,7 +53,7 @@
         "Position at " + seen, "MMSI " + p.m], SRC));
     }).catch(() => {});
   };
-  L.add({ id: "ships", name: "Ships (live, Finnish waters)", icon: "🚢", group: "Ocean", taps: [ID], apply: apply,
+  L.add({ id: "ships", name: "Ships (live, Finnish waters)", icon: "\ud83d\udea2", group: "Ocean", taps: [ID], apply: apply,
     tip: "Live ship positions from AIS, Finnish waters and the nearby Baltic only (Digitraffic, free). No free keyless feed covers Canada " +
       "or the open ocean, so ships elsewhere are not shown. Refreshed each minute",
     legend: K.legKeys([[COL.move, "dot", "Moving (over half a knot)"], [COL.still, "dot", "Stopped or moored"]]) +

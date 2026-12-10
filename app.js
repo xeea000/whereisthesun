@@ -1,8 +1,8 @@
 // workspace/whereisthesun/app.js
-/* SUNNY — MapLibre + NASA GIBS GOES GeoColor + Open-Meteo + local OSM beaches. No keys. */
+/* SUNNY -- MapLibre + NASA GIBS GOES GeoColor + Open-Meteo + local OSM beaches. No keys. */
 (() => {
   "use strict";
-  /* opt60: keep the address bar on the bare app URL — ?v=optNN is cache-bust only */
+  /* opt60: keep the address bar on the bare app URL -- ?v=optNN is cache-bust only */
   try {
     if (typeof location !== "undefined" && typeof history !== "undefined" && history.replaceState) {
       var __u = new URL(location.href);
@@ -14,8 +14,8 @@
       }
     }
   } catch (eBareUrl) {}
-  /* opt58: new SW claims the page → reload once so bare /whereisthesun/ gets the new shell.
-   * opt205: never reload while the GPS pre-permission card / prompt is in flight — that reload
+  /* opt58: new SW claims the page -> reload once so bare /whereisthesun/ gets the new shell.
+   * opt205: never reload while the GPS pre-permission card / prompt is in flight -- that reload
    * looked like confirming location refreshed the page and asked again. Offer the update banner. */
   try {
     if (typeof navigator !== "undefined" && navigator.serviceWorker) {

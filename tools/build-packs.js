@@ -87,7 +87,7 @@ async function overpass(area, layer) {
 }
 function cut(s, n) {
   s = String(s || "").replace(/\s+/g, " ").trim();
-  return s.length > n ? s.slice(0, n - 1) + "…" : s;
+  return s.length > n ? s.slice(0, n - 1) + "\u2026" : s;
 }
 function r5(v) {
   return Math.round(v * 1e5) / 1e5;

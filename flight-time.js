@@ -62,8 +62,8 @@
     if (!o) { K.vis(map, ["flight-band"], false); return; }
     try { draw(map, o); K.vis(map, ["flight-band"], true); } catch (e) {}
   }
-  var leg = K.legKeys(BANDS.map((b, i) => { return [b[1], "area", i === BANDS.length - 1 ? "over 15 h" : (i ? BANDS[i - 1][0] + "–" : "under ") + b[0] + " h"]; }));
-  L.add({ id: "flighttime", name: "Flight time from pin", icon: "🕒", group: "Travel", dflt: true, apply: apply, legend: leg,
+  var leg = K.legKeys(BANDS.map((b, i) => { return [b[1], "area", i === BANDS.length - 1 ? "over 15 h" : (i ? BANDS[i - 1][0] + "\u2013" : "under ") + b[0] + " h"]; }));
+  L.add({ id: "flighttime", name: "Flight time from pin", icon: "\ud83d\udd52", group: "Travel", dflt: true, apply: apply, legend: leg,
     tip: "Rough nonstop flight hours along the curved Earth (0.5 h plus 830 km/h) from the last place you tapped (the red pin), " +
       "else your beach pin or spot. Tap the map to move it",
     note: (map, on) => { return on && !origin() ? "tap the map to drop a pin" : ""; },

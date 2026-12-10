@@ -1,5 +1,5 @@
 // workspace/whereisthesun/msg-clouds.js
-/* Meteosat (EUMETSAT, 0° view) clouds for Europe, Africa and the Middle East, where GOES sees only the edge.
+/* Meteosat (EUMETSAT, 0 deg view) clouds for Europe, Africa and the Middle East, where GOES sees only the edge.
  * Source: EUMETView WMS msg_fes:clm cloud mask (keyless, CORS open). White cloud stays; land and sea colours are keyed
  * out by cloud-key.js. The layer follows the main cloud layer ("gibs"): same visibility and opacity, drawn just below it.
  * Shows the latest image (a 15-minute slot, refreshed hourly); it is not part of Play frames. */

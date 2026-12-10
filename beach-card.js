@@ -40,12 +40,12 @@
     }).join("");
     return '<div class="bx-ring"><div class="bc-ring"><img class="bx-big" alt="Sun and cloud ring" src="' + img + '">' +
       lab("bc-n", 0, "Now ") + lab("bc-e", 3, "+3h ") + lab("bc-s", 6, "+6h ") + lab("bc-w", 9, "+9h ") + "</div>" +
-      '<div class="bc-facts"><div><b>' + words(hrs[0].code) + "</b> · cloud " + (hrs[0].cl == null ? "?" : Math.round(hrs[0].cl) + "%") + "</div>" +
-      "<div>About " + (Math.round(sunH * 2) / 2) + " h of sun in the next 12 h · area estimate</div>" +
-      (astro ? "<div>" + (astro.elevation > 0 ? "☀️ Sun " + astro.elevation + "° up · " + astro.daylight.toFixed(1) + " h of daylight left · sunny for " +
-        astro.sunny.toFixed(1) + " h · clear-sky UV about " + astro.clearUv : "Sun below the horizon") + "</div>" : "") +
+      '<div class="bc-facts"><div><b>' + words(hrs[0].code) + "</b> \u00b7 cloud " + (hrs[0].cl == null ? "?" : Math.round(hrs[0].cl) + "%") + "</div>" +
+      "<div>About " + (Math.round(sunH * 2) / 2) + " h of sun in the next 12 h \u00b7 area estimate</div>" +
+      (astro ? "<div>" + (astro.elevation > 0 ? "\u2600\ufe0f Sun " + astro.elevation + "\u00b0 up \u00b7 " + astro.daylight.toFixed(1) + " h of daylight left \u00b7 sunny for " +
+        astro.sunny.toFixed(1) + " h \u00b7 clear-sky UV about " + astro.clearUv : "Sun below the horizon") + "</div>" : "") +
       '<div>Clouds estimated from the area forecast (Open-Meteo grid).</div>' +
-      "<div>🌇 Sunset " + (set ? hm(set) : "none") + " · 🌅 Sunrise " + (rise ? hm(rise) : "none") + "</div>" +
+      "<div>\ud83c\udf07 Sunset " + (set ? hm(set) : "none") + " \u00b7 \ud83c\udf05 Sunrise " + (rise ? hm(rise) : "none") + "</div>" +
       '<div class="bc-key">Ring: 12 hours clockwise from the top. Bright blue is clear sky, white is cloud, dark is night.' +
       " Red pin is now, orange sunset, yellow sunrise.</div></div>" +
       '<div class="bc-strip">' + strip + "</div></div>";

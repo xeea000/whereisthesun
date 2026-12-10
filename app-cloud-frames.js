@@ -39,7 +39,7 @@ var labelsIdleHealArmed, labelsHealBusy;
     });
   }
   function showPlayLockedMapClouds() {
-    /* MapLibre rasters move with the map — stay geo-locked while HTML WMS is wrong */
+    /* MapLibre rasters move with the map -- stay geo-locked while HTML WMS is wrong */
     if (!map || !cloudTimes.length || radarOn()) return;
     var iso = cloudTimes[cloudIndex];
     var url = gibsTiles(iso, sunnyApp_origin ? sunnyApp_origin.lon : null);
@@ -57,7 +57,7 @@ var labelsIdleHealArmed, labelsHealBusy;
     } catch (eLock) {}
   }
   function beginPlayMapLock() {
-    /* opt23: on first pan/zoom while Play — drop fixed WMS, show map-synced tiles NOW */
+    /* opt23: on first pan/zoom while Play -- drop fixed WMS, show map-synced tiles NOW */
     if (!playMode || tabHidden || radarOn()) return;
     if (playMoveTimer) { clearTimeout(playMoveTimer); playMoveTimer = null; }
     /* cancel in-flight WMS cover so stale geography never wins mid-drag */
@@ -84,7 +84,7 @@ var labelsIdleHealArmed, labelsHealBusy;
       }
       try {
         if (map && (map.isMoving() || map.isZooming())) {
-          /* still gesturing — wait for a quiet end */
+          /* still gesturing -- wait for a quiet end */
           endPlayMapLock();
           return;
         }
@@ -99,7 +99,7 @@ var labelsIdleHealArmed, labelsHealBusy;
         var iso = cloudTimes[cloudIndex];
         presentPlayFrame(iso).then((shown) => {
           if (shown) {
-            /* cover complete (or hold released) — ensure maplibre hidden under HTML */
+            /* cover complete (or hold released) -- ensure maplibre hidden under HTML */
             playHoldStaticUntilFirst = false;
             setMapLibreCloudsHidden(true);
             softShowPlayOverlayAfterGesture();
@@ -151,15 +151,15 @@ var labelsIdleHealArmed, labelsHealBusy;
     rebuildTimeTicks();
     var iso = cloudTimes[cloudIndex];
     var atNow = playheadFrac >= sliderMax() - 1e-6 || cloudIndex >= sliderMax();
-    var suffix = atNow ? " · NOW" : "";
+    var suffix = atNow ? " \u00b7 NOW" : "";
     if (timeLabel) timeLabel.textContent = formatFrameLabel(iso) + suffix;
     if (tabHidden) return Promise.resolve();
-    /* opt19: radar overlay → no GIBS/hires/Play tile work (mutex) */
+    /* opt19: radar overlay -> no GIBS/hires/Play tile work (mutex) */
     if (radarOn()) {
       setMapLibreCloudsHidden(true);
       return Promise.resolve();
     }
-    /* opt203: both overlays off — no GIBS/IEM tile fetch or warm */
+    /* opt203: both overlays off -- no GIBS/IEM tile fetch or warm */
     if (overlayNone) {
       try { setMapLibreCloudsHidden(true); } catch (eNone) {}
       return Promise.resolve();
@@ -167,7 +167,7 @@ var labelsIdleHealArmed, labelsHealBusy;
     var p;
     var livePlay = playMode && !scrubbing;
     if (livePlay) {
-      /* opt38: kick prefetch the moment reveal/load starts — not only after shown */
+      /* opt38: kick prefetch the moment reveal/load starts -- not only after shown */
       prefetchPlayIndices(cloudIndex);
       p = presentPlayFrame(iso).then((shown) => {
         prefetchPlayIndices(cloudIndex);
@@ -190,7 +190,7 @@ var labelsIdleHealArmed, labelsHealBusy;
     }
     return p.then((isoStatic) => {
       if (playMode) return isoStatic;
-      /* Hires visible tiles only at the latest time — not while scrubbing history / play */
+      /* Hires visible tiles only at the latest time -- not while scrubbing history / play */
       if (atNow) {
         refreshHiresRaster("iem-vis", iemVisTiles(sunnyApp_origin ? sunnyApp_origin.lon : null));
         applyHires();
@@ -233,7 +233,7 @@ var labelsIdleHealArmed, labelsHealBusy;
   }
   /*
    * opt33: rough solar elevation for VIS usefulness (no keys). IEM GOES VIS is
-   * black / useless at night — gate it so GeoColor stays the night cloud picture.
+   * black / useless at night -- gate it so GeoColor stays the night cloud picture.
    */
   function approxSolarElevationDeg(lon, lat, whenMs) {
     var ms = whenMs == null ? Date.now() : whenMs;
@@ -253,7 +253,7 @@ var labelsIdleHealArmed, labelsHealBusy;
     return Math.asin(sinEl) / rad;
   }
   function isVisDaytime(lon, lat, whenMs) {
-    /* VIS needs sun well up; ~8° keeps dusk/dawn from painting a black overlay */
+    /* VIS needs sun well up; ~8 deg keeps dusk/dawn from painting a black overlay */
     return approxSolarElevationDeg(lon, lat, whenMs) >= 8;
   }
   function visFillLayerIds() {
@@ -377,7 +377,7 @@ var labelsIdleHealArmed, labelsHealBusy;
   function paintPictureClock(gibsIso) {
     var fallback = gibsIso || goesLatestIsoSync();
     var apply = (iso) => {
-      if (timeLabel && iso) timeLabel.textContent = formatFrameLabel(iso) + " · NOW";
+      if (timeLabel && iso) timeLabel.textContent = formatFrameLabel(iso) + " \u00b7 NOW";
       return iso;
     };
     refreshHiresRaster("vis-fill-east", visFillTiles(false, fallback));
@@ -473,7 +473,7 @@ var labelsIdleHealArmed, labelsHealBusy;
     overlayIds.forEach((id) => {
       if (map.getLayer(id)) map.moveLayer(id, before);
     });
-    /* basemap → clouds/hires → radar → labels → beaches */
+    /* basemap -> clouds/hires -> radar -> labels -> beaches */
     restackCloudRasters();
     restackRadar();
     applyOverlay();
@@ -520,11 +520,11 @@ var labelsIdleHealArmed, labelsHealBusy;
       map.addSource("ofm", {
         type: "vector",
         url: "https://tiles.openfreemap.org/planet",
-        attribution: window.SunnyLabelTiers ? window.SunnyLabelTiers.OFM_CREDIT : "OpenFreeMap · OSM"
+        attribution: window.SunnyLabelTiers ? window.SunnyLabelTiers.OFM_CREDIT : "OpenFreeMap \u00b7 OSM"
       });
     }
     if (map.getLayer("ov-road-casing")) {
-      /* Layers already exist — still apply visibility (glyphs may have just been set) */
+      /* Layers already exist -- still apply visibility (glyphs may have just been set) */
       applyOverlay();
       return;
     }
@@ -584,7 +584,7 @@ var labelsIdleHealArmed, labelsHealBusy;
         "text-halo-width": 1.2
       }
     }, before);
-    /* t389u: place names come from the shared tier table (continents, countries by size, regions, capitals, cities…) */
+    /* t389u: place names come from the shared tier table (continents, countries by size, regions, capitals, cities...) */
     if (window.SunnyLabelTiers) {
       window.SunnyLabelTiers.add(map, before, vis);
       window.SunnyLabelTiers.repaint(map);

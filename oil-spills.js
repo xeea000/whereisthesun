@@ -1,7 +1,7 @@
 // workspace/whereisthesun/oil-spills.js
 /* SUNNY opt214: oil spill incidents (Human impact).
  * Data: NOAA ORR IncidentNews incidents.csv (United States federal public domain). Oil threat
- * rows with coordinates. Dot size area∝max potential gallons (relative); year range slider.
+ * rows with coordinates. Dot size areaU+221Dmax potential gallons (relative); year range slider.
  * Off by default; lazy; every zoom. Unknown volume = small fixed size. */
 (() => {
   "use strict";
@@ -13,9 +13,9 @@
   var feats = null, loading = null, pMap = null;
   var ATTRIB = 'Oil spills: <a href="https://incidentnews.noaa.gov/" target="_blank" rel="noopener">NOAA IncidentNews</a> (US public domain)';
   function yearLabel() {
-    if (yearMin === Y0 && yearMax === Y1) return Y0 + "–" + Y1;
+    if (yearMin === Y0 && yearMax === Y1) return Y0 + "\u2013" + Y1;
     if (yearMin === yearMax) return String(yearMin);
-    return yearMin + "–" + yearMax;
+    return yearMin + "\u2013" + yearMax;
   }
   function setYearRange(lo, hi, silent) {
     lo = Math.max(Y0, Math.min(Y1, lo | 0));
@@ -70,7 +70,7 @@
       '<input type="range" class="hi-year-hi" min="' + Y0 + '" max="' + Y1 + '" step="1" value="' + yearMax + '" aria-label="Latest spill year">' +
       "</div>" +
       '<div class="hi-year-range-ticks" aria-hidden="true"><span>' + Y0 + "</span><span>" + Y1 + "</span></div>" +
-      '<div class="hi-year-hint">NOAA IncidentNews oil incidents with coordinates. Size ∝ volume (max potential); area scales with barrels (when known).</div>';
+      '<div class="hi-year-hint">NOAA IncidentNews oil incidents with coordinates. Size \u221d volume (max potential); area scales with barrels (when known).</div>';
     host.appendChild(box);
     var onSlide = () => {
       var loEl = box.querySelector(".hi-year-lo");
@@ -221,17 +221,17 @@
   }
   loadYearRange();
   L.add({
-    id: "oilspills", name: "Oil spills", icon: "🛢️", group: "Human impact",
+    id: "oilspills", name: "Oil spills", icon: "\ud83d\udee2\ufe0f", group: "Human impact",
     dflt: false, taps: [LYR],
     tip: "Oil incidents from NOAA IncidentNews (mostly US/response cases). Dot size by gallons (relative when enabled); filter by year",
     legend: () => {
       return K.legKeys([
-        ["#5c3a1e", "dot", "1960s–80s"],
+        ["#5c3a1e", "dot", "1960s\u201380s"],
         ["#a05a20", "dot", "1990s"],
         ["#d97820", "dot", "2000s"],
-        ["#ffb347", "dot", "2010s–now"]
+        ["#ffb347", "dot", "2010s\u2013now"]
       ]) + (K.magnitude ? K.magnitude.legend("oilspills") : "") +
-        '<div class="ls-row"><small>Bigger ∝ barrels (area). Data = NOAA max potential gallons ÷ 42. Halo = near-max.</small></div>';
+        '<div class="ls-row"><small>Bigger \u221d barrels (area). Data = NOAA max potential gallons \u00f7 42. Halo = near-max.</small></div>';
     },
     note: () => { return L.isOn("oilspills") ? yearLabel() : ""; },
     apply: apply,
@@ -243,7 +243,7 @@
       });
       map.on("click", LYR, (e) => { card(map, e); });
       (window.SunnyHoverName = window.SunnyHoverName || {})[LYR] = (f) =>
-        Promise.resolve([f.properties.name, (f.properties.year || "") + " · " + fmtGal(+f.properties.gal)]);
+        Promise.resolve([f.properties.name, (f.properties.year || "") + " \u00b7 " + fmtGal(+f.properties.gal)]);
       document.addEventListener("sunny-layers-ready", () => { mountYearUi(); });
       setTimeout(mountYearUi, 400);
       apply(map, on);

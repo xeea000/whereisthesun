@@ -76,12 +76,12 @@
     if (k === "former") {
       out.push(K.esc(r.note || "Former location"));
     } else {
-      var why = String(r.why || "").replace(/(^| · )[\d,]+ employees \([^)]*\)/, "");
-      out.push("<b>" + TIER[k] + "</b>" + (why ? " · " + K.esc(why) : ""));
+      var why = String(r.why || "").replace(/(^| \u00b7 )[\d,]+ employees \([^)]*\)/, "");
+      out.push("<b>" + TIER[k] + "</b>" + (why ? " \u00b7 " + K.esc(why) : ""));
     }
     if (r.emp !== "" && r.emp != null) out.push("Headcount <b>" + (+r.emp).toLocaleString("en-US") + "</b> " + (r.empy ? "(" + K.esc(r.empy) + ", Wikidata)" : "(year not stated, Wikidata)"));
     if (r.rev !== "" && r.rev != null) {
-      out.push("Game revenue <b>" + money(r.rev) + "</b>" + (r.revg ? " · " + K.esc(String(r.revg).split("|").join(", ")) : ""));
+      out.push("Game revenue <b>" + money(r.rev) + "</b>" + (r.revg ? " \u00b7 " + K.esc(String(r.revg).split("|").join(", ")) : ""));
       out.push("<small>Revenue source: " + (r.revu ? link(r.revu, r.revs) : K.esc(r.revs)) + "</small>");
     }
     if (where) out.push(where + (r.prec === "c" ? " <small>(city-level pin)</small>" : ""));
@@ -95,7 +95,7 @@
     return out;
   }
   var layer = {
-    id: "gamedev", file: "gamedev", v: "opt310", scale: scale, fade: fade, /* bump when tools/build-game-studios.py output changes */ name: "Game dev studios", icon: "🎮", group: "Fun & Games", kids: true,
+    id: "gamedev", file: "gamedev", v: "opt310", scale: scale, fade: fade, /* bump when tools/build-game-studios.py output changes */ name: "Game dev studios", icon: "\ud83c\udfae", group: "Fun & Games", kids: true,
     tip: "Video game developers, publishers and outsourcing houses worldwide, sized by real headcount or reported game revenue",
     attrib: 'Game studios: <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a>, ' +
       '<a href="https://en.wikipedia.org/wiki/List_of_video_game_developers" target="_blank" rel="noopener">Wikipedia</a>, ' +
@@ -108,18 +108,18 @@
       return ["Wikipedia list of video game developers", "https://en.wikipedia.org/wiki/List_of_video_game_developers"];
     },
     layers: [
-      { id: "gd-pub", codes: ["pub"], color: "#a855f7", emoji: "🏢", name: "Publishers & holding companies" },
-      { id: "gd-aaa", codes: ["aaa"], color: "#e5484d", emoji: "🎮", name: "AAA / major" },
-      { id: "gd-mid", codes: ["mid"], color: "#f59e0b", emoji: "🕹️", name: "Mid-size" },
-      { id: "gd-indie", codes: ["indie"], color: "#22a55a", emoji: "👾", name: "Indie / small" },
-      { id: "gd-out", codes: ["out"], color: "#2b9fd8", emoji: "🛠️", name: "Outsourcing & co-dev" },
-      { id: "gd-unk", codes: ["unk"], color: "#8a94a3", emoji: "❔", name: "Size unknown" },
-      { id: "gd-closed", codes: ["closed"], color: "#5b6270", emoji: "🪦", name: "Closed studios", dflt: false },
-      { id: "gd-former", codes: ["former"], color: "#9aa3ad", emoji: "📦", name: "Former locations", dflt: false, opacity: 0.55 }
+      { id: "gd-pub", codes: ["pub"], color: "#a855f7", emoji: "\ud83c\udfe2", name: "Publishers & holding companies" },
+      { id: "gd-aaa", codes: ["aaa"], color: "#e5484d", emoji: "\ud83c\udfae", name: "AAA / major" },
+      { id: "gd-mid", codes: ["mid"], color: "#f59e0b", emoji: "\ud83d\udd79\ufe0f", name: "Mid-size" },
+      { id: "gd-indie", codes: ["indie"], color: "#22a55a", emoji: "\ud83d\udc7e", name: "Indie / small" },
+      { id: "gd-out", codes: ["out"], color: "#2b9fd8", emoji: "\ud83d\udee0\ufe0f", name: "Outsourcing & co-dev" },
+      { id: "gd-unk", codes: ["unk"], color: "#8a94a3", emoji: "\u2754", name: "Size unknown" },
+      { id: "gd-closed", codes: ["closed"], color: "#5b6270", emoji: "\ud83e\udea6", name: "Closed studios", dflt: false },
+      { id: "gd-former", codes: ["former"], color: "#9aa3ad", emoji: "\ud83d\udce6", name: "Former locations", dflt: false, opacity: 0.55 }
     ],
     foot: () => {
       return '<div class="ls-row"><small>Publishers: game publishers with 3+ subsidiaries on Wikidata or 1,000+ staff, and groups that own 3+ studios on this map, at their head offices. ' +
-        "AAA: 250+ staff, or owned by a major publisher. Mid-size: 50–249 staff. Indie: under 50 staff. " +
+        "AAA: 250+ staff, or owned by a major publisher. Mid-size: 50\u2013249 staff. Indie: under 50 staff. " +
         "Staff counts are Wikidata's latest. Outsourcing: art, porting, localisation, QA and co-development houses. " +
         "No stated size goes to Size unknown. Former locations are faded and come with their years.</small></div>" + sizeLegend();
     },

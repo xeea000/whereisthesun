@@ -1,7 +1,7 @@
 // workspace/whereisthesun/golden-hour.js
 /* SUNNY golden hour bands: where on Earth the sun sits low right now, worked out from the clock (no download).
- * Golden hour: sun between 4° below and 6° above the horizon (a common photographer's band). Blue hour: 6° to 4° below.
- * Redrawn every minute while on, in 1° columns. */
+ * Golden hour: sun between 4 deg below and 6 deg above the horizon (a common photographer's band). Blue hour: 6 deg to 4 deg below.
+ * Redrawn every minute while on, in 1 deg columns. */
 (() => {
   "use strict";
   var L = window.SunnyLayers, K = window.SunnyKit;
@@ -61,26 +61,26 @@
   };
   var hoverName = (f) => {
     var b = BANDS[f.properties.b];
-    return Promise.resolve([b[3] + " now", "sun " + b[0] + "° to " + b[1] + "°"]);
+    return Promise.resolve([b[3] + " now", "sun " + b[0] + "\u00b0 to " + b[1] + "\u00b0"]);
   };
   var KIDS = [["bands", "Golden & blue hour bands"], ["path", "Sun path & shadow"], ["sunset", "Sunset score"], ["uv", "UV burn timer"]];
   var SC = window.SunnySunCol = { path: "#ffd34d", now: "#ffb000", shadow: "#37474f", rise: "#ff8a3d" };
-  L.add({ id: "goldenhour", name: "Sun & golden hour", icon: "🌅", group: "Sky & Space", taps: ["gold-fill"], dflt: true, apply: apply,
+  L.add({ id: "goldenhour", name: "Sun & golden hour", icon: "\ud83c\udf05", group: "Sky & Space", taps: ["gold-fill"], dflt: true, apply: apply,
     kids: KIDS.map((k) => { return { id: "goldenhour-" + k[0], name: k[1], dflt: true }; }),
     kidSet: () => { if (gmap) apply(gmap, L.isOn("goldenhour")); },
-    legend: K.legKeys(BANDS.slice().reverse().map((c) => { return [c[2], "area", c[3] + " (sun " + c[0] + "° to " + c[1] + "°)"]; })
+    legend: K.legKeys(BANDS.slice().reverse().map((c) => { return [c[2], "area", c[3] + " (sun " + c[0] + "\u00b0 to " + c[1] + "\u00b0)"]; })
       .concat([[SC.path, "line", "Sun path (further from the map centre = lower)"], [SC.now, "line", "Sun direction now"],
         [SC.shadow, "line", "Shadow direction now"], [SC.rise, "line", "Sunrise and sunset directions"]])) +
-      '<div class="ls-row"><small>Sunset score = 10 × (1 − low cloud) × (0.4 + 0.6 × closeness of mid or high cloud to 50 %). ' +
-      "UV burn minutes = skin MED ÷ (1.5 × UV index), MED 250 J/m² fair, 300 J/m² medium. Rough guides</small></div>",
+      '<div class="ls-row"><small>Sunset score = 10 \u00d7 (1 \u2212 low cloud) \u00d7 (0.4 + 0.6 \u00d7 closeness of mid or high cloud to 50 %). ' +
+      "UV burn minutes = skin MED \u00f7 (1.5 \u00d7 UV index), MED 250 J/m\u00b2 fair, 300 J/m\u00b2 medium. Rough guides</small></div>",
     tip: "The sun at the map centre: golden and blue hour bands on the map, the sun path and shadow direction, a sunset score " +
-      "(10 × (1 − low cloud) × (0.4 + 0.6 × closeness of mid or high cloud to 50 %), Open-Meteo) and a UV burn timer " +
-      "(minutes = skin MED ÷ (1.5 × UV index), Open-Meteo UV). Times and numbers in the info panel",
+      "(10 \u00d7 (1 \u2212 low cloud) \u00d7 (0.4 + 0.6 \u00d7 closeness of mid or high cloud to 50 %), Open-Meteo) and a UV burn timer " +
+      "(minutes = skin MED \u00f7 (1.5 \u00d7 UV index), Open-Meteo UV). Times and numbers in the info panel",
     attach: (map, on) => {
       gmap = map;
       (window.SunnyHoverName = window.SunnyHoverName || {})["gold-fill"] = hoverName;
       map.on("click", "gold-fill", (e) => { var b = BANDS[e.features[0].properties.b];
-        K.show(map, e.lngLat, b[3] + " here now", ["Sun " + b[0] + "° to " + b[1] + "° above the horizon", "Computed from the sun's position; updates each minute"],
+        K.show(map, e.lngLat, b[3] + " here now", ["Sun " + b[0] + "\u00b0 to " + b[1] + "\u00b0 above the horizon", "Computed from the sun's position; updates each minute"],
           ["Computed from the sun position", ""]); });
       map.on("idle", () => { if (!bandsOn(L.isOn("goldenhour"))) return; if (!map.getLayer("gold-fill")) apply(map, true); else low(map); });
       apply(map, on);

@@ -116,7 +116,7 @@ var PAUSE_ICO_HTML;
     if (best >= end) best = Math.max(0, end - 1);
     return best;
   }
-  /* compat aliases used by older call sites — return user loopStartFrac */
+  /* compat aliases used by older call sites -- return user loopStartFrac */
   function playLoopStartIndex() {
     ensureLoopStartInited();
     return clampLoopStart(loopStartFrac);
@@ -319,7 +319,7 @@ var PAUSE_ICO_HTML;
     return map;
   }
   function isPlaying() {
-    /* opt45: real animation only — not playMode (past-frame overlay) or stale aria */
+    /* opt45: real animation only -- not playMode (past-frame overlay) or stale aria */
     return !!playAnimating;
   }
   function playLoopOn() {
@@ -401,7 +401,7 @@ var PAUSE_ICO_HTML;
     syncSpeedButtonUi();
     try { localStorage.setItem(SPEED_KEY, String(playSpeed)); } catch (eS) {}
   }
-  /* opt25/opt26: one .tbtn-ico slot — swap path; keep is-on + Pause while playing/retrying */
+  /* opt25/opt26: one .tbtn-ico slot -- swap path; keep is-on + Pause while playing/retrying */
   function setPlayButtonPlaying(on) {
     if (!btnPlay) return;
     var playing = !!on;
@@ -431,10 +431,10 @@ var PAUSE_ICO_HTML;
     return Math.max(120, Math.round(base / sp));
   }
   /* opt37: skip 10-min cloud slots so weather time tracks Speed even if WMS is slow.
-     1 @ 0.5–1x, 2 @ 1.5–2x, 3 @ 3x. */
+     1 @ 0.5-1x, 2 @ 1.5-2x, 3 @ 3x. */
   function playFrameStep() {
-    /* opt46: always advance one GOES slot — speed only changes blend duration.
-       Skipping 2–3 slots at 2x/3x made motion jumpy (slideshow). */
+    /* opt46: always advance one GOES slot -- speed only changes blend duration.
+       Skipping 2-3 slots at 2x/3x made motion jumpy (slideshow). */
     return 1;
   }
   /* opt36/opt37/opt39/opt45: while animating, blend fills the whole frame
@@ -524,7 +524,7 @@ var PAUSE_ICO_HTML;
     } catch (eHide) {}
   }
   function ensureCloudMap() {
-    /* opt11: no second MapLibre — hide leftover #cloud-map DOM */
+    /* opt11: no second MapLibre -- hide leftover #cloud-map DOM */
     cloudMap = null;
     hideUnusedCloudMapEl();
     ensurePlayLayer();
@@ -545,38 +545,38 @@ function sunnyStep02() {
    * - Play: hide MapLibre cloud rasters; drive #cloud-play-layer (two <img>s) from
    *   NASA GIBS WMS GetMap, mix-blend-mode:screen, double-buffer crossfade.
    *   Play layer is sibling of canvas-container (markers z-index above it).
-   *   Never clear to empty — hold the shown image until next onload.
-   * opt21: cover crossfade (outgoing full; incoming 0→op) + Loop checkbox.
+   *   Never clear to empty -- hold the shown image until next onload.
+   * opt21: cover crossfade (outgoing full; incoming 0->op) + Loop checkbox.
    * opt23: on pan/zoom while Play, hide HTML WMS immediately and show MapLibre
    *   rasters (map-locked); debounce WMS reload on gesture end.
    * opt60: ONE shared frame-tween engine (frame-tween.js + motion-worker.js) for
    *   clouds AND radar: bidirectional semi-Lagrangian advection on the GPU along a
    *   smooth per-interval field (700 hPa wind prior + regularized coarse LK).
    * opt41/opt42 (removed in opt60): block-match flow-worker warp.
-   * opt42: real wait budget (600–900ms), prefetch flow, faster block-match.
-   * opt43: never block critical path on cold flow (~50ms grace → opacity);
+   * opt42: real wait budget (600-900ms), prefetch flow, faster block-match.
+   * opt43: never block critical path on cold flow (~50ms grace -> opacity);
    *   honest download vs blend status; lighter Play WMS pixel budget.
-   * opt44: cache full Play timeline (dynamic LRU ≥ timeline+prefetch, pin
+   * opt44: cache full Play timeline (dynamic LRU >= timeline+prefetch, pin
    *   current-view keys, background warmer) so scrub/Loop are seamless.
-   * opt45: honest playAnimating (Pause always stops); clock-smooth playback —
+   * opt45: honest playAnimating (Pause always stops); clock-smooth playback --
    *   full-interval motion/opacity lerp (no dwell freeze); hold if next cold.
    * opt46: persistent motion canvas for whole Play session (no hide+snap join
    *   pop); flow-gated advances only (no opacity dissolve while animating);
    *   kill schedule(80) cold stutter; step=1 always; optional boot warm.
-   * opt47: smash Play reliability — start clock NOW (no 10-frame boot gate);
+   * opt47: smash Play reliability -- start clock NOW (no 10-frame boot gate);
    *   always advance playhead (no cache freeze); canvas alpha-blend fallback
    *   when flow cold (~70ms grace); end+Loop-off status feedback.
-   * opt48: continuous playheadFrac + rAF (not tick→frame); Play starts/loops
-   *   at Now−1h; unlabeled 6/12/24h range next to Overlay.
-   * opt51: safe fluid polish — write-path canvas attrs (alpha, no WRF on rAF),
+   * opt48: continuous playheadFrac + rAF (not tick->frame); Play starts/loops
+   *   at Now-1h; unlabeled 6/12/24h range next to Overlay.
+   * opt51: safe fluid polish -- write-path canvas attrs (alpha, no WRF on rAF),
    *   hi-res only floor/ceil/+1 while playing, throttle #time-slider.value,
-   *   CSS contain on play layer, warmer in-flight ≤1–2 during Play.
+   *   CSS contain on play layer, warmer in-flight <=1-2 during Play.
    */
   CLOUD_FADE_MS = 320; /* opt37: readable soften at 1x; scaled via playFadeMs */
-  PLAY_PACE_MS = 600; /* opt46: ~600ms @1x — continuous motion, not slideshow */
-  PLAY_DWELL_MS = PLAY_PACE_MS; /* alias — playDwellMs(PLAY_PACE_MS) */
-  FRAME_LOAD_STUCK_MS = 1000; /* "Downloading cloud frame…" only if WMS >~1s */
-  FRAME_PLAY_STEP = 1; /* opt46: always 1 — speed only changes dwell */
+  PLAY_PACE_MS = 600; /* opt46: ~600ms @1x -- continuous motion, not slideshow */
+  PLAY_DWELL_MS = PLAY_PACE_MS; /* alias -- playDwellMs(PLAY_PACE_MS) */
+  FRAME_LOAD_STUCK_MS = 1000; /* "Downloading cloud frame..." only if WMS >~1s */
+  FRAME_PLAY_STEP = 1; /* opt46: always 1 -- speed only changes dwell */
   PLAY_PREFETCH = 10; /* opt46: deeper warm ahead (step always 1) */
   PLAY_BOOT_WARM_MIN = 2; /* opt47: at most 2 nearby frames; never block clock */
   PLAY_BOOT_WARM_MS = 1200; /* opt47: hard cap if Play briefly races warm */
@@ -584,7 +584,7 @@ function sunnyStep02() {
   PLAY_LRU_CAP = 160; /* opt44: raised dynamically with cloudTimes */
   PLAY_LRU_CAP_MAX = 200; /* opt44: memory bound */
   PLAY_WARM_CONCURRENCY = 3; /* opt44: low-concurrency full-timeline warmer */
-  PLAY_WARM_STATUS_MIN = 12; /* opt44: optional Caching… if many pending */
+  PLAY_WARM_STATUS_MIN = 12; /* opt44: optional Caching... if many pending */
   PLAY_BLUR_PX = 2.5; /* opt37/opt39: cheap incoming blur during linear crossfade */
   /* opt43: tighter Play GetMap caps (static MapLibre WMTS unchanged) */
   WMS_MAX_SIDE_PHONE = 720;
@@ -608,7 +608,7 @@ function sunnyStep02() {
   loopStartFrac = 0; /* opt49: continuous; Loop rewind / Play window start */
   loopStartInited = false;
   loopSplitterDragging = false;
-  savedLoopStartFrac = _sunnySavedLoopStartFrac; /* 0–1 from localStorage, applied when timeline ready */
+  savedLoopStartFrac = _sunnySavedLoopStartFrac; /* 0-1 from localStorage, applied when timeline ready */
   playRafId = 0;
   playRafLastMs = 0;
   playPrefetchAt = -1;
@@ -617,7 +617,7 @@ function sunnyStep02() {
   scrubWasPlaying = false; /* opt28: resume play after scrub if it was on */
   scrubDesiredIdx = null; /* opt38: coalesce slider input to one apply/frame */
   scrubRaf = 0;
-  mapGesturing = false; /* opt38: pan/zoom — pause heavy idle work */
+  mapGesturing = false; /* opt38: pan/zoom -- pause heavy idle work */
   idleGoesWarmTimer = null; /* opt38: quiet nearby WMS warm into playImgCache */
   IDLE_GOES_WARM_MS = 1700;
   IDLE_GOES_WARM_COUNT = 3;
@@ -630,7 +630,7 @@ function sunnyStep02() {
   PLAY_HOLD_MAX_RETRIES = 3;
   playFrontBuf = "a";
   playImgCache = Object.create(null); /* LRU: key -> {ok,url,img,key} */
-  playLruOrder = []; /* oldest → newest keys */
+  playLruOrder = []; /* oldest -> newest keys */
   playLoadPending = Object.create(null);
   playHiResCache = Object.create(null); /* opt50: separate LRU for full-res WMS */
   playHiResOrder = [];
@@ -643,7 +643,7 @@ function sunnyStep02() {
   playLoadGen = 0;
   playFadeRaf = 0;
   playMoveTimer = null;
-  /* opt60: ONE shared frame-tween engine (frame-tween.js → window.SunnyTween) drives
+  /* opt60: ONE shared frame-tween engine (frame-tween.js -> window.SunnyTween) drives
      every animated raster layer (visible clouds + radar). Per-layer code is only a small
      source adapter; interpolation = bidirectional semi-Lagrangian advection along a smooth,
      per-interval-constant motion field (wind prior + regularized coarse LK), GPU warp,
@@ -653,9 +653,9 @@ function sunnyStep02() {
   cloudTween = null;
   cloudHiFade = { view: "", t0: 0 };
   cloudHiFadeRaf = 0;
-  PLAY_CANVAS_MAX_SIDE = 2560; /* display canvas cap (CSS px × DPR) */
+  PLAY_CANVAS_MAX_SIDE = 2560; /* display canvas cap (CSS px x DPR) */
   PLAY_CANVAS_MAX_PIXELS = 2560 * 1600;
-  BLEND_HINT_MS = 200; /* opt43: "Blending frames…" only if cached+motion >200ms */
+  BLEND_HINT_MS = 200; /* opt43: "Blending frames..." only if cached+motion >200ms */
   playMotionActive = false;
   playCanvasSession = false; /* opt46: motion canvas stays up across segments */
   playLastFrameKey = null;

@@ -2,7 +2,7 @@
 /* SUNNY point forecast (opt67), the Windy-style "tap anywhere" picker. A tap on open map
  * (not a beach, not while Settings is open) drops a pin; its card has a Weather button that fetches the weather right
  * there now and a 24-hour strip: temperature line, cloud cover band, rain bars.
- * Data: Open-Meteo hourly forecast, free, no key. United States locales get °F and mph. */
+ * Data: Open-Meteo hourly forecast, free, no key. United States locales get  degF and mph. */
 (function () {
   "use strict";
   var API = "https://api.open-meteo.com/v1/forecast";
@@ -27,7 +27,7 @@
     var out = [];
     if (c.sea_surface_temperature != null) {
       var t = c.sea_surface_temperature;
-      out.push("Water " + (US ? Math.round(t * 1.8 + 32) + "°F" : t.toFixed(1) + "°C"));
+      out.push("Water " + (US ? Math.round(t * 1.8 + 32) + "\u00b0F" : t.toFixed(1) + "\u00b0C"));
     }
     if (c.wave_height != null) {
       var wh = US ? (c.wave_height * 3.281).toFixed(1) + " ft" : c.wave_height.toFixed(1) + " m";
@@ -37,7 +37,7 @@
     var C = window.SunnyCurrents; /* the current only while Currents is on */
     if (C && C.on() && c.ocean_current_velocity != null) out.push(C.text({ v: c.ocean_current_velocity, dir: c.ocean_current_direction }));
     var src = ' <span class="pf-src">(<a href="https://open-meteo.com/en/docs/marine-weather-api" target="_blank" rel="noopener">Open-Meteo Marine</a>)</span>';
-    return out.length ? '<div class="pf-sea">' + esc(out.join(" · ")) + src + "</div>" : "";
+    return out.length ? '<div class="pf-sea">' + esc(out.join(" \u00b7 ")) + src + "</div>" : "";
   }
   function esc(s) {
     return String(s).replace(/[&<>"]/g, escChar);
@@ -87,7 +87,7 @@
     for (i = 0; i < n; i += 6) {
       out.push('<text x="' + Math.min(W - 10, i * dx + 1).toFixed(1) + '" y="' + (H + 10) + '">' + esc(hourLabel(h.time[i])) + "</text>");
     }
-    out.push('<text x="' + (W - 2) + '" y="22" text-anchor="end">' + Math.round(hi) + "°</text>");
+    out.push('<text x="' + (W - 2) + '" y="22" text-anchor="end">' + Math.round(hi) + "\u00b0</text>");
     out.push("</svg>");
     return out.join("");
   }
@@ -95,7 +95,7 @@
     var h = d.hourly;
     var u = d.hourly_units || {};
     var rain = Math.max.apply(null, h.precipitation_probability.slice(0, 24).map(Number));
-    return '<div class="pf-now"><span class="pf-temp">' + Math.round(h.temperature_2m[0]) + "°</span>" +
+    return '<div class="pf-now"><span class="pf-temp">' + Math.round(h.temperature_2m[0]) + "\u00b0</span>" +
       '<span class="pf-facts">Cloud ' + Math.round(h.cloud_cover[0]) + "%<br>Wind " + Math.round(h.wind_speed_10m[0]) + " " +
       esc((u.wind_speed_10m || "").replace("mp/h", "mph")) + " " + compass(h.wind_direction_10m[0]) + "<br>Rain chance up to " + rain + "% (24 h)</span></div>" +
       chart(h) + '<div class="pf-src">Source: <a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener">Open-Meteo forecast</a></div>';
@@ -124,7 +124,7 @@
   }
   function load(lngLat, my, tries) {
     var k = lngLat.lat.toFixed(2) + "," + lngLat.lng.toFixed(2);
-    show(lngLat, '<div class="pf-src">Loading forecast…</div>');
+    show(lngLat, '<div class="pf-src">Loading forecast\u2026</div>');
     if (!cache[k]) cache[k] = fetch(url(lngLat.lat, lngLat.lng)).then(readJson);
     cache[k].then(onData.bind(null, lngLat, my), (err) => {
       if (tries > 0 && my === gen) { delete cache[k]; setTimeout(() => { if (my === gen) load(lngLat, my, tries - 1); }, 4000); return; }

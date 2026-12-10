@@ -20,7 +20,7 @@
     kickLoadCloudIndex(i0);
     kickLoadCloudIndex(i1);
     kickLoadCloudIndex(i2);
-    /* opt51: hi-res only floor/ceil (+1) — never distant frames while playing */
+    /* opt51: hi-res only floor/ceil (+1) -- never distant frames while playing */
     try { kickLoadHiResIndex(i0); } catch (eH0) {}
     try { kickLoadHiResIndex(i1); } catch (eH1) {}
     try { kickLoadHiResIndex(i2); } catch (eH2) {}
@@ -33,14 +33,14 @@
       radarIndex = clampRadarIndex(Math.floor(playheadFrac + 1e-9));
       var frame = radarPast[radarIndex];
       var atNowR = playheadFrac >= radarSliderMax() - 1e-6;
-      window.SunnyKit.setText(timeLabel, formatRadarLabel(frame) + (atNowR ? " · NOW" : ""));
+      window.SunnyKit.setText(timeLabel, formatRadarLabel(frame) + (atNowR ? " \u00b7 NOW" : ""));
       return;
     }
     if (!cloudTimes.length) return;
     cloudIndex = clampIndex(Math.floor(playheadFrac + 1e-9));
     var iso = cloudTimes[cloudIndex];
     var atNow = playheadFrac >= sliderMax() - 1e-6;
-    if (iso) window.SunnyKit.setText(timeLabel, formatFrameLabel(iso) + (atNow ? " · NOW" : ""));
+    if (iso) window.SunnyKit.setText(timeLabel, formatFrameLabel(iso) + (atNow ? " \u00b7 NOW" : ""));
   }
   function playClockTick(now) {
     playRafId = 0;
@@ -77,7 +77,7 @@
         if (!radarOn()) paintContinuousClouds();
         playTimelineWarmed = true;
         stopPlay();
-        try { setStatus("At latest — enable Loop or scrub back"); } catch (eEnd) {}
+        try { setStatus("At latest \u2014 enable Loop or scrub back"); } catch (eEnd) {}
         return;
       }
     }
@@ -205,7 +205,7 @@
     var end = radarSliderMax();
     var cur = clampFrac(playheadFrac);
     if (Math.abs(cur - radarIndex) > 1.5) cur = radarIndex;
-    /* opt49: from Now/end jump to loop-start splitter (even Loop off — play window then stop) */
+    /* opt49: from Now/end jump to loop-start splitter (even Loop off -- play window then stop) */
     if (cur >= end - 1e-6) playheadFrac = radarLoopStartIndex();
     else playheadFrac = cur;
     radarIndex = clampRadarIndex(Math.floor(playheadFrac));
@@ -279,16 +279,16 @@
   }
   function formatLocateAccuracy(meters) {
     if (!isFinite(meters) || meters <= 0) return "";
-    if (meters < 1000) return " (±" + Math.round(meters) + " m)";
+    if (meters < 1000) return " (\u00b1" + Math.round(meters) + " m)";
     var km = meters / 1000;
     var rounded = km >= 10 ? Math.round(km) : (Math.round(km * 10) / 10);
-    return " (±" + rounded + " km)";
+    return " (\u00b1" + rounded + " km)";
   }
   /* opt34: Locate me + boot locate wait for a fresh device GPS fix via
      watchPosition. Reject stale OS last-known fixes; never use network/IP
      geolocation fallback. Refuse WiFi/BSSID-only guesses immediately on
-     first fresh WiFi-like fix (laptops have no GNSS — don't wait ~22s).
-     Boot locate is quiet (no "Waiting for device GPS…" HUD). Only auto
+     first fresh WiFi-like fix (laptops have no GNSS -- don't wait ~22s).
+     Boot locate is quiet (no "Waiting for device GPS..." HUD). Only auto
      loadAround when the fix looks like real GNSS, else require map tap.
      Never re-pin from readLastLocate. */
   function clearLocateWatch() {
@@ -303,7 +303,7 @@
   }
   /* WiFi/IP databases omit altitude/speed/heading (null). Phones
      with a GNSS chip expose at least one of those, or a tight
-     accuracy. Use typeof==='number' — isFinite(null) is true in JS. */
+     accuracy. Use typeof==='number' -- isFinite(null) is true in JS. */
   function finiteCoord(v) {
     return typeof v === "number" && isFinite(v);
   }
@@ -314,12 +314,12 @@
     var accOk = finiteCoord(acc) && acc > 0;
     if (finiteCoord(c.altitude) || finiteCoord(c.altitudeAccuracy)) return true;
     if ((finiteCoord(c.speed) || finiteCoord(c.heading)) && accOk && acc <= 80) return true;
-    /* Some phones omit altitude briefly — treat tight accuracy as GPS. */
+    /* Some phones omit altitude briefly -- treat tight accuracy as GPS. */
     if (accOk && acc <= 50) return true;
     return false;
   }
   function wifiLocateRefuseMessage() {
-    return "No GPS chip detected — WiFi location may be wrong (often an old address). Tap the map to drop a pin where you are.";
+    return "No GPS chip detected \u2014 WiFi location may be wrong (often an old address). Tap the map to drop a pin where you are.";
   }
   function applyLocateFix(pos, opts) {
     opts = opts || {};
@@ -392,8 +392,8 @@
     opts = opts || {};
     var boot = !!opts.boot;
     clearLocateWatch();
-    /* Quiet on boot — only show waiting HUD when user taps Locate. */
-    if (!boot) setStatus("Waiting for device GPS…");
+    /* Quiet on boot -- only show waiting HUD when user taps Locate. */
+    if (!boot) setStatus("Waiting for device GPS\u2026");
     var FRESH_MAX_AGE_MS = 60000;
     var ACCEPT_ACCURACY_M = 250;
     var WIFI_REFUSE_ACCURACY_M = 500;
@@ -430,14 +430,14 @@
         sawStale = true;
         if (!boot) {
           var ageSec = isFinite(age) && age >= 0 ? Math.round(age / 1000) : "?";
-          setStatus("Waiting for device GPS… (last fix ~" + ageSec + "s old)");
+          setStatus("Waiting for device GPS\u2026 (last fix ~" + ageSec + "s old)");
         }
         return;
       }
       var acc = pos.coords.accuracy;
       var accNum = isFinite(acc) && acc > 0 ? acc : Infinity;
       var hasAlt = finiteCoord(pos.coords.altitude) || finiteCoord(pos.coords.altitudeAccuracy);
-      /* Fresh WiFi/network-like → refuse immediately (laptop has no GNSS). */
+      /* Fresh WiFi/network-like -> refuse immediately (laptop has no GNSS). */
       if (!looksLikeDeviceGps(pos) || (!hasAlt && accNum > WIFI_REFUSE_ACCURACY_M)) {
         sawWifiLike = true;
         finishFail(failMsg("wifi"));
@@ -450,11 +450,11 @@
         finishOk(pos);
         return;
       }
-      if (!boot) setStatus("Waiting for device GPS…" + formatLocateAccuracy(acc));
+      if (!boot) setStatus("Waiting for device GPS\u2026" + formatLocateAccuracy(acc));
     }
     function onWatchErr() {
       if (settled) return;
-      /* Permission denied / hard error — do not fall back to network geolocation. */
+      /* Permission denied / hard error -- do not fall back to network geolocation. */
       finishFail(failMsg("err"));
     }
     locateWatchId = navigator.geolocation.watchPosition(
@@ -549,7 +549,7 @@
   }
   function togglePlay() {
     if (overlayNone && !playAnimating) { setStatus("Turn on Clouds or Radar to play."); return; }
-    /* opt45/opt47: if animating → always stop; else start. Never "pressed but no timer → resume". */
+    /* opt45/opt47: if animating -> always stop; else start. Never "pressed but no timer -> resume". */
     if (playAnimating) {
       stopPlay();
       return;
@@ -565,7 +565,7 @@
     }
   }
   function showGoesFallbackTip() {
-    /* probe failed — fall back to conservative wall tip once */
+    /* probe failed -- fall back to conservative wall tip once */
     if (!playMode && !tabHidden && !radarOn() && !overlayNone) {
       var fb = goesLatestIsoSync();
       applyGoesLatestToTimeline(fb);
@@ -614,7 +614,7 @@ function sunnyStep13() {
   });
   map.on("move", () => {
     if (window.SunnyPlayPin.active()) { window.SunnyPlayPin.follow(); return; }
-    /* opt23: lock only on movestart/zoomstart — residual move must not re-lock after unlock */
+    /* opt23: lock only on movestart/zoomstart -- residual move must not re-lock after unlock */
     if (!playMode) syncCloudMap(false);
   });
   map.on("resize", () => {

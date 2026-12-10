@@ -4,7 +4,7 @@
 "use strict";
 var radarTweenSource;
   function radarTileZ() {
-    /* 256-px tiles: MapLibre zoom z (512-px) ≈ tile zoom z+1; composite resolution cap */
+    /* 256-px tiles: MapLibre zoom z (512-px) ~ tile zoom z+1; composite resolution cap */
     var z = Math.round((map ? window.SunnyPlayPin.zoom() : 3) + (window.SunnyDataSaver.imageScale() < 1 ? 0 : 1)); /* opt88 */
     return Math.max(0, Math.min(window.SunnyRadar.MAX_ZOOM, z));
   }
@@ -158,7 +158,7 @@ var radarTweenSource;
       try { if (map.getLayer(RADAR_LAYER)) map.setLayoutProperty(RADAR_LAYER, "visibility", "visible"); } catch (eV) {}
     }
   }
-  /* continuous radar playhead → shared engine; false = caller falls back to MapLibre step */
+  /* continuous radar playhead -> shared engine; false = caller falls back to MapLibre step */
   function paintContinuousRadar() {
     if (!radarOn() || !radarPast.length || !radarHost || tabHidden || (mapGesturing && !window.SunnyPlayPin.active()) || overlayXfadeActive) {
       if (radarCanvasOn && ((mapGesturing && !window.SunnyPlayPin.active()) || !radarOn())) hideRadarCanvas(radarOn());
@@ -169,7 +169,7 @@ var radarTweenSource;
     if (!layer) return false;
     var max = radarSliderMax();
     /* opt66: paint from whole-view frames only (nearest loaded one while others load); until the
-       first frame is in, the current radar image stays on the map untouched — never tile steps */
+       first frame is in, the current radar image stays on the map untouched -- never tile steps */
     if (!radarCanvasOn && !radarAnyLoaded()) return false;
     if (!radarCanvasOn) showRadarCanvas(); /* size the canvas before the first render */
     if (layer.paintAt(playheadFrac, max)) return true;
@@ -201,7 +201,7 @@ var radarTweenSource;
       }
       radarPastAll = past;
       radarPast = radarPastForRange(past);
-      /* opt58: keepMs (wall-time) wins — never snap to latest on overlay toggle */
+      /* opt58: keepMs (wall-time) wins -- never snap to latest on overlay toggle */
       if (opts.jumpLatest) {
         radarIndex = radarSliderMax();
       } else if (opts.keepMs != null && isFinite(Number(opts.keepMs))) {
@@ -456,9 +456,9 @@ var radarTweenSource;
       freezeCloudPlayVisual();
       setCloudSliderDisabled(true);
       if (btnPlay) btnPlay.setAttribute("aria-label", "Play radar animation");
-      if (!opts.silent) setStatus("Radar on — Play loops rain.");
+      if (!opts.silent) setStatus("Radar on \u2014 Play loops rain.");
       function kickRadarFetch() {
-        /* Never jumpLatest on overlay toggle — map keepMs onto radar timeline */
+        /* Never jumpLatest on overlay toggle -- map keepMs onto radar timeline */
         fetchAndApplyRadar({
           quiet: !!opts.silent,
           jumpLatest: false,
@@ -570,7 +570,7 @@ var radarTweenSource;
     rebuildTimeTicks();
   }
   function setRadarEnabled(on) {
-    /* Compat shim — setOverlayMode is the main entry */
+    /* Compat shim -- setOverlayMode is the main entry */
     setOverlayMode(on ? "radar" : "clouds", { force: true });
   }
   function cancelPlayRaf() {
@@ -617,7 +617,7 @@ var radarTweenSource;
       }
       return;
     }
-    /* opt60: continuous playhead → shared engine (GPU advection tween, linear fallback) */
+    /* opt60: continuous playhead -> shared engine (GPU advection tween, linear fallback) */
     var layer = cloudTweenLayer();
     if (!layer) return;
     var canvas = showMotionCanvas(gibsEffectiveOpacity());

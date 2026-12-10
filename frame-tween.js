@@ -1,13 +1,13 @@
 // workspace/whereisthesun/frame-tween.js
-/* SUNNY opt60 — shared, layer-agnostic frame-tween engine.
+/* SUNNY opt60 -- shared, layer-agnostic frame-tween engine.
  *
  *   SunnyTween.createRenderer(canvas)          GPU (WebGL) warp+blend, 2D linear fallback
- *   SunnyTween.createMotionEstimator(opts)     regularized coarse A→B motion (worker)
- *   SunnyTween.createAnimatedRasterLayer(opts) playhead → (i0,i1,t) → images+flow → render
+ *   SunnyTween.createMotionEstimator(opts)     regularized coarse A->B motion (worker)
+ *   SunnyTween.createAnimatedRasterLayer(opts) playhead -> (i0,i1,t) -> images+flow -> render
  *
- * Interpolation (per pixel, at tween t, V = smooth A→B displacement over the frame
+ * Interpolation (per pixel, at tween t, V = smooth A->B displacement over the frame
  * interval; same V for the whole interval):
- *     a = A(p − t·V),  b = B(p + (1−t)·V),  out = (1−t)·a + t·b
+ *     a = A(p - t-V),  b = B(p + (1-t)-V),  out = (1-t)-a + t-b
  * i.e. bidirectional semi-Lagrangian advection correction (Anagnostou & Krajewski
  * 1999, as implemented in pySTEPS' advection_correction example, BSD-3). At t=0
  * and t=1 the output is exactly frame A / frame B, so V only shapes the in-between.
@@ -16,14 +16,14 @@
  */
 ((root) => {
   "use strict";
-  var MAX_FLOW_CELLS = 20; /* shader uniform array size (e.g. 5×4) */
+  var MAX_FLOW_CELLS = 20; /* shader uniform array size (e.g. 5x4) */
   var VS = [
     "attribute vec2 aPos;",
     "varying vec2 vUv;",
     "void main(){ vUv = vec2((aPos.x + 1.0) * 0.5, 1.0 - (aPos.y + 1.0) * 0.5);",
     "  gl_Position = vec4(aPos, 0.0, 1.0); }"
   ].join("\n");
-  /* Flow bilinear via tent weights over a small uniform grid — constant-index loop,
+  /* Flow bilinear via tent weights over a small uniform grid -- constant-index loop,
      so it is valid GLSL ES 1.0 (WebGL1) with no float-texture extensions. */
   var FS = [
     "precision highp float;",
@@ -80,7 +80,7 @@
     opts = opts || {};
     var maxSide = opts.maxSide || 2560, maxPixels = opts.maxPixels || 2560 * 1600;
     var gl = null, prog = null, loc = {}, lost = false, ctx2d = null;
-    var texCache = new Map(); /* img → {tex, key} (insertion order = LRU) */
+    var texCache = new Map(); /* img -> {tex, key} (insertion order = LRU) */
     var TEX_CAP = opts.texCap || 8;
     if (!opts.force2d) {
       try {
@@ -287,7 +287,7 @@
       } catch (e) { worker = false; }
       return worker || null;
     }
-    /* intensity channel: "cloud" = whiteness above a land/ocean floor; "radar" = distance-from-white × alpha */
+    /* intensity channel: "cloud" = whiteness above a land/ocean floor; "radar" = distance-from-white x alpha */
     function channelOf(img, w, h, mode) {
       if (!scratch) scratch = document.createElement("canvas");
       scratch.width = w; scratch.height = h;
@@ -315,7 +315,7 @@
       cache.set(key, rec);
       while (cache.size > CAP) cache.delete(cache.keys().next().value);
     }
-    /* prior: {dx, dy} in UV units (A→B), or null */
+    /* prior: {dx, dy} in UV units (A->B), or null */
     function estimate(key, imgA, imgB, o) {
       o = o || {};
       if (cache.has(key)) return Promise.resolve(get(key));
@@ -383,7 +383,7 @@
     var renderer = createRenderer(o.canvas, o.renderer || {});
     var estimator = o.estimator || createMotionEstimator(o.estimatorOpts || {});
     var src = o.source;
-    var locks = new Map(); /* pairKey → flow|null, frozen for the whole interval */
+    var locks = new Map(); /* pairKey -> flow|null, frozen for the whole interval */
     var lastPair = "";
     var stats = { frames: 0, flowFrames: 0, mode: renderer.mode, lastSource: "" };
     Object.defineProperty(stats, "mode", { get: () => { return renderer.mode; }, enumerable: true });

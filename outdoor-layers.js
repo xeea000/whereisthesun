@@ -3,7 +3,7 @@
  * opt209: cluster-centroid overview at far zoom (real locations, no grid); region packs when closer.
  * opt291: Campsites & RV parks (separate switches) and Lookouts & viewpoints; fire lookout towers move here
  * from Towers; Canada RV parks and viewpoints come from the local OpenStreetMap extract.
- * Uses SunnyKit.lod — something visible at every zoom without a zoom gate. */
+ * Uses SunnyKit.lod -- something visible at every zoom without a zoom gate. */
 (() => {
   "use strict";
   var K = window.SunnyKit;
@@ -155,12 +155,12 @@
   function link(u, txt) {
     return /^https?:/.test(u || "") ? '<a href="' + K.esc(u) + '" target="_blank" rel="noopener">' + txt + "</a>" : "";
   }
-  var OSM_ATTR = '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>';
+  var OSM_ATTR = '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">\u00a9 OpenStreetMap</a>';
   var CAMP_KIDS = [
     { id: "camps-c", name: "Campsites", dflt: true, kinds: ["c"], color: "#3aa35b" },
     { id: "camps-rv", name: "RV / trailer parks", dflt: true, kinds: ["r"], color: "#c36b1e" }
   ];
-  packLayer({ id: "camps", name: "Campsites & RV parks", icon: "⛺", group: "Outdoors", cuts: K.lod.CUT_PACK, attr: OSM_ATTR,
+  packLayer({ id: "camps", name: "Campsites & RV parks", icon: "\u26fa", group: "Outdoors", cuts: K.lod.CUT_PACK, attr: OSM_ATTR,
     tip: "Campgrounds and backcountry sites (OpenStreetMap), saved per province or region, plus RV and trailer parks in " +
       "Canada from the same map, and campsites in Iceland. Overview clusters far out; each place when closer. Switches for campsites and RV parks",
     kids: CAMP_KIDS,
@@ -176,7 +176,7 @@
         [kind, p.operator ? "Run by " + K.esc(p.operator) : "", p.fee ? "Fee: " + K.esc(p.fee) : "", link(p.website, "Website")],
         ["OpenStreetMap (ODbL)", osmUrl(p.osm)]);
     } });
-  packLayer({ id: "lookouts", file: "camps", name: "Lookouts & viewpoints", icon: "🌄", group: "Outdoors", cuts: K.lod.CUT_PACK,
+  packLayer({ id: "lookouts", file: "camps", name: "Lookouts & viewpoints", icon: "\ud83c\udf04", group: "Outdoors", cuts: K.lod.CUT_PACK,
     attr: OSM_ATTR + ', <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a>',
     tip: "Lookout towers and viewpoints (OpenStreetMap), plus fire lookout towers worldwide (OpenStreetMap and Wikidata). " +
       "Viewpoints are mapped in Canada and Iceland; towers also cover the United States. Overview clusters far out; each place when closer",
@@ -198,7 +198,7 @@
     attach: (map) => { if (window.SunnyFireLook) window.SunnyFireLook.attach(map); }
   });
   var PLQ_SRC = { h: ["Ontario Heritage Trust plaque list", ""], p: ["Parks Canada", ""] };
-  packLayer({ id: "plaques", name: "Historic plaques & sites", icon: "🪧", group: "History", cuts: K.lod.CUT_PLAQUES,
+  packLayer({ id: "plaques", name: "Historic plaques & sites", icon: "\ud83e\udea7", group: "History", cuts: K.lod.CUT_PLAQUES,
     attr: OSM_ATTR + ', <a href="https://www.heritagetrust.on.ca/" target="_blank" rel="noopener">Ontario Heritage Trust</a>, <a href="https://parks.canada.ca/" target="_blank" rel="noopener">Parks Canada</a>',
     tip: "Historical plaques, monuments, Ontario Heritage Trust plaques and national historic sites. Overview clusters far out; each place when closer",
     paint: { "circle-radius": K.size({ stops: [[2, 2.5], [9, 4], [16, 6.5]], cluster: { prop: "sites", max: 1.6 } }),

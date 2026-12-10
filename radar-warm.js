@@ -70,7 +70,7 @@
     showNote(loaded, list.length);
     j.timer = setTimeout(step.bind(null, j), TICK_MS);
   }
-  /* opts: count(), center(), peek(i) → rec|null, build(i), active() → bool */
+  /* opts: count(), center(), peek(i) -> rec|null, build(i), active() -> bool */
   function start(opts) {
     stop();
     job = { count: opts.count, center: opts.center, peek: opts.peek, build: opts.build, active: opts.active, keep: opts.keep, timer: 0 };

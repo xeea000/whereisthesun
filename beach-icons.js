@@ -11,7 +11,7 @@
   "use strict";
   var PX = 2;
   var MODE_KEY = "sunny-beach-icon";
-  var SIZE_KEY = "sunny-beach-icon-size"; /* 1× draws at 75 % of the size 1× drew under "sunny-beach-icon-scale" */
+  var SIZE_KEY = "sunny-beach-icon-size"; /* 1x draws at 75 % of the size 1x drew under "sunny-beach-icon-scale" */
   var OLD_SIZE_KEY = "sunny-beach-icon-scale";
   var BASE = 0.75;
   var mode = "advanced";
@@ -239,7 +239,7 @@
     applyScale();
     sliders.forEach((s) => {
       s.input.value = String(scale);
-      s.lab.textContent = scale + "×";
+      s.lab.textContent = scale + "\u00d7";
     });
     return scale;
   };
@@ -270,11 +270,11 @@
     wrap.className = cls || "lp-bscale";
     wrap.innerHTML = '<span class="lp-bscale-h">Beach icon size</span>' +
       '<input type="range" min="0.5" max="3" step="0.25" aria-label="Beach icon size">' +
-      '<span class="lp-bscale-v">1×</span>';
+      '<span class="lp-bscale-v">1\u00d7</span>';
     var inp = wrap.querySelector("input");
     var lab = wrap.querySelector(".lp-bscale-v");
     inp.value = String(scale);
-    lab.textContent = scale + "×";
+    lab.textContent = scale + "\u00d7";
     inp.addEventListener("input", () => { setScale(inp.value); });
     parent.insertBefore(wrap, before || null);
     sliders.push({ input: inp, lab: lab });

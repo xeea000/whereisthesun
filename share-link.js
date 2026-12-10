@@ -191,13 +191,13 @@
       var br = window.SunnyKit && window.SunnyKit.mapBrightness && window.SunnyKit.mapBrightness.get();
       if (br && br !== 1) st.br = br;
       var Mag = window.SunnyKit && window.SunnyKit.magnitude;
-      if (Mag && !Mag.getRelative()) st.rs = 0; /* default on — only encode when off */
+      if (Mag && !Mag.getRelative()) st.rs = 0; /* default on -- only encode when off */
     }
     var sel = captureSelection();
     if (sel) st.s = sel;
     return st;
   }
-  /* Compact URL-safe payload: JSON → base64url */
+  /* Compact URL-safe payload: JSON -> base64url */
   function encode(st) {
     var json = JSON.stringify(st);
     var b64 = btoa(unescape(encodeURIComponent(json))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");

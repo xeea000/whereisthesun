@@ -14,8 +14,8 @@ var steerState, STEER_TTL_MS, STEER_FAIL_TTL_MS, omPlayGrid, omPlayPromise;
     });
     if (img) img.classList.add("is-front");
   }
-  /* One-shot A→B blend (segment-driven path / non-continuous) through the SAME engine
-     renderer as continuous Play — no separate per-layer canvas blend code. */
+  /* One-shot A->B blend (segment-driven path / non-continuous) through the SAME engine
+     renderer as continuous Play -- no separate per-layer canvas blend code. */
   function rafEngineBlend(back, front, gen, resolve) {
     var targetOp = gibsEffectiveOpacity();
     var layer = cloudTweenLayer();
@@ -65,7 +65,7 @@ var steerState, STEER_TTL_MS, STEER_FAIL_TTL_MS, omPlayGrid, omPlayPromise;
     playFadeRaf = requestAnimationFrame(step);
   }
   function paintStaticToMotionCanvas(img, gen, resolve) {
-    /* bootstrap / no-pair — one frame onto the engine canvas (no dissolve) */
+    /* bootstrap / no-pair -- one frame onto the engine canvas (no dissolve) */
     var layer = cloudTweenLayer();
     var canvas = layer ? showMotionCanvas(gibsEffectiveOpacity()) : null;
     if (!layer || !canvas || !img || !img.naturalWidth || !layer.paintImages(img, null, 0)) {
@@ -79,7 +79,7 @@ var steerState, STEER_TTL_MS, STEER_FAIL_TTL_MS, omPlayGrid, omPlayPromise;
     resolve(true);
   }
   function beginPlayTransition(back, front, gen, backKey, resolve) {
-    /* opt60: while animating → shared engine canvas; scrub one-shots → img opacity */
+    /* opt60: while animating -> shared engine canvas; scrub one-shots -> img opacity */
     clearPlayFrameHints();
     if (!back || !back.naturalWidth) {
       resolve(false);
@@ -160,7 +160,7 @@ var steerState, STEER_TTL_MS, STEER_FAIL_TTL_MS, omPlayGrid, omPlayPromise;
     }
     return hrs[hrs.length - 1];
   }
-  /* A→B displacement in UV of the current view (x right, y down) or null */
+  /* A->B displacement in UV of the current view (x right, y down) or null */
   function steeringPriorUv(msA, msB) {
     if (!map || !isFinite(msA) || !isFinite(msB) || msB === msA) return null;
     var key = steerViewKey();
@@ -178,10 +178,10 @@ var steerState, STEER_TTL_MS, STEER_FAIL_TTL_MS, omPlayGrid, omPlayPromise;
     };
   }
   function rafCrossfade(back, front, gen, resolve) {
-    /* opt39: true linear crossfade — outgoing targetOp*(1−e), incoming targetOp*e.
-       Both buffers stay visible so opacities sum ≈ targetOp (no basemap flash under
+    /* opt39: true linear crossfade -- outgoing targetOp*(1-e), incoming targetOp*e.
+       Both buffers stay visible so opacities sum ~ targetOp (no basemap flash under
        normal; screen blend is the chosen mode for soft Play).
-       opt37 blur kept on incoming only: blurMax*(1−e) → 0. */
+       opt37 blur kept on incoming only: blurMax*(1-e) -> 0. */
     var targetOp = gibsEffectiveOpacity();
     var start = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
     var dur = playFadeMs(); /* shared pace with radar via playFadeMs */
@@ -263,7 +263,7 @@ var steerState, STEER_TTL_MS, STEER_FAIL_TTL_MS, omPlayGrid, omPlayPromise;
           return;
         }
         if (!back.naturalWidth) {
-          /* HOLD the shown image — never clear to empty */
+          /* HOLD the shown image -- never clear to empty */
           resolve(false);
           return;
         }
@@ -288,7 +288,7 @@ var steerState, STEER_TTL_MS, STEER_FAIL_TTL_MS, omPlayGrid, omPlayPromise;
         if (!rec || !rec.ok) {
           if (stuckTimer) clearTimeout(stuckTimer);
           showDownloadingHint(false);
-          /* HOLD the shown image — never clear */
+          /* HOLD the shown image -- never clear */
           resolve(false);
           return;
         }
@@ -320,7 +320,7 @@ var steerState, STEER_TTL_MS, STEER_FAIL_TTL_MS, omPlayGrid, omPlayPromise;
           showDownloadingHint(false);
           resolve(false);
         };
-        /* Keep back behind until loaded — do not blank front */
+        /* Keep back behind until loaded -- do not blank front */
         if (back.classList.contains("is-front")) back.classList.remove("is-front");
         back.style.opacity = "0";
         back.src = rec.url;
@@ -371,7 +371,7 @@ var steerState, STEER_TTL_MS, STEER_FAIL_TTL_MS, omPlayGrid, omPlayPromise;
       try { prefetchFlowAhead(fromIndex); } catch (eP3) {}
     }
   }
-  /* opt52: after first paint (2 rAF) + idle — map shell/tiles win the network */
+  /* opt52: after first paint (2 rAF) + idle -- map shell/tiles win the network */
   function afterMapBasicsReady(fn) {
     function go() {
       try { fn(); } catch (eAf) {}
@@ -391,7 +391,7 @@ var steerState, STEER_TTL_MS, STEER_FAIL_TTL_MS, omPlayGrid, omPlayPromise;
     }
   }
   function prefetchFlowWorkerScript() {
-    /* Warm HTTP/SW cache only — Worker still constructed lazily on Play. */
+    /* Warm HTTP/SW cache only -- Worker still constructed lazily on Play. */
     try {
       if (document.querySelector('link[data-sunny-flow-prefetch]')) return;
       var link = document.createElement("link");
@@ -424,7 +424,7 @@ var steerState, STEER_TTL_MS, STEER_FAIL_TTL_MS, omPlayGrid, omPlayPromise;
     return !!(c.saveData || c.type === "cellular" || /2g|3g/.test(c.effectiveType || ""));
   }
   function warmIdleGoesCache() {
-    /* opt38: quiet 2–4 nearby GOES WMS into playImgCache while idle */
+    /* opt38: quiet 2-4 nearby GOES WMS into playImgCache while idle */
     if (tabHidden || playMode || mapGesturing || scrubbing || radarOn() || overlayNone) return;
     if (!cloudTimes.length || playUseOpenMeteo || lowDataLink()) return;
     try {
@@ -584,7 +584,7 @@ var steerState, STEER_TTL_MS, STEER_FAIL_TTL_MS, omPlayGrid, omPlayPromise;
       healLabels();
       armLabelsIdleHeal();
     }
-    /* opt26: hires only via NOW+zoom rules / ready dates — not forced visible on exit */
+    /* opt26: hires only via NOW+zoom rules / ready dates -- not forced visible on exit */
     try { applyHires(); } catch (eAh) {}
   }
   function softHidePlayOverlayForGesture() {

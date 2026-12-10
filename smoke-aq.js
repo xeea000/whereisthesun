@@ -53,7 +53,7 @@
       if (c.aerosol_optical_depth != null) out.push("haze (aerosol optical depth) " + c.aerosol_optical_depth.toFixed(2));
       var pol = POLLEN.filter((p) => { return c[p[0]] != null; }).map((p) => { return p[1] + " " + Math.round(c[p[0]]); });
       out.push(pol.length ? "pollen in grains per cubic metre: " + pol.join(", ") : "pollen: no forecast here (Europe only)");
-      return '<div class="pf-sea">Air: ' + K.esc(out.join(" · ")) + ' <span class="pf-src">(<a href="https://open-meteo.com/en/docs/air-quality-api" target="_blank" ' +
+      return '<div class="pf-sea">Air: ' + K.esc(out.join(" \u00b7 ")) + ' <span class="pf-src">(<a href="https://open-meteo.com/en/docs/air-quality-api" target="_blank" ' +
         'rel="noopener">Open-Meteo Air Quality</a>)</span></div>';
     });
   };

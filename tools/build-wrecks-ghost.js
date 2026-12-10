@@ -36,7 +36,7 @@ var wd = (name) => {
     return /^Point\(/.test(b.c.value);
   });
 };
-var cut = (s, n) => { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
+var cut = (s, n) => { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "\u2026" : s; };
 var r5 = (v) => { return Math.round(v * 1e5) / 1e5; };
 var pt = (b) => { var m = /Point\(([-\d.eE]+) ([-\d.eE]+)\)/.exec(b.c.value); return [r5(+m[1]), r5(+m[2])]; };
 var year = (v) => { var m = /^(-?\d+)/.exec(v ? v.value : ""); return m ? String(+m[1]) : ""; };

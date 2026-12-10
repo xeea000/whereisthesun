@@ -18,7 +18,7 @@
     return { date: p[0], sst: +p[1], ssta: +p[2], dhw: +p[3], alert: +p[4] || 0, page: p[5] };
   };
   var CRWA = 'Coral bleaching: <a href="' + NOAA + '" target="_blank" rel="noopener">NOAA Coral Reef Watch</a> (public domain)';
-  WK.pointLayer({ id: "bleaching", file: "reefs", name: "Coral bleaching watch", icon: "🌡️", group: "Ocean", kids: true,
+  WK.pointLayer({ id: "bleaching", file: "reefs", name: "Coral bleaching watch", icon: "\ud83c\udf21\ufe0f", group: "Ocean", kids: true,
     tip: "NOAA Coral Reef Watch reef regions coloured by their coral bleaching alert from ocean heat; a snapshot from the day the map was built",
     attrib: CRWA, src: ["NOAA Coral Reef Watch", NOAA + "map.php"],
     srcOf: (r) => { var c = crwOf(r); return ["NOAA Coral Reef Watch", c.page ? NOAA + "gauges/" + c.page : NOAA + "map.php"]; },
@@ -29,16 +29,16 @@
     lines: (r) => {
       var c = crwOf(r);
       return [ALERT[c.alert][0] + " (bleaching alert, 7-day maximum)",
-        isNaN(c.sst) ? "" : "Sea surface " + c.sst.toFixed(1) + " °C, " + (c.ssta >= 0 ? "+" : "") + c.ssta.toFixed(1) + " °C from normal",
+        isNaN(c.sst) ? "" : "Sea surface " + c.sst.toFixed(1) + " \u00b0C, " + (c.ssta >= 0 ? "+" : "") + c.ssta.toFixed(1) + " \u00b0C from normal",
         isNaN(c.dhw) ? "" : "Heat stress " + c.dhw.toFixed(1) + " degree heating weeks (4 or more: bleaching likely, 8 or more: deaths likely)",
         c.date ? "As of " + K.esc(c.date) + " (snapshot; the NOAA page has today's)" : ""];
     } });
-  var REEF = [["coral", "Coral reef (barrier, fringing or sponge)", "🪸", "#ff8a80"], ["atoll", "Atoll", "🏝️", "#4dd0e1"],
-    ["reef", "Other reef with a Wikipedia article", "🪨", "#90a4ae"], ["hole", "Blue hole or sea cave", "🕳️", "#1e88e5"]];
+  var REEF = [["coral", "Coral reef (barrier, fringing or sponge)", "\ud83e\udeb8", "#ff8a80"], ["atoll", "Atoll", "\ud83c\udfdd\ufe0f", "#4dd0e1"],
+    ["reef", "Other reef with a Wikipedia article", "\ud83e\udea8", "#90a4ae"], ["hole", "Blue hole or sea cave", "\ud83d\udd73\ufe0f", "#1e88e5"]];
   var NAME = {};
   REEF.forEach((x) => { NAME[x[0]] = x[1]; });
   var RA = 'Reefs: <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a>';
-  WK.pointLayer({ id: "reefs", file: "reefs", name: "Reefs & underwater", icon: "🪸", group: "Ocean", kids: true,
+  WK.pointLayer({ id: "reefs", file: "reefs", name: "Reefs & underwater", icon: "\ud83e\udeb8", group: "Ocean", kids: true,
     tip: "Coral reefs, atolls, blue holes and sea caves, and other notable reefs (Wikidata)",
     attrib: RA, src: ["Wikidata", "https://www.wikidata.org/"], srcOf: WK.srcOf,
     layers: REEF.map((x) => { return { id: "reef-" + x[0], codes: [x[0]], color: x[3], emoji: x[2], name: x[1] }; }),

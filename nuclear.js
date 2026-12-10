@@ -1,7 +1,7 @@
 // workspace/whereisthesun/nuclear.js
 /* SUNNY opt216: nuclear accidents & incidents (Human impact).
  * Curated IAEA INES example events + published zone sizes. Extent circles/ellipses
- * are approximate published figures (exclusion/evacuation/EURT), labelled approximate —
+ * are approximate published figures (exclusion/evacuation/EURT), labelled approximate --
  * not atmospheric plume models. Year range slider. Off by default; lazy; all zooms. */
 (() => {
   "use strict";
@@ -17,9 +17,9 @@
     7: "#dc2626", 6: "#ea580c", 5: "#d97706", 4: "#ca8a04", 3: "#65a30d"
   };
   function yearLabel() {
-    if (yearMin === Y0 && yearMax === Y1) return Y0 + "–" + Y1;
+    if (yearMin === Y0 && yearMax === Y1) return Y0 + "\u2013" + Y1;
     if (yearMin === yearMax) return String(yearMin);
-    return yearMin + "–" + yearMax;
+    return yearMin + "\u2013" + yearMax;
   }
   function setYearRange(lo, hi, silent) {
     lo = Math.max(Y0, Math.min(Y1, lo | 0));
@@ -227,7 +227,7 @@
     var plain = ines >= 7 ? "A major nuclear accident happened here."
       : ines >= 5 ? "A serious nuclear accident happened here."
       : "A notable nuclear incident happened here.";
-    var rows = [plain, String(p.year) + " · INES level " + p.ines];
+    var rows = [plain, String(p.year) + " \u00b7 INES level " + p.ines];
     if (p.place) rows.push(p.place);
     if (p.kind) rows.push(p.kind);
     if (p.note) rows.push(p.note);
@@ -245,9 +245,9 @@
   }
   loadYearRange();
   L.add({
-    id: "nuclear", name: "Nuclear incidents", icon: "☢️", group: "Human impact",
+    id: "nuclear", name: "Nuclear incidents", icon: "\u2622\ufe0f", group: "Human impact",
     dflt: false, taps: [DOT, FILL, LINE],
-    tip: "Major nuclear accidents/incidents (IAEA INES examples). Rings show approximate published zones — not modelled plumes",
+    tip: "Major nuclear accidents/incidents (IAEA INES examples). Rings show approximate published zones \u2014 not modelled plumes",
     legend: () => {
       return K.legKeys([
         ["#dc2626", "dot", "INES 7 major accident"],
@@ -269,7 +269,7 @@
       map.on("click", DOT, (e) => { card(map, e); });
       map.on("click", FILL, (e) => { card(map, e); });
       (window.SunnyHoverName = window.SunnyHoverName || {})[DOT] = (f) =>
-        Promise.resolve([f.properties.name, "INES " + f.properties.ines + " · " + f.properties.year]);
+        Promise.resolve([f.properties.name, "INES " + f.properties.ines + " \u00b7 " + f.properties.year]);
       document.addEventListener("sunny-layers-ready", () => { mountYearUi(); });
       setTimeout(mountYearUi, 400);
       apply(map, on);

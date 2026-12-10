@@ -4,7 +4,7 @@
  *   tiles    viewport loader: splits the view into zoom-10 tiles, loads only missing tiles,
  *            waits for the map to stop moving, and only above a zoom threshold
  *   zoomGate shared no-hysteresis rule (opt206): hide when below minZoom or view too wide
- *   lod      opt207 level-of-detail band picker (overview → detail by zoom, no hysteresis)
+ *   lod      opt207 level-of-detail band picker (overview -> detail by zoom, no hysteresis)
  *   size     opt210 shared circle/icon size curve (smooth zoom + capped cluster boost)
  *   overzoom opt219/opt220 source maxzoom = provider native max (MapLibre upscales past it);
  *            uncapped drops layer maxzoom caps so overlays stay to map maxZoom
@@ -109,7 +109,7 @@
   }
   /* opts: { key, minZoom, maxTiles, ttlMs, fetchTile(box) -> Promise<array>, onData(allItems) , isOn() } */
   /* opt206: below minZoom or when the view is too wide, emit [] so visibility depends only on
-   * the current zoom/view — never on zoom history (no hysteresis).
+   * the current zoom/view -- never on zoom history (no hysteresis).
    * Tile mem + localStorage stay so zooming back in is instant. */
   function tiles(map, opts) {
     var Z = 10;
@@ -223,9 +223,9 @@
     return rows.map((r) => { return '<span class="ls-k"><i class="ls-sw ls-' + r[1] + '" style="background:' + r[0] + '"></i>' + r[2] + "</span>"; }).join("");
   };
   /* opt199: shared parent/kids visibility.
-   * Subset kids (default): a feature shows only when it matches ≥1 checked kid;
-   *   zero subset kids checked → show nothing (parent switch may stay on).
-   * Modifier kids (role: "mod"): display/option switches — ignored by matchAny /
+   * Subset kids (default): a feature shows only when it matches >=1 checked kid;
+   *   zero subset kids checked -> show nothing (parent switch may stay on).
+   * Modifier kids (role: "mod"): display/option switches -- ignored by matchAny /
    *   activeCodes / anyOn. Do not use them for feature subsets.
    * Storage: sunny-L-<kid.id>, same key layers-panel writes. */
   function kidsDflt(k) { return k && k.dflt == null ? true : !!(k && k.dflt); }
@@ -242,7 +242,7 @@
     return kidsSubset(list).filter((k) => { return kidsIsOn(k.id, kidsDflt(k)); });
   }
   function kidsAnyOn(list) { return kidsActive(list).length > 0; }
-  /* JS feature gate: none on → false; else OR of pred(kid) over active subset kids */
+  /* JS feature gate: none on -> false; else OR of pred(kid) over active subset kids */
   function kidsMatchAny(list, pred) {
     var on = kidsActive(list);
     if (!on.length) return false;
@@ -253,7 +253,7 @@
     return kidsActive(list).map(codeOf || ((k) => { return k.code != null ? k.code : k.id; }))
       .filter((c) => { return c != null && c !== ""; });
   }
-  /* MapLibre filter: empty codes → never matches.
+  /* MapLibre filter: empty codes -> never matches.
    * Shared helper for every kid filter. MapLibre 4.7 ignores ["==", 1, 0], so empty must be
    * real `false` (also kids.noneFilter) or dots stay on after unticking every kid. */
   function kidsNoneFilter() { return false; }
@@ -265,11 +265,11 @@
   function kidsLayerOn(parentOn, kidId, dflt) {
     return !!parentOn && kidsIsOn(kidId, dflt == null ? true : !!dflt);
   }
-  /* Parent on AND at least one subset kid on — use for shared layer visibility. */
+  /* Parent on AND at least one subset kid on -- use for shared layer visibility. */
   function kidsParentShow(parentOn, list) {
     return !!parentOn && kidsAnyOn(list);
   }
-  /* Legend rows for active subset kids only. rowOf(kid) → [colour, "dot"|"line"|"area", label] or null. */
+  /* Legend rows for active subset kids only. rowOf(kid) -> [colour, "dot"|"line"|"area", label] or null. */
   function kidsLegKeys(list, rowOf) {
     var rows = kidsActive(list).map(rowOf).filter(Boolean);
     return rows.length ? legKeys(rows) : "";
@@ -277,7 +277,7 @@
   var kids = { isOn: kidsIsOn, subset: kidsSubset, active: kidsActive, anyOn: kidsAnyOn,
     matchAny: kidsMatchAny, activeCodes: kidsActiveCodes, inFilter: kidsInFilter,
     noneFilter: kidsNoneFilter, layerOn: kidsLayerOn, parentShow: kidsParentShow, legKeys: kidsLegKeys };
-  /* opt200: global Marker size (0.5x–3x, default 1x). Bake into interpolate stops —
+  /* opt200: global Marker size (0.5x-3x, default 1x). Bake into interpolate stops --
    * MapLibre 4.7.1 drops layers with ["*", k, interpolate(zoom)]. Per-layer scales
    * (e.g. beach icon size) pass as extra and multiply on top. Not for raster/heatmap/line. */
   var MS_KEY = "sunny-marker-scale", MS_MIN = 0.5, MS_MAX = 3, MS_DEF = 1;
@@ -343,9 +343,9 @@
     return msSize(base, typeof opts.extra === "function" ? opts.extra() : opts.extra);
   }
   /* opt210: one shared marker size curve for every point/circle/symbol layer and every LOD band.
-   * Always returns an interpolate(zoom) (never ["*", k, interpolate] — MapLibre 4.7.1 drops those).
+   * Always returns an interpolate(zoom) (never ["*", k, interpolate] -- MapLibre 4.7.1 drops those).
    * Optional soft cluster boost inside each stop (sqrt of sites/n/point_count), capped (default 1.6x)
-   * so overview centroids stay near single-dot size at the band cut — no giant circles on zoom-out.
+   * so overview centroids stay near single-dot size at the band cut -- no giant circles on zoom-out.
    * opts: { lo, mid, hi } | { stops: [[z,r],...] } | { cluster: true|{ prop, max, coef } } | { exp: true }
    * Stop values are numbers or expressions (e.g. height). Pass through markerScale.bind for the slider. */
   function size(opts) {
@@ -373,7 +373,7 @@
   }
   /* opt219: raster/vector source maxzoom = provider's real native max.
    * MapLibre then overzooms (upscales the last tiles) past that zoom instead of requesting
-   * missing high-z tiles (404 / empty MVT → layer vanishes). Layer maxzoom stays 24 / unset. */
+   * missing high-z tiles (404 / empty MVT -> layer vanishes). Layer maxzoom stays 24 / unset. */
   function overzoom(src, nativeMax) {
     src = src || {};
     var z = nativeMax == null ? src.maxzoom : nativeMax;
@@ -398,9 +398,9 @@
     for (var i = 0; i < list.length; i++) if (z < list[i].z) return list[i].id;
     return list.length ? list[list.length - 1].id : null;
   }
-  /* Tiny loading flag helper for layer-row notes ("loading…" while an overview fetches). */
+  /* Tiny loading flag helper for layer-row notes ("loading..." while an overview fetches). */
   function lodNote(loading, label) {
-    return loading ? (label || "loading…") : "";
+    return loading ? (label || "loading\u2026") : "";
   }
   var lod = { band: lodBand, note: lodNote,
     CUT_CELL: [{ z: 8, id: "ov" }, { z: 24, id: "raw" }],
@@ -409,7 +409,7 @@
     CUT_TOWERS: [{ z: 6, id: "ov" }, { z: 24, id: "raw" }],
     CUT_UNDERSEA: [{ z: 9, id: "ov" }, { z: 24, id: "raw" }],
     CUT_SUN: [{ z: 13, id: "ov" }, { z: 24, id: "raw" }] };
-  /* opt223: Map brightness — basemap only (raster OSM/sat/dark + vector OpenFreeMap). */
+  /* opt223: Map brightness -- basemap only (raster OSM/sat/dark + vector OpenFreeMap). */
   var MB_KEY = "sunny-map-brightness", MB_MIN = 0.3, MB_MAX = 1.2, MB_DEF = 1;
   var mbVal = MB_DEF, mbListen = [], mbOrig = {};
   try {
@@ -481,7 +481,7 @@
     get: mbGet, set: mbSet, onChange: mbOnChange, refresh: mbRefresh };
   /* opt223: shared smooth field raster from a prebaked land/ocean-masked image (WebP/PNG).
    * Input: image URL(s) + geographic bounds. Output: MapLibre image source + linear-resampled
-   * raster layer. LOD swaps ov→hi by zoom. Measured point samples stay as circles elsewhere. */
+   * raster layer. LOD swaps ov->hi by zoom. Measured point samples stay as circles elsewhere. */
   function field(opts) {
     opts = opts || {};
     var id = opts.id || "field";
@@ -542,8 +542,8 @@
     return { id: lyrId, src: srcId, ensure: ensure, syncZoom: syncZoom,
       vis: (map, on) => { vis(map, [lyrId], on); } };
   }
-  /* opt230: magnitude — true area-proportional circle sizing (area ∝ value from zero).
-   * radius = max(floor, rMax*sqrt(v/vmax)) so area∝value and mid-range ratio ≈ sqrt(v1/v2).
+  /* opt230: magnitude -- true area-proportional circle sizing (area U+221D value from zero).
+   * radius = max(floor, rMax*sqrt(v/vmax)) so areaU+221Dvalue and mid-range ratio ~ sqrt(v1/v2).
    * Domain max = visible max (no percentile clamp). Floor keeps tiny dots clickable; never
    * raises the top. Default linear (no log size) unless opts.transform==="log". */
   var REL_KEY = "sunny-rel-size";
@@ -574,7 +574,7 @@
     var f = opts.floor != null ? opts.floor : px0;
     return f;
   }
-  /* Domain: always from 0 → vmax (actual max). Relative → visible max; fixed → opts.domain[1] or all max. */
+  /* Domain: always from 0 -> vmax (actual max). Relative -> visible max; fixed -> opts.domain[1] or all max. */
   function magDomainFrom(vals, opts) {
     var mode = opts.transform || "linear";
     var rawSorted = vals.filter((v) => { return magIsFinite(v) && v > 0; }).sort((a, b) => { return a - b; });
@@ -607,7 +607,7 @@
     var vm = vmax > 0 ? vmax : 1;
     var t = Math.max(0, Math.min(1, vv / vm));
     if (t >= 1) return px1; /* top = rMax exactly */
-    var r = px1 * Math.sqrt(t); /* area ∝ value from zero */
+    var r = px1 * Math.sqrt(t); /* area U+221D value from zero */
     return Math.max(floor, r);
   }
   function magRadiusMid(reg) {
@@ -618,7 +618,7 @@
     var vmax = reg.domain[1] > 0 ? reg.domain[1] : 1;
     var v = magValueExpr(o.prop, o.transform || "linear");
     var t = ["max", 0, ["min", 1, ["/", v, vmax]]];
-    /* area ∝ value: r = rMax*sqrt(v/vmax); floor only lifts tiny dots */
+    /* area U+221D value: r = rMax*sqrt(v/vmax); floor only lifts tiny dots */
     var body = ["*", px1, ["sqrt", t]];
     return ["max", floor, body];
   }
@@ -746,7 +746,7 @@
       parts.push(dot(r) + esc(fmt(val)));
     });
     return '<div class="mag-leg ls-row"><small>Size' + (relOn ? " (relative)" : "") + ": "
-      + parts.join(" · ")
+      + parts.join(" \u00b7 ")
       + (o.unit ? " " + esc(o.unit) : "") + "</small></div>";
   }
   function magGetRelative() { return relOn; }
@@ -787,7 +787,7 @@
     var h = telHref(phone);
     if (!h) return "";
     var lab = "Call " + (name ? String(name) : String(phone).trim());
-    return '<a class="sk-call" href="' + esc(h) + '" aria-label="' + esc(lab) + '" title="' + esc(lab) + '"><span class="sk-call-ico" aria-hidden="true">📞</span></a>';
+    return '<a class="sk-call" href="' + esc(h) + '" aria-label="' + esc(lab) + '" title="' + esc(lab) + '"><span class="sk-call-ico" aria-hidden="true">\ud83d\udcde</span></a>';
   }
   var markerScale = { KEY: MS_KEY, MIN: MS_MIN, MAX: MS_MAX, DEF: MS_DEF,
     get: msGet, set: msSet, onChange: msOnChange, size: msSize, bind: msBind, refresh: msRefresh };

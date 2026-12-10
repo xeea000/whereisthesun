@@ -12,7 +12,7 @@
   };
   var fmt = (v, ns) => {
     var a = Math.abs(v), t = +a.toFixed(2);
-    return t + "°" + (v === 0 ? "" : ns ? (v > 0 ? "N" : "S") : (v > 0 ? "E" : "W"));
+    return t + "\u00b0" + (v === 0 ? "" : ns ? (v > 0 ? "N" : "S") : (v > 0 ? "E" : "W"));
   };
   var build = (map) => {
     var b = map.getBounds(), s = step(map), f = [];
@@ -24,7 +24,7 @@
       f.push({ type: "Feature", properties: { t: ln }, geometry: { type: "Point", coordinates: [w + dx, yy] } });
     }
     for (var x = Math.ceil(w / s) * s; x <= e && n < 400; x += s, n++) {
-      var xx = +x.toFixed(4), wr = ((xx + 540) % 360) - 180, am = Math.abs(wr) === 180, lo = am ? "180°" : fmt(+wr.toFixed(4), false);
+      var xx = +x.toFixed(4), wr = ((xx + 540) % 360) - 180, am = Math.abs(wr) === 180, lo = am ? "180\u00b0" : fmt(+wr.toFixed(4), false);
       f.push({ type: "Feature", properties: { k: wr === 0 ? 1 : 0, n: (wr === 0 ? "Prime meridian " : am ? "Antimeridian " : "Longitude ") + lo }, geometry: { type: "LineString", coordinates: [[xx, so], [xx, no]] } });
       f.push({ type: "Feature", properties: { t: lo }, geometry: { type: "Point", coordinates: [am ? xx - Math.sign(xx) * 1e-4 : xx, no - dy] } });
     }
@@ -56,7 +56,7 @@
     }
     K.vis(map, IDS, want);
   };
-  L.add({ id: "grid", name: "Coordinate grid", icon: "🌐", group: "Earth", taps: ["grid-line", "grid-label"], apply: apply,
+  L.add({ id: "grid", name: "Coordinate grid", icon: "\ud83c\udf10", group: "Earth", taps: ["grid-line", "grid-label"], apply: apply,
     legend: K.legKeys([["rgba(40,60,90,0.6)", "line", "latitude and longitude lines; spacing follows the zoom"], ["rgba(200,40,40,0.8)", "line", "Equator and prime meridian"],
       ["rgba(200,120,30,0.8)", "line", "tropics and polar circles"]]),
     tip: "Latitude and longitude lines with edge labels. Computed, no download",
@@ -65,7 +65,7 @@
       H["grid-line"] = (f) => Promise.resolve([f.properties.n, "coordinate grid"]);
       H["grid-label"] = (f) => Promise.resolve([f.properties.t, "grid line label"]);
       var gc = (e) => { var p = e.features[0].properties, ll = e.lngLat;
-        K.show(map, ll, p.n || p.t, ["Tapped at " + ll.lat.toFixed(4) + "°, " + ll.lng.toFixed(4) + "°"], ["Computed grid", ""]); };
+        K.show(map, ll, p.n || p.t, ["Tapped at " + ll.lat.toFixed(4) + "\u00b0, " + ll.lng.toFixed(4) + "\u00b0"], ["Computed grid", ""]); };
       map.on("click", "grid-line", gc); map.on("click", "grid-label", gc);
       apply(map, want);
     } });

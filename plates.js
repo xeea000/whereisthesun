@@ -73,10 +73,10 @@
       var s = at(ll.lng, ll.lat);
       if (!s) return "";
       var nm = pnames[s.p] || "This plate";
-      return nm + " moves about " + Math.round(Math.hypot(s.u, s.v)) + " mm a year here, toward " + Math.round((Math.atan2(s.u, s.v) * 180 / Math.PI + 360) % 360) + "°";
+      return nm + " moves about " + Math.round(Math.hypot(s.u, s.v)) + " mm a year here, toward " + Math.round((Math.atan2(s.u, s.v) * 180 / Math.PI + 360) % 360) + "\u00b0";
     }
   });
-  L.add({ id: "plates", name: "Tectonic plates", icon: "🧩", group: "Earth", taps: ["plate-edge", "plate-fill"], dflt: true,
+  L.add({ id: "plates", name: "Tectonic plates", icon: "\ud83e\udde9", group: "Earth", taps: ["plate-edge", "plate-fill"], dflt: true,
     tip: "The 52 plates of Bird's PB2002 model and the type of each boundary",
     legend: K.legKeys(Object.keys(KIND).map((k) => { return [KIND[k][0], "line", KIND[k][1]]; })), apply: apply,
     attach: (map, on) => {
@@ -91,7 +91,7 @@
         if (top && top.layer.id !== "plate-fill") return;
         var p = e.features[0].properties, s = at(e.lngLat.lng, e.lngLat.lat);
         var rows = [K.esc(p.name) + " plate"];
-        if (s) rows.push("Here it moves about " + Math.round(Math.hypot(s.u, s.v)) + " mm a year, toward " + Math.round((Math.atan2(s.u, s.v) * 180 / Math.PI + 360) % 360) + "°");
+        if (s) rows.push("Here it moves about " + Math.round(Math.hypot(s.u, s.v)) + " mm a year, toward " + Math.round((Math.atan2(s.u, s.v) * 180 / Math.PI + 360) % 360) + "\u00b0");
         K.show(map, e.lngLat, p.name + " plate", rows, MV);
       });
       apply(map, on);
@@ -127,7 +127,7 @@
       lastT = 0; raf = requestAnimationFrame(tick);
     }).catch(() => {});
   };
-  L.add({ id: "platemotion", name: "Plate motion", icon: "➡️", group: "Earth", dflt: true, apply: motion,
+  L.add({ id: "platemotion", name: "Plate motion", icon: "\u27a1\ufe0f", group: "Earth", dflt: true, apply: motion,
     tip: "Streaks show where each plate is heading (NNR-MORVEL56), sped up hugely: real plates move 0 to 170 mm a year",
     legend: K.legKeys([["#ffffff", "line", "streak: direction of plate motion, faster = longer"]]),
     attach: (map, on) => { if (on) load().then((g) => { if (!rows) index(g); }).catch(() => {}); motion(map, on); } });

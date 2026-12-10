@@ -1,12 +1,12 @@
 // workspace/whereisthesun/ocean-garbage.js
 /* SUNNY opt223: ocean plastic / garbage (Human impact).
- * Kids (subset; zero on → show nothing):
- *   Measured samples — NOAA NCEI Marine Microplastics (~22.5k), coloured by concentration class
- *   Model surface — smooth ocean-masked interpolated field (WebP via SunnyKit.field), labelled model
- *   Gyre zones — five subtropical ocean-only model contours (labelled model)
- *   River outflows — Meijer 2021 recalibrated top emitters (sized by tons/yr)
- *   Beach samples — NOAA NCEI beach microplastics
- * LOD: thinned overview under z5, mid z5–7, full z8+ for points; model field ov→2x at z5.
+ * Kids (subset; zero on -> show nothing):
+ *   Measured samples -- NOAA NCEI Marine Microplastics (~22.5k), coloured by concentration class
+ *   Model surface -- smooth ocean-masked interpolated field (WebP via SunnyKit.field), labelled model
+ *   Gyre zones -- five subtropical ocean-only model contours (labelled model)
+ *   River outflows -- Meijer 2021 recalibrated top emitters (sized by tons/yr)
+ *   Beach samples -- NOAA NCEI beach microplastics
+ * LOD: thinned overview under z5, mid z5-7, full z8+ for points; model field ov->2x at z5.
  * Coarse (all kids) budget << 1 MB. Ordinal concentration slider filters sample/beach class. */
 (() => {
   "use strict";
@@ -53,14 +53,14 @@
   var sampleLoad = {}, riverLoad = {}, beachLoad = null, gyreLoad = null;
   var loadingNote = false;
   var ATTRIB =
-    'Ocean plastic: <a href="https://www.ncei.noaa.gov/products/microplastics" target="_blank" rel="noopener">NOAA NCEI</a> · ' +
-    '<a href="https://doi.org/10.1088/1748-9326/10/12/124006" target="_blank" rel="noopener">van Sebille 2015</a> · ' +
+    'Ocean plastic: <a href="https://www.ncei.noaa.gov/products/microplastics" target="_blank" rel="noopener">NOAA NCEI</a> \u00b7 ' +
+    '<a href="https://doi.org/10.1088/1748-9326/10/12/124006" target="_blank" rel="noopener">van Sebille 2015</a> \u00b7 ' +
     '<a href="https://doi.org/10.1126/sciadv.aaz5803" target="_blank" rel="noopener">Meijer 2021</a>';
   function grey(t) {
     return '<span style="color:#9ca3af;font-size:11px">' + t + "</span>";
   }
   function classLabel() {
-    return minClass <= 0 ? "all classes" : ("≥ " + CLASS[minClass]);
+    return minClass <= 0 ? "all classes" : ("\u2265 " + CLASS[minClass]);
   }
   function setMinClass(v, silent) {
     minClass = Math.max(0, Math.min(4, v | 0));
@@ -353,9 +353,9 @@
   }
   function densText(d) {
     if (!(d > 0)) return null;
-    if (d >= 1000) return "About " + Math.round(d) + " pieces per m³";
-    if (d >= 10) return "About " + Math.round(d * 10) / 10 + " pieces per m³";
-    return "About " + Math.round(d * 100) / 100 + " pieces per m³";
+    if (d >= 1000) return "About " + Math.round(d) + " pieces per m\u00b3";
+    if (d >= 10) return "About " + Math.round(d * 10) / 10 + " pieces per m\u00b3";
+    return "About " + Math.round(d * 100) / 100 + " pieces per m\u00b3";
   }
   function cardSample(map, e) {
     var p = e.features[0].properties;
@@ -364,14 +364,14 @@
     var dens = densText(+p.m);
     if (dens) rows.push(dens);
     if (p.y) rows.push("Year: " + p.y);
-    rows.push(grey("One sample at one time — seas change."));
+    rows.push(grey("One sample at one time \u2014 seas change."));
     K.show(map, e.lngLat, "Ocean plastic sample", rows,
       ["NOAA NCEI Marine Microplastics", "https://www.ncei.noaa.gov/products/microplastics"]);
   }
   function cardGyre(map, e) {
     var p = e.features[0].properties;
     var rows = ["One of the ocean's big plastic gathering zones."];
-    if (p.area) rows.push("Rough size ~" + Math.round(p.area / 1e3) + " thousand km²");
+    if (p.area) rows.push("Rough size ~" + Math.round(p.area / 1e3) + " thousand km\u00b2");
     rows.push(grey("Drawn from a model, not a fence in the water."));
     K.show(map, e.lngLat, p.name || "Gyre zone", rows,
       ["van Sebille et al. 2015 (model)", "https://doi.org/10.1088/1748-9326/10/12/124006"]);
@@ -394,7 +394,7 @@
     rows.push("Amount: " + (CLASS[p.c] || "unknown"));
     var dens = densText(+p.m);
     if (dens) rows.push(dens);
-    rows.push(grey("One sample at one time — beaches change."));
+    rows.push(grey("One sample at one time \u2014 beaches change."));
     K.show(map, e.lngLat, p.name || "Beach plastic sample", rows,
       ["NOAA NCEI Marine Microplastics", "https://www.ncei.noaa.gov/products/microplastics"]);
   }
@@ -410,13 +410,13 @@
   }
   loadClass();
   L.add({
-    id: "oceangarbage", name: "Ocean garbage", icon: "🧴", group: "Human impact",
+    id: "oceangarbage", name: "Ocean garbage", icon: "\ud83e\uddf4", group: "Human impact",
     dflt: false, taps: [S_LYR, G_FILL, G_LINE, R_LYR, B_LYR],
     tip: "Ocean plastic: NOAA measurements, a smooth model surface, five gyre zones, river outflows, and beach samples",
     kids: KIDS,
     legend: () => {
       return K.legKeys([
-        ["#38bdf8", "dot", "Measured sample (low→high)"],
+        ["#38bdf8", "dot", "Measured sample (low\u2192high)"],
         ["#f97316", "area", "Model surface / gyre zone"],
         ["#22d3ee", "dot", "River outflow (bigger = more tons/yr)"],
         ["#f472b6", "dot", "Beach sample"]
@@ -426,8 +426,8 @@
     note: () => {
       if (!L.isOn("oceangarbage")) return "";
       var bits = [classLabel()];
-      if (loadingNote) bits.push("loading…");
-      return bits.join(" · ");
+      if (loadingNote) bits.push("loading\u2026");
+      return bits.join(" \u00b7 ");
     },
     apply: apply,
     kidSet: () => {

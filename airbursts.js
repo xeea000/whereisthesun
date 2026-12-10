@@ -1,7 +1,7 @@
 // workspace/whereisthesun/airbursts.js
 /* SUNNY opt215: meteor / bolide airbursts (Sky & Space).
  * Data: NASA JPL CNEOS Fireball API (public domain). Points sized by log impact energy.
- * Tunguska 1908: approximate extent ellipse from published ~2150 km² forest-fall dimensions
+ * Tunguska 1908: approximate extent ellipse from published ~2150 km2 forest-fall dimensions
  * (labelled approximate; not a surveyed polygon). Year range applies to CNEOS points;
  * Tunguska footprint stays visible whenever the layer is on. Off by default; lazy; all zooms. */
 (() => {
@@ -15,9 +15,9 @@
   var ATTRIB = 'Airbursts: <a href="https://cneos.jpl.nasa.gov/fireballs/" target="_blank" rel="noopener">NASA CNEOS Fireballs</a> (public domain)';
   var R_EARTH = 6371;
   function yearLabel() {
-    if (yearMin === Y0 && yearMax === Y1) return Y0 + "–" + Y1;
+    if (yearMin === Y0 && yearMax === Y1) return Y0 + "\u2013" + Y1;
     if (yearMin === yearMax) return String(yearMin);
-    return yearMin + "–" + yearMax;
+    return yearMin + "\u2013" + yearMax;
   }
   function setYearRange(lo, hi, silent) {
     lo = Math.max(Y0, Math.min(Y1, lo | 0));
@@ -75,7 +75,7 @@
       '<input type="range" class="hi-year-hi" min="' + Y0 + '" max="' + Y1 + '" step="1" value="' + yearMax + '" aria-label="Latest airburst year">' +
       "</div>" +
       '<div class="hi-year-range-ticks" aria-hidden="true"><span>' + Y0 + "</span><span>" + Y1 + "</span></div>" +
-      '<div class="hi-year-hint">NASA CNEOS fireballs. Tunguska approximate extent stays on. Size ≈ log impact energy.</div>';
+      '<div class="hi-year-hint">NASA CNEOS fireballs. Tunguska approximate extent stays on. Size \u2248 log impact energy.</div>';
     host.appendChild(box);
     var onSlide = () => {
       var loEl = box.querySelector(".hi-year-lo");
@@ -250,7 +250,7 @@
       rows.push("A huge airburst flattened forest here in 1908.");
       if (p.date) rows.push(String(p.date));
       rows.push(p.note || "Approximate extent");
-      rows.push("It exploded in the air — no crater.");
+      rows.push("It exploded in the air \u2014 no crater.");
       rows.push('<span style="color:#9ca3af;font-size:11px">Ring is approximate published extent.</span>');
     } else {
       rows.push("A bright fireball exploded in the air here.");
@@ -278,9 +278,9 @@
   }
   loadYearRange();
   L.add({
-    id: "airbursts", name: "Airbursts & fireballs", icon: "☄️", group: "Sky & Space",
+    id: "airbursts", name: "Airbursts & fireballs", icon: "\u2604\ufe0f", group: "Sky & Space",
     dflt: false, taps: [DOT, FILL, LINE],
-    tip: "NASA CNEOS fireball airbursts (1988–now), sized by impact energy, plus Tunguska 1908 approximate forest-fall extent",
+    tip: "NASA CNEOS fireball airbursts (1988\u2013now), sized by impact energy, plus Tunguska 1908 approximate forest-fall extent",
     legend: () => {
       return K.legKeys([
         ["#6b5cff", "dot", "Lower energy fireball"],
@@ -288,9 +288,9 @@
         ["#fde68a", "dot", "Higher energy / Tunguska"],
         ["#c4b5fd", "area", "Tunguska approximate extent"]
       ]) + (K.magnitude ? K.magnitude.legend("airbursts") : "") +
-        '<div class="ls-row"><small>CNEOS PD · Tunguska ellipse ≈ published ~2150 km² butterfly (approximate).</small></div>';
+        '<div class="ls-row"><small>CNEOS PD \u00b7 Tunguska ellipse \u2248 published ~2150 km\u00b2 butterfly (approximate).</small></div>';
     },
-    note: () => { return L.isOn("airbursts") ? yearLabel() + " · +Tunguska" : ""; },
+    note: () => { return L.isOn("airbursts") ? yearLabel() + " \u00b7 +Tunguska" : ""; },
     apply: apply,
     attach: (map, on) => {
       pMap = map;

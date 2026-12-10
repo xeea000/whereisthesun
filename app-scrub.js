@@ -11,7 +11,7 @@
     cancelIdleGoesWarm();
     scrubWasPlaying = playAnimating;
     if (scrubWasPlaying) {
-      /* opt45/opt46: stop clock honestly — settle canvas, Play icon while scrubbing */
+      /* opt45/opt46: stop clock honestly -- settle canvas, Play icon while scrubbing */
       if (playTimer) { clearTimeout(playTimer); playTimer = null; }
       cancelPlayRaf();
       playSession += 1;
@@ -81,7 +81,7 @@
   }
 function sunnyStep14() {
   map.on("load", () => {
-    /* opt52: critical path — map shell, basemap, GOES tip; defer beach/workers/warm */
+    /* opt52: critical path -- map shell, basemap, GOES tip; defer beach/workers/warm */
     cloudTimes = buildCloudTimes();
     refreshPlayCacheCaps();
     playheadFrac = sliderMax();
@@ -95,12 +95,12 @@ function sunnyStep14() {
     ensureCloudMap(); /* hide unused #cloud-map; mount play layer on map container */
     restorePersistedSettingsAfterMapReady();
     /* opt19: if Radar overlay restored, skip cloud tile boot (mutex) */
-    /* opt203: Clouds+Radar both off — no GOES probe or tile boot */
+    /* opt203: Clouds+Radar both off -- no GOES probe or tile boot */
     if (!radarOn() && !overlayNone) {
-      /* opt40: do NOT paint WMTS for optimistic tip — wait for probe (avoids first-paint 404 storm) */
+      /* opt40: do NOT paint WMTS for optimistic tip -- wait for probe (avoids first-paint 404 storm) */
       try {
         if (timeLabel && cloudTimes.length) {
-          timeLabel.textContent = formatFrameLabel(cloudTimes[cloudTimes.length - 1]) + " · …";
+          timeLabel.textContent = formatFrameLabel(cloudTimes[cloudTimes.length - 1]) + " \u00b7 \u2026";
         }
       } catch (eLbl) {}
       /* opt78: first visit waits (max 1.5 s) for the service worker so it keeps these frames */
@@ -108,7 +108,7 @@ function sunnyStep14() {
     } else {
       try {
         var isoBoot = cloudTimes[cloudTimes.length - 1];
-        timeLabel.textContent = formatFrameLabel(isoBoot) + " · NOW";
+        timeLabel.textContent = formatFrameLabel(isoBoot) + " \u00b7 NOW";
       } catch (eBoot) {}
       /* opt243: learn which GOES slots GIBS published (under 1 KB, no tiles) so turning Clouds on later asks only for those */
       var lonBoot = sunnyApp_origin ? sunnyApp_origin.lon : -79;
@@ -126,12 +126,12 @@ function sunnyStep14() {
       restackCloudRasters();
       restackRadar();
     }
-    /* locate stays quiet/async — never blocks map paint */
+    /* locate stays quiet/async -- never blocks map paint */
     locate({ boot: true });
     /* Heavy work after first paint + idle; independent tasks fire in parallel */
     afterMapBasicsReady(() => {
       /* opt78: beach pieces load only when beaches are searched or shown */
-      /* opt203: warm the tiny beach manifest so locate→results skips a round trip */
+      /* opt203: warm the tiny beach manifest so locate->results skips a round trip */
       try { loadBeachManifest(); } catch (eMan) {}
       scheduleIdleGoesWarm();
       setTimeout(() => {
@@ -141,7 +141,7 @@ function sunnyStep14() {
     });
   });
   map.on("idle", () => {
-    /* opt54: glyphs often arrive after first Labels enable — heal once on idle */
+    /* opt54: glyphs often arrive after first Labels enable -- heal once on idle */
     if (labelsIdleHealArmed && overlayVisible()) {
       labelsIdleHealArmed = false;
       healLabels();
@@ -192,7 +192,7 @@ function sunnyStep14() {
       if (searchingSunny) {
         searchingSunny = false;
         unlockSearch();
-        setStatus(sunnyModeOn() ? "Sunny on — hit Find again." : "Sunny off — hit Find for nearest beaches.");
+        setStatus(sunnyModeOn() ? "Sunny on \u2014 hit Find again." : "Sunny off \u2014 hit Find for nearest beaches.");
       }
       if (lastFind && sunnyApp_origin) goNearestBeaches();
     });
@@ -390,7 +390,7 @@ function sunnyStep14() {
         if (homeCountry) {
           setStatus("International on. I'll skip " + countryLabel() + ".");
         } else {
-          setStatus("International on. I don't know your country yet — hit Locate me first.");
+          setStatus("International on. I don't know your country yet \u2014 hit Locate me first.");
         }
         if (allMode) loadViewBeaches();
       });

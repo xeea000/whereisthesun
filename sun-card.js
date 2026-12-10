@@ -18,7 +18,7 @@
   var SKIN = [["fair", 250], ["medium", 300]];
   var on = (k) => { return K.kids.layerOn(L.isOn("goldenhour"), KID[k], true); };
   var compass = (az) => { return ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][Math.round(((az % 360) + 360) % 360 / 45) % 8]; };
-  var hm = (d) => { return d && !isNaN(d) ? d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "—"; };
+  var hm = (d) => { return d && !isNaN(d) ? d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "\u2014"; };
   /* SunCalc 2.1 gives degrees: altitude above the horizon, azimuth from north, clockwise */
   var pos = (t, lat, lng) => {
     var p = window.SunCalc.getPosition(new Date(t), lat, lng);
@@ -78,24 +78,24 @@
     }
     return m;
   };
-  var burn = (uv) => { return SKIN.map((s) => { return Math.round(s[1] / (1.5 * uv)) + " min (" + s[0] + " skin)"; }).join(" · "); };
+  var burn = (uv) => { return SKIN.map((s) => { return Math.round(s[1] / (1.5 * uv)) + " min (" + s[0] + " skin)"; }).join(" \u00b7 "); };
   var lines = () => {
     var lat = here.lat, lng = here.lng, out = [], p = pos(Date.now(), lat, lng), ev = evening(lat, lng);
     if (on("path")) {
-      out.push(p.alt > 0 ? "☀️ Sun " + Math.round(p.alt) + "° high in the " + compass(p.az) + " (" + Math.round(p.az) + "°); shadows point " +
-        compass(p.az + 180) + " (" + Math.round((p.az + 180) % 360) + "°)" : "☀️ Sun below the horizon (" + Math.round(p.alt) + "°)");
+      out.push(p.alt > 0 ? "\u2600\ufe0f Sun " + Math.round(p.alt) + "\u00b0 high in the " + compass(p.az) + " (" + Math.round(p.az) + "\u00b0); shadows point " +
+        compass(p.az + 180) + " (" + Math.round((p.az + 180) % 360) + "\u00b0)" : "\u2600\ufe0f Sun below the horizon (" + Math.round(p.alt) + "\u00b0)");
     }
-    out.push("🌅 Golden hour " + hm(ev.gold) + " to " + hm(ev.end) + " · sunset " + hm(ev.set));
+    out.push("\ud83c\udf05 Golden hour " + hm(ev.gold) + " to " + hm(ev.end) + " \u00b7 sunset " + hm(ev.set));
     if (on("sunset")) {
       var ss = nextSunset(lat, lng), sc = wx && ss ? sunsetScore(wx.h, ss.getTime()) : null;
-      out.push(!ss ? "🌇 No sunset here in the next two days" : !wx ? "🌇 Sunset score: working…" : !sc ? "🌇 Sunset score: no cloud forecast for " + hm(ss) :
-        "🌇 Sunset score " + sc.v + "/10 at " + hm(ss) + " · low cloud " + sc.low + " % · mid or high cloud " + sc.mh + " %");
+      out.push(!ss ? "\ud83c\udf07 No sunset here in the next two days" : !wx ? "\ud83c\udf07 Sunset score: working\u2026" : !sc ? "\ud83c\udf07 Sunset score: no cloud forecast for " + hm(ss) :
+        "\ud83c\udf07 Sunset score " + sc.v + "/10 at " + hm(ss) + " \u00b7 low cloud " + sc.low + " % \u00b7 mid or high cloud " + sc.mh + " %");
     }
     if (on("uv")) {
       var m = wx ? uvMax(wx.h) : null;
-      out.push(!wx ? "🧴 UV burn timer: working…" : wx.uv == null ? "🧴 No UV forecast here" : wx.uv < 1 ? "🧴 UV index " + wx.uv.toFixed(1) +
+      out.push(!wx ? "\ud83e\uddf4 UV burn timer: working\u2026" : wx.uv == null ? "\ud83e\uddf4 No UV forecast here" : wx.uv < 1 ? "\ud83e\uddf4 UV index " + wx.uv.toFixed(1) +
         " now: sunburn unlikely" + (m >= 1 ? "; peak " + m.toFixed(1) + " in the next 18 hours burns in " + burn(m) : "") :
-        "🧴 UV index " + wx.uv.toFixed(1) + " now: unprotected skin burns in about " + burn(wx.uv));
+        "\ud83e\uddf4 UV index " + wx.uv.toFixed(1) + " now: unprotected skin burns in about " + burn(wx.uv));
     }
     return out;
   };
@@ -106,7 +106,7 @@
     var srcs = ['<a href="https://github.com/mourner/suncalc">SunCalc</a>'];
     if (on("sunset") || on("uv")) srcs.push('<a href="https://open-meteo.com/en/docs">Open-Meteo clouds and UV</a>');
     I.section("sun", "Sun here (map centre)", lines().map((l) => { return "<div>" + K.esc(l) + "</div>"; }).join("") +
-      '<div class="pf-src">Source: ' + srcs.join(" · ") + "</div>");
+      '<div class="pf-src">Source: ' + srcs.join(" \u00b7 ") + "</div>");
   };
   /* sky dome round the map centre: distance from the centre = (90 - altitude) / 90 x 30 % of the shorter screen side */
   var dome = (az, alt) => {
@@ -168,7 +168,7 @@
   var tap = (e) => {
     var c = map.getCenter(), p = pos(Date.now(), c.lat, c.lng), k = e.features[0].properties.k;
     var t = { now: "Sun direction now", shadow: "Shadow direction now", rise: "Sunrise and sunset directions", path: "Sun path" }[k];
-    K.show(map, e.lngLat, t, [p.alt > 0 ? "Sun " + Math.round(p.alt) + "° high in the " + compass(p.az) + "; shadows point " + compass(p.az + 180) :
+    K.show(map, e.lngLat, t, [p.alt > 0 ? "Sun " + Math.round(p.alt) + "\u00b0 high in the " + compass(p.az) + "; shadows point " + compass(p.az + 180) :
       "Sun below the horizon", "From the map centre. Further from the centre = lower in the sky"], ["Computed with SunCalc", "https://github.com/mourner/suncalc"]);
   };
   window.SunnySun = { refresh: refresh, kid: KID, col: COL };

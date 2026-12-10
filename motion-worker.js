@@ -1,5 +1,5 @@
 // workspace/whereisthesun/motion-worker.js
-/* SUNNY opt60 — regularized coarse motion estimate between two frames (A→B).
+/* SUNNY opt60 -- regularized coarse motion estimate between two frames (A->B).
  *
  * Pyramidal Lucas-Kanade ported from jpettitt/weather-radar-card src/lk.ts
  * (MIT License, Copyright (c) 2019 Custom cards for Home Assistant), then
@@ -9,8 +9,8 @@
  *   - a coarse grid of cells refines the global vector locally (a few LK
  *     iterations per cell at the finest level), confidence-weighted, with each
  *     cell's deviation from the global vector clamped;
- *   - the grid is then smoothed (twice, 3×3 weighted) so the field is spatially
- *     smooth — no per-block noise (the opt44 block-matcher was removed).
+ *   - the grid is then smoothed (twice, 3x3 weighted) so the field is spatially
+ *     smooth -- no per-block noise (the opt44 block-matcher was removed).
  * Output: displacement field in estimation pixels; the caller turns it into UV.
  * Interpolation itself (bidirectional semi-Lagrangian, pySTEPS-style advection
  * correction) runs on the GPU in frame-tween.js.
@@ -74,7 +74,7 @@ function sampleBilinear(img, w, h, x, y) {
   return img[y0 * w + x0] * (1 - fx) * (1 - fy) + img[y0 * w + x1] * fx * (1 - fy) +
          img[y1 * w + x0] * (1 - fx) * fy + img[y1 * w + x1] * fx * fy;
 }
-/* LK on a rectangle [x0,x1)×[y0,y1) of one level; gradients precomputed. */
+/* LK on a rectangle [x0,x1)x[y0,y1) of one level; gradients precomputed. */
 function lkRect(I0, I1, g, w, h, rx0, ry0, rx1, ry1, vx, vy, iters) {
   var sxx = 0, sxy = 0, syy = 0, n = 0, x, y, i;
   for (y = Math.max(1, ry0); y < Math.min(h - 1, ry1); y++) {
@@ -118,7 +118,7 @@ function coarseSearch(A, B, w, h, R, pdx, pdy, lam) {
   if (x1 - x0 < 8 || y1 - y0 < 8) return null;
   for (var dy = -R; dy <= R; dy++) {
     for (var dx = -R; dx <= R; dx++) {
-      /* B(p) ≈ A(p − d) */
+      /* B(p) ~ A(p - d) */
       var sa = 0, sb = 0, n = 0, x, y;
       for (y = y0; y < y1; y++) for (x = x0; x < x1; x++) { sa += A[(y - dy) * w + (x - dx)]; sb += B[y * w + x]; n++; }
       var ma = sa / n, mb = sb / n, e = 0;
@@ -167,7 +167,7 @@ function estimate(msg) {
     grads[lev] = g;
     var bx0 = vx, by0 = vy;
     var r = lkRect(pa[lev].d, pb[lev].d, g, pa[lev].w, pa[lev].h, 0, 0, pa[lev].w, pa[lev].h, vx, vy, 6);
-    /* LK may only refine the search result locally (±1.5 px at this level) */
+    /* LK may only refine the search result locally (+/-1.5 px at this level) */
     if (startLev === sLev && cs) {
       r.vx = bx0 + Math.max(-1.5, Math.min(1.5, r.vx - bx0));
       r.vy = by0 + Math.max(-1.5, Math.min(1.5, r.vy - by0));
@@ -198,7 +198,7 @@ function estimate(msg) {
   var g0 = grads[0];
   for (var cy = 0; cy < rows; cy++) {
     for (var cx = 0; cx < cols; cx++) {
-      /* overlapping windows (1.5× cell) for coherence */
+      /* overlapping windows (1.5x cell) for coherence */
       var x0 = Math.floor((cx - 0.25) * cw), x1 = Math.ceil((cx + 1.25) * cw);
       var y0 = Math.floor((cy - 0.25) * ch), y1 = Math.ceil((cy + 1.25) * ch);
       var rc = lkRect(A, B, g0, w, h, x0, y0, x1, y1, gx, gy, 4);
@@ -210,7 +210,7 @@ function estimate(msg) {
       v[k + 1] = gy + wc * dy;
     }
   }
-  /* spatial smoothing ×2 (center weight 4, edge neighbours 2, corners 1) */
+  /* spatial smoothing x2 (center weight 4, edge neighbours 2, corners 1) */
   for (var pass = 0; pass < 2; pass++) {
     var o = new Float32Array(v.length);
     for (cy = 0; cy < rows; cy++) {

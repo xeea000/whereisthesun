@@ -33,7 +33,7 @@
         paint: { "circle-color": color, "circle-radius": K.markerScale.bind(map, "torn-dot", "circle-radius", 2.5),
           "circle-stroke-color": "#101418", "circle-stroke-width": 0.6 } }, K.before(map));
       if (!map.getLayer("torn-star")) map.addLayer({ id: "torn-star", type: "symbol", source: "torn", filter: ["==", ["get", "m"], 5],
-        layout: { "text-field": "★", "text-font": ["Noto Sans Regular"],
+        layout: { "text-field": "\u2605", "text-font": ["Noto Sans Regular"],
           "text-size": K.markerScale.bind(map, "torn-star", "text-size", 14, { layout: true }),
           "text-allow-overlap": true, "symbol-placement": "point" },
         paint: { "text-color": "#ffd34d", "text-halo-color": "#000", "text-halo-width": 1 } });
@@ -57,7 +57,7 @@
       "Path " + km(r[7]) + " long, " + (r[8] < 0 ? "width not recorded" : r[8] + " yd (" + Math.round(r[8] * 0.914) + " m) wide"),
       "Killed " + cnt(r[5]) + ", injured " + cnt(r[6])], r[14] ? SRC_CA : SRC);
   };
-  L.add({ id: "tornadoes", name: "Tornado tracks (US, Canada)", icon: "🌪️", group: "Weather", taps: TAPS, dflt: true, apply: apply,
+  L.add({ id: "tornadoes", name: "Tornado tracks (US, Canada)", icon: "\ud83c\udf2a\ufe0f", group: "Weather", taps: TAPS, dflt: true, apply: apply,
     legend: K.legKeys(EF.map((c) => { return [c[1], "line", c[2]]; })),
     tip: "Every EF3+ US tornado 1950-2024 (NOAA SPC) and every Canadian tornado 1980-2009, all ratings (ECCC). F scale before 2007",
     attach: (map, on) => {
