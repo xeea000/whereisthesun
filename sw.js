@@ -11,7 +11,7 @@
  *   vendor/lag-o-meter-1.7.0/sw-counter.js reads the worker's own timing entries and
  *   posts them to the page; the page itself reads 0 for every file this worker answers. */
 importScripts("vendor/lag-o-meter-1.7.0/sw-counter.js");
-var BUILD = "opt313"; /* deploy name, read by tools/write-version.js */
+var BUILD = "opt314"; /* deploy name, read by tools/write-version.js */
 self.SUNNY_BUILD = BUILD;
 var CACHE = "sunny-app-1";
 var STATIC = "sunny-static-1";
@@ -35,7 +35,7 @@ var PRECACHE = [
   "styles.css?h=6c78698838",
   "settings-panel.css?h=b668a1b572",
   "side-buttons.css?h=629d800453",
-  "layers-panel.css?h=ae3b6f6ff5",
+  "layers-panel.css?h=f6a4e18edc",
   "info-panel.css?h=01845ec1cd",
   "vendor/maplibre-gl.js?h=be9633c4d8",
   "base-guard.js?h=45c2453283",
@@ -69,7 +69,7 @@ var PRECACHE = [
   "layer-kit.js?h=c80c2c946c",
   "frame-kit.js?h=483b24432b",
   "layer-lazy.js?h=26794f51c2",
-  "layers-panel.js?h=3883ae35cb",
+  "layers-panel.js?h=7395287263",
   "tap-card.js?h=226851f3b6",
   "overzoom.js?h=1dc114f61d",
   "share-link.js?h=32490a4095",
@@ -139,7 +139,7 @@ var PRECACHE = [
   "ca-cover.js?h=a790e7bfca",
   "badge-kit.js?h=ab2625c33c",
   "canada-static.js?h=cc05dcd59d",
-  "world-layers.js?h=397448f8b5",
+  "world-layers.js?h=f164109c6c",
   "smell-layers.js?h=bff4ebb332",
   "land-value.js?h=bd46955c96",
   "civic-layers.js?h=0dbed977b1",
@@ -147,7 +147,7 @@ var PRECACHE = [
   "reef-layers.js?h=fd85938e46",
   "space-layers.js?h=ce53046d7d",
   "maritime-layers.js?h=d4f4954a1c",
-  "places-layers.js?h=234ad5fa05",
+  "places-layers.js?h=9c8fe0c21a",
   "trails.js?h=c3ae034f9e",
   "outdoor-layers.js?h=7ffedd05aa",
   "mtg-stores.js?h=4a694232e0",

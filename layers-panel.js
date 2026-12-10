@@ -18,10 +18,35 @@
       return dflt;
     }
   }
+  /* t443: a locked layer (d.lock, a password) stays off until the password is typed once on this device. A curtain, not security */
+  var unlocked = (d) => { try { return !d.lock || localStorage.getItem("sunny-unlock-" + d.id) === "1"; } catch (e) { return false; } };
+  function askLock(d, done) {
+    var bg = el("div", "lp-lock-bg"), box = el("form", "lp-lock");
+    box.innerHTML = '<b>' + d.name + '</b><small>Type the password to show this layer.</small><input type="password" autocomplete="off" aria-label="Password">' +
+      '<span class="lp-lock-err" hidden>Wrong password</span><span class="lp-lock-btns"><button type="button" class="lp-lock-no">Cancel</button><button type="submit">Unlock</button></span>';
+    bg.appendChild(box); document.body.appendChild(bg);
+    var inp = box.querySelector("input"), close = (ok) => { bg.remove(); done(ok); };
+    box.querySelector(".lp-lock-no").addEventListener("click", () => { close(false); });
+    bg.addEventListener("click", (ev) => { if (ev.target === bg) close(false); });
+    box.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      if (inp.value.trim().toLowerCase() === String(d.lock).toLowerCase()) {
+        try { localStorage.setItem("sunny-unlock-" + d.id, "1"); } catch (e) {}
+        close(true);
+      } else { box.querySelector(".lp-lock-err").hidden = false; inp.value = ""; inp.focus(); }
+    });
+    setTimeout(() => { inp.focus(); }, 30);
+  }
   function isOn(d) {
+    if (!unlocked(d)) return false;
     return d.get ? !!d.get() : saved(d.id, false); /* opt153: every layer starts off; only a saved "1" turns it on */
   }
   function setOn(d, on) {
+    if (on && !unlocked(d)) {
+      askLock(d, (ok) => { if (ok) setOn(d, true); else refresh(); });
+      refresh();
+      return;
+    }
     if (d.set) d.set(on);
     else {
       try { localStorage.setItem("sunny-L-" + d.id, on ? "1" : "0"); } catch (e) {}

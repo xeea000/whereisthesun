@@ -14,7 +14,7 @@
     var NAME = {};
     o.kinds.forEach((x) => { NAME[x[0]] = x[1]; });
     WK.pointLayer({ id: o.id, file: o.file || o.id, name: o.name, icon: o.icon, group: o.group, kids: true, tip: o.tip, foot: o.foot,
-      v: o.v, extra: o.extraFn, extraIds: o.extraIds,
+      v: o.v, extra: o.extraFn, extraIds: o.extraIds, lock: o.lock,
       attrib: o.attrib, src: ["OpenStreetMap (ODbL)", "https://www.openstreetmap.org/"], srcOf: WK.srcOf,
       layers: o.kinds.map((x) => { return { id: o.id + "-" + x[0], codes: [x[0]], color: x[3], emoji: x[2], name: x[1] }; }),
       title: (r) => { return r.name || o.untitled || o.name; },
@@ -168,5 +168,13 @@
   }
   document.addEventListener("sunny-layers-ready", evUi);
   setTimeout(evUi, 400);
+  /* Adult, locked (t443): a curtain, not security. The row asks for a password before it turns on (layers-panel.js lock). OpenStreetMap in Canada:
+   * strip clubs, adult and erotic shops, swinger clubs and love hotels, nude beaches and naturist resorts. Adults-only venues only */
+  placeLayer({ id: "adult", name: "Adult (locked)", icon: "\ud83d\udd1e", group: "Fun & Games", untitled: "Adult venue", lock: "butts",
+    tip: "Locked: asks for a password first. Strip clubs, adult and erotic shops, swinger clubs and love hotels, nude beaches and naturist resorts in Canada (OpenStreetMap)",
+    foot: () => { return '<div class="ls-row"><small>Canada only, as tagged in OpenStreetMap. The password only hides the layer from casual taps; it is not security</small></div>'; },
+    attrib: "Adult: " + OWA,
+    kinds: [["strip", "Strip club", "\ud83d\udc83", "#e91e63"], ["shop", "Adult or erotic shop", "\ud83d\udc8b", "#ab47bc"],
+      ["club", "Swinger club or love hotel", "\ud83d\udd10", "#7e57c2"], ["nude", "Nude beach or naturist resort", "\ud83c\udfd6\ufe0f", "#ffb74d"]] });
   window.SunnyPlaces = placeLayer;
 })();

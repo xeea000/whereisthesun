@@ -110,7 +110,7 @@
         return K.kids.legKeys(kidList, (k) => { return k.name ? [k.color, "dot", k.name] : null; }) + foot;
       };
     }
-    L.add({ id: o.id, name: o.name, icon: o.icon, group: o.group, tip: o.tip, taps: taps, dflt: o.dflt, apply: apply, legend: leg,
+    L.add({ id: o.id, name: o.name, icon: o.icon, group: o.group, tip: o.tip, taps: taps, dflt: o.dflt, apply: apply, legend: leg, lock: o.lock,
       kids: kidList,
       kidSet: o.kids ? () => { if (pMap) kidVis(pMap, L.isOn(o.id)); } : undefined,
       attach: (map, on) => {

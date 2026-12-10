@@ -213,3 +213,12 @@
 .beach-find .set-btn{min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:700 0.82rem system-ui,sans-serif;cursor:pointer}
 .beach-find #btn-sun{background:var(--sun);color:var(--sun-ink);border-color:#d7a72e}.beach-find .is-on{box-shadow:0 0 0 2px #ffd34d inset}.beach-find .is-busy{opacity:.7;cursor:progress}
 .beach-find .sun-opt{flex-basis:100%;display:flex;align-items:center;gap:6px;font-size:12.5px;padding:0;border:0;background:transparent}
+/* t443: password box for a locked layer */
+.lp-lock-bg { position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,0.45); display: flex; align-items: center; justify-content: center; }
+.lp-lock { background: #1b2028; color: #fff; border-radius: 12px; padding: 16px; width: min(300px, 86vw); display: flex; flex-direction: column; gap: 8px; font: 14px system-ui, sans-serif; box-shadow: 0 8px 30px rgba(0,0,0,0.5); }
+.lp-lock small { color: #c8ccd4; }
+.lp-lock input { font-size: 16px; padding: 8px 10px; border-radius: 8px; border: 1px solid #4a5160; background: #0f1318; color: #fff; }
+.lp-lock-err { color: #ff8a80; font-size: 12px; }
+.lp-lock-btns { display: flex; gap: 8px; justify-content: flex-end; }
+.lp-lock-btns button { border: 0; border-radius: 8px; padding: 8px 14px; font: 600 14px system-ui, sans-serif; background: #f5b301; color: #111; cursor: pointer; }
+.lp-lock-btns .lp-lock-no { background: #3a4150; color: #fff; }
