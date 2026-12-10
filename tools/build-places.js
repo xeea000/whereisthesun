@@ -59,7 +59,7 @@ JSON.parse(fs.readFileSync(path.join(SRC, SET + ".json"), "utf8")).sort((a, b) =
 const caN = items.length;
 if (W.ov) {
   const q = "[out:json][timeout:280];(" + W.ov + ");out center tags;";
-  fetch("https://overpass-api.de/api/interpreter", "ov-" + SET + ".json", ["-G", "--data-urlencode", "data=" + q]).elements.forEach((e) => {
+  fetch("https://overpass-api.de/api/interpreter", "ov-" + SET + ".json", ["--data-urlencode", "data=" + q]).elements.forEach((e) => {
     const t = e.tags || {}, lat = e.lat != null ? e.lat : e.center && e.center.lat, lon = e.lon != null ? e.lon : e.center && e.center.lon;
     if (lat == null) return;
     add(lat, lon, W.code(t), 0.15, [cut(t.name, 90), cut(t.brand || t.operator, 60), e.type.charAt(0) + e.id, cut(t.capacity || t.shop, 60),
