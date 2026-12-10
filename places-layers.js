@@ -69,8 +69,8 @@
       ["green", "Greenhouse", "\ud83c\udf31", "#4db6ac"]],
     });
   /* Tesla & EV charging (t443): charging stations in Canada (OpenStreetMap), Tesla Superchargers, destination chargers and stores worldwide
-   * (OpenStreetMap brand tag, one Overpass query at build time). Range circles: a disc of the chosen battery range around each site, drawn
-   * faint so overlapping discs add up (darker = more chargers in reach). Superchargers have their own range and colour */
+   * (OpenStreetMap brand tag, one Overpass query at build time). Range: the area within the chosen battery range of any
+   * charger, shaded once however many discs overlap. Superchargers have their own range, switch and colour */
   var EV_R = { super: 400, other: 400 }, EV_ON = { super: true, other: false };
   try {
     ["super", "other"].forEach((k) => {
@@ -79,33 +79,39 @@
       if (v != null) EV_ON[k] = v === "1";
     });
   } catch (e) {}
-  var evMap = null, evPts = null, evT = 0;
-  /* a disc of km around a point as a 48-sided polygon (fills from one layer stack, so overlaps get darker) */
-  var disc = (lon, lat, km) => {
-    var ring = [], k = Math.cos(lat * Math.PI / 180) || 1e-6;
-    for (var i = 0; i <= 48; i++) {
-      var a = i / 48 * 2 * Math.PI, dy = km * Math.cos(a) / 110.57, la = Math.max(-89.9, Math.min(89.9, lat + dy));
-      ring.push([lon + km * Math.sin(a) / (111.32 * k), la]);
-    }
-    return { type: "Polygon", coordinates: [ring] };
-  };
-  var ringData = () => {
-    if (!evPts) return K.fc([]);
-    var out = [];
-    evPts.forEach((f) => {
-      var sup = f.properties.k === "super", key = sup ? "super" : "other";
-      if (!EV_ON[key]) return;
-      var c = f.geometry.coordinates;
-      out.push({ type: "Feature", properties: { s: sup ? 1 : 0 }, geometry: disc(c[0], c[1], EV_R[key]) });
+  var evMap = null, evPts = null, evT = 0, evCan = null;
+  /* t443: range is drawn as one picture of the view (a canvas turned into an image on the map): every disc painted solid, then shown
+   * see-through, so overlapping discs merge into one shaded area instead of piling up into solid colour. Redrawn when the map stops */
+  var ringImg = () => {
+    var m = evMap, cv = m.getCanvas(), W = cv.clientWidth, H = cv.clientHeight, pad = 0.5;
+    var x0 = -W * pad, y0 = -H * pad, x1 = W * (1 + pad), y1 = H * (1 + pad), sc = Math.min(1, 1600 / (x1 - x0));
+    if (!evCan) evCan = document.createElement("canvas");
+    evCan.width = Math.round((x1 - x0) * sc); evCan.height = Math.round((y1 - y0) * sc);
+    var g = evCan.getContext("2d"), z = m.getZoom();
+    g.clearRect(0, 0, evCan.width, evCan.height);
+    [["other", "#2e9d4a"], ["super", "#e31937"]].forEach((x) => {
+      if (!EV_ON[x[0]]) return;
+      g.fillStyle = x[1]; g.beginPath();
+      evPts.forEach((f) => {
+        if ((f.properties.k === "super") !== (x[0] === "super")) return;
+        var c = f.geometry.coordinates, p = m.project(c);
+        var r = EV_R[x[0]] * 1000 / (40075016.686 * Math.cos(c[1] * Math.PI / 180) / (512 * Math.pow(2, z)));
+        if (p.x + r < x0 || p.x - r > x1 || p.y + r < y0 || p.y - r > y1) return;
+        var cx = (p.x - x0) * sc, cy = (p.y - y0) * sc;
+        g.moveTo(cx + r * sc, cy); g.arc(cx, cy, r * sc, 0, 2 * Math.PI);
+      });
+      g.fill();
     });
-    return K.fc(out);
+    var co = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map((q) => { var ll = m.unproject(q); return [ll.lng, Math.max(-85, Math.min(85, ll.lat))]; });
+    return { url: evCan.toDataURL("image/png"), coordinates: co };
   };
   var ringVis = () => {
-    if (!evMap || !evMap.getSource("ev-ring")) return;
-    var on = L.isOn("ev");
-    K.vis(evMap, ["ev-ring-other"], on && EV_ON.other);
-    K.vis(evMap, ["ev-ring-super", "ev-ring-super-line"], on && EV_ON.super);
-    if (on) evMap.getSource("ev-ring").setData(ringData());
+    if (!evMap || !evPts || !evMap.getLayer("ev-ring")) return;
+    var show = L.isOn("ev") && (EV_ON.super || EV_ON.other);
+    K.vis(evMap, ["ev-ring"], show);
+    if (!show) return;
+    var im = ringImg(), src = evMap.getSource("ev-ring");
+    if (src) src.updateImage(im);
   };
   var ringSoon = () => { clearTimeout(evT); evT = setTimeout(ringVis, 150); };
   var EVF = "data/world/ev.p.json?h=opt313";
@@ -113,31 +119,28 @@
     tip: "Electric vehicle charging stations in Canada, and Tesla Superchargers, destination chargers, stores and service centres worldwide (OpenStreetMap). " +
       "Range circles show how far a full battery reaches from each site",
     foot: () => {
-      return '<div class="ls-row"><small>Range circles: a faint disc of the set battery range around each charger; where discs overlap they add up, ' +
-        "so darker means more chargers in reach. Straight-line distance, not road distance. Tesla sites outside Canada are those tagged with the Tesla brand</small></div>";
+      return K.legKeys([["rgba(227,25,55,0.45)", "area", "within Supercharger range"], ["rgba(46,157,74,0.45)", "area", "within range of other chargers"]]) +
+        '<div class="ls-row"><small>Shaded area: places within the set battery range of at least one charger, straight-line distance, not road distance. ' +
+        "Tesla sites outside Canada are those tagged with the Tesla brand in OpenStreetMap</small></div>";
     },
     attrib: "EV charging: " + OWA,
     kinds: [["super", "Tesla Supercharger", "\u26a1", "#e31937"], ["dest", "Tesla destination charger", "\ud83d\udd0c", "#b71c1c"],
       ["fast", "Fast charger (CCS or CHAdeMO, or 50 kW+)", "\u26a1", "#00a152"], ["ev", "Charging station", "\ud83d\udd0c", "#43a047"],
       ["store", "Tesla store", "\ud83d\ude98", "#90a4ae"], ["service", "Tesla service centre", "\ud83d\udd27", "#607d8b"]],
     extra: (r) => { return r.extra ? "Capacity: " + tidy(r.extra) + " vehicles at once" : ""; },
-    extraIds: ["ev-ring-other", "ev-ring-super", "ev-ring-super-line"],
+    extraIds: ["ev-ring"],
     extraFn: (map) => {
       evMap = map;
       if (map.getSource("ev-ring")) { setTimeout(ringVis, 0); return; }
       K.loadJson(EVF).then((d) => {
         if (map.getSource("ev-ring")) return;
-        var fs = window.SunnyPoints.toFeatures(d).filter((f) => { return /^(super|dest|fast|ev)$/.test(f.properties.k); });
-        evPts = fs;
-        map.addSource("ev-ring", { type: "geojson", data: K.fc([]), tolerance: 1 });
-        var first = map.getLayer("ev-super") ? "ev-super" : K.before(map);
-        map.addLayer({ id: "ev-ring-other", type: "fill", source: "ev-ring", filter: ["==", ["get", "s"], 0],
-          paint: { "fill-color": "#43a047", "fill-opacity": 0.05 } }, first);
-        map.addLayer({ id: "ev-ring-super", type: "fill", source: "ev-ring", filter: ["==", ["get", "s"], 1],
-          paint: { "fill-color": "#e31937", "fill-opacity": 0.06 } }, first);
-        map.addLayer({ id: "ev-ring-super-line", type: "line", source: "ev-ring", filter: ["==", ["get", "s"], 1],
-          paint: { "line-color": "rgba(227,25,55,0.35)", "line-width": 0.7 } }, first);
-        if (K.uncapped) K.uncapped(map, ["ev-ring-other", "ev-ring-super", "ev-ring-super-line"]);
+        evPts = window.SunnyPoints.toFeatures(d).filter((f) => { return /^(super|dest|fast|ev)$/.test(f.properties.k); });
+        var im = ringImg();
+        map.addSource("ev-ring", { type: "image", url: im.url, coordinates: im.coordinates });
+        map.addLayer({ id: "ev-ring", type: "raster", source: "ev-ring", paint: { "raster-opacity": 0.22, "raster-fade-duration": 0 } },
+          map.getLayer("ev-super") ? "ev-super" : K.before(map));
+        if (K.uncapped) K.uncapped(map, ["ev-ring"]);
+        map.on("moveend", () => { if (L.isOn("ev")) ringSoon(); });
         setTimeout(ringVis, 0);
       }).catch(() => {});
     } });
