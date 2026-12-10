@@ -11,7 +11,7 @@
  *   vendor/lag-o-meter-1.7.0/sw-counter.js reads the worker's own timing entries and
  *   posts them to the page; the page itself reads 0 for every file this worker answers. */
 importScripts("vendor/lag-o-meter-1.7.0/sw-counter.js");
-var BUILD = "opt314"; /* deploy name, read by tools/write-version.js */
+var BUILD = "opt315"; /* deploy name, read by tools/write-version.js */
 self.SUNNY_BUILD = BUILD;
 var CACHE = "sunny-app-1";
 var STATIC = "sunny-static-1";
@@ -136,7 +136,7 @@ var PRECACHE = [
   "ships.js?h=e54220ab88",
   "ca-cell.js?h=72306a0203",
   "fire-lookout.js?h=b0768063e8",
-  "ca-cover.js?h=a790e7bfca",
+  "ca-cover.js?h=f8b2a3eb05",
   "badge-kit.js?h=ab2625c33c",
   "canada-static.js?h=cc05dcd59d",
   "world-layers.js?h=f164109c6c",
