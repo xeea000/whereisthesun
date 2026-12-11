@@ -175,7 +175,6 @@
    * strip clubs, adult and erotic shops, swinger clubs and love hotels, nude beaches and naturist resorts. Adults-only venues only */
   placeLayer({ id: "adult", name: "Adult (locked)", icon: "\ud83d\udd1e", group: "Fun & Games", untitled: "Adult venue", lock: "butts",
     tip: "Locked: asks for a password first. Strip clubs, adult and erotic shops, swinger clubs and love hotels, nude beaches and naturist resorts in Canada (OpenStreetMap)",
-    foot: () => { return '<div class="ls-row"><small>Canada only, as tagged in OpenStreetMap. The password only hides the layer from casual taps; it is not security</small></div>'; },
     attrib: "Adult: " + OWA,
     kinds: [["strip", "Strip club", "\ud83d\udc83", "#e91e63"], ["shop", "Adult or erotic shop", "\ud83d\udc8b", "#ab47bc"],
       ["club", "Swinger club or love hotel", "\ud83d\udd10", "#7e57c2"], ["nude", "Nude beach or naturist resort", "\ud83c\udfd6\ufe0f", "#ffb74d"]] });
