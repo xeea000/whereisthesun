@@ -150,8 +150,8 @@
     kidSet: redraw,
     legend: () => {
       if (!K.kids.anyOn(CELL_KIDS)) return "";
-      return K.legKeys([["rgba(26,152,80,0.8)", "area", "strong"], ["rgba(254,224,139,0.8)", "area", "fair"], ["rgba(215,48,39,0.6)", "area", "weak"]]) +
-        "<div class=\"lp-note\">White dots are real ISED cell sites; colour fades out from each. Blur widens or tightens the fade. Estimate, not official coverage. Reach: under 1 GHz 8 km, 1-2.7 GHz 3 km, 3.5 GHz 1.2 km, mmWave 0.3 km, capped by the radio horizon.</div>";
+      return K.legKeys([["#ffffff", "dot", "cell site"], ["rgba(26,152,80,0.8)", "area", "strong"], ["rgba(254,224,139,0.8)", "area", "fair"], ["rgba(215,48,39,0.6)", "area", "weak"]]) +
+        "<div class=\"lp-note\">Estimate, not official coverage. Reach: under 1 GHz 8 km, 1-2.7 GHz 3 km, 3.5 GHz 1.2 km, mmWave 0.3 km, capped by the radio horizon.</div>";
     },
     attach: (m, want) => {
       map = m;

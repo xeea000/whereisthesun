@@ -35,7 +35,6 @@
   /* Fast food by type (t443): OpenStreetMap amenity=fast_food in Canada, typed by the first value of its cuisine tag; none tagged goes to Other */
   placeLayer({ id: "fastfood", name: "Fast food by type", icon: "\ud83c\udf54", group: "Civic", untitled: "Fast food",
     tip: "Fast food places in Canada by the kind of food OpenStreetMap lists for them (the cuisine tag). Places with no cuisine tag are under Other",
-    foot: () => { return '<div class="ls-row"><small>Type comes from the cuisine tag as mapped in OpenStreetMap, Canada only</small></div>'; },
     attrib: "Fast food: " + OWA,
     kinds: [["burger", "Burgers", "\ud83c\udf54", "#ffb300"], ["pizza", "Pizza", "\ud83c\udf55", "#ef5350"], ["chicken", "Chicken", "\ud83c\udf57", "#ff8a65"],
       ["sandwich", "Sandwiches, subs & bagels", "\ud83e\udd6a", "#aed581"], ["kebab", "Kebab, shawarma & gyros", "\ud83e\udd59", "#d4a373"],
@@ -58,7 +57,6 @@
   placeLayer({ id: "farms", file: "farm", name: "Farms by type", icon: "\ud83c\udf3e", group: "Human impact", untitled: "Farm",
     tip: "Farms in Canada by what OpenStreetMap says they grow or raise (crop, produce or animal tags), plus orchards, vineyards and greenhouses. " +
       "Farmland with nothing tagged is not shown",
-    foot: () => { return '<div class="ls-row"><small>Only what is tagged in OpenStreetMap, Canada only. Most farmland has no crop tagged, so it is not shown</small></div>'; },
     attrib: "Farms: " + OWA,
     kinds: [["wheat", "Wheat, oats, barley & grain", "\ud83c\udf3e", "#e0b04a"], ["corn", "Corn", "\ud83c\udf3d", "#ffd54f"], ["soy", "Soybeans", "\ud83e\uded8", "#a1887f"],
       ["canola", "Canola", "\ud83c\udf3c", "#fff176"], ["potato", "Potatoes", "\ud83e\udd54", "#bcaaa4"], ["veg", "Vegetables (cabbage, beets, carrots and more)", "\ud83e\udd6c", "#66bb6a"],
@@ -119,9 +117,7 @@
     tip: "Electric vehicle charging stations in Canada, and Tesla Superchargers, destination chargers, stores and service centres worldwide (OpenStreetMap). " +
       "Range circles show how far a full battery reaches from each site",
     foot: () => {
-      return K.legKeys([["rgba(227,25,55,0.45)", "area", "within Supercharger range"], ["rgba(46,157,74,0.45)", "area", "within range of other chargers"]]) +
-        '<div class="ls-row"><small>Shaded area: places within the set battery range of at least one charger, straight-line distance, not road distance. ' +
-        "Tesla sites outside Canada are those tagged with the Tesla brand in OpenStreetMap</small></div>";
+      return K.legKeys([["rgba(227,25,55,0.45)", "area", "within Supercharger range"], ["rgba(46,157,74,0.45)", "area", "within range of other chargers"]]);
     },
     attrib: "EV charging: " + OWA,
     kinds: [["super", "Tesla Supercharger", "\u26a1", "#e31937"], ["dest", "Tesla destination charger", "\ud83d\udd0c", "#b71c1c"],
