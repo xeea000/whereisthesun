@@ -55,7 +55,7 @@
       ["bed", "Beds & mattresses", "\ud83d\udecf\ufe0f", "#64b5f6"], ["light", "Lighting", "\ud83d\udca1", "#ffd54f"]] });
   /* Farms by type (t443): OpenStreetMap in Canada. A crop or animal only where the farm's crop, produce, product or animal tag names it;
    * orchards, vineyards and greenhouses from their land use. Farmland with no crop or animal tagged is left out, never guessed */
-  placeLayer({ id: "farms", name: "Farms by type", icon: "\ud83c\udf3e", group: "Human impact", untitled: "Farm",
+  placeLayer({ id: "farms", file: "farm", name: "Farms by type", icon: "\ud83c\udf3e", group: "Human impact", untitled: "Farm",
     tip: "Farms in Canada by what OpenStreetMap says they grow or raise (crop, produce or animal tags), plus orchards, vineyards and greenhouses. " +
       "Farmland with nothing tagged is not shown",
     foot: () => { return '<div class="ls-row"><small>Only what is tagged in OpenStreetMap, Canada only. Most farmland has no crop tagged, so it is not shown</small></div>'; },
