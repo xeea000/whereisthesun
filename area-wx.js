@@ -31,7 +31,9 @@
       if (r.status === 429 || r.status >= 500) {
         var e = new Error("busy " + r.status);
         var ra = r.headers.get("Retry-After");
-        e.wait = /^\d/.test((ra == null ? "" : ra)) && isFinite(Number(ra)) ? Number(ra) * 1000 : Math.max(0, Date.parse(ra) - Date.now()) || 0;
+        var waitMs = Math.max(0, Date.parse(ra) - Date.now());
+        if (!isFinite(waitMs)) waitMs = 0;
+        e.wait = /^\d/.test((ra == null ? "" : ra)) && isFinite(Number(ra)) ? Number(ra) * 1000 : waitMs;
         e.busy = true;
         throw e;
       }

@@ -27,7 +27,9 @@ function lagLine(dir) {
     h.update(bytes);
   }
   fs.readdirSync(dir, { withFileTypes: true }).filter(isFile).map(nameOf).sort().forEach(addFile);
-  var version = /VERSION = "([^"]+)"/.exec(fs.readFileSync(path.join(dir, "version.js"), "utf8"))[1];
+  var versionMatch = /VERSION = "([^"]+)"/.exec(fs.readFileSync(path.join(dir, "version.js"), "utf8"));
+  if (!versionMatch) throw new Error("version");
+  var version = versionMatch[1];
   return "lag-o-meter " + version + " sha256:" + h.digest("hex");
 }
 var lag = lagLine(path.join(root, LAG_DIR));

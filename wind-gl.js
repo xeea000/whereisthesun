@@ -25,17 +25,17 @@
   var GY = 10;
   function shader(gl, type, src) {
     var s = gl.createShader(type);
+    if (!s) throw new Error("shader");
     gl.shaderSource(s, src);
     gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
     return s;
   }
   function program(gl, vs, fs) {
     var p = gl.createProgram();
+    if (!p) throw new Error("program");
     gl.attachShader(p, shader(gl, gl.VERTEX_SHADER, vs));
     gl.attachShader(p, shader(gl, gl.FRAGMENT_SHADER, fs));
     gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
     var out = { p: p };
     var n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
     for (var i = 0; i < n; i++) {
@@ -207,6 +207,7 @@
   function drawPoints(color, alpha, size) {
     var gl = this.gl;
     var p = this.drawProg;
+    if (!gl.getProgramParameter(p.p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p.p));
     gl.useProgram(p.p);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.pbuf);
     gl.enableVertexAttribArray(p.a_p);
@@ -228,6 +229,7 @@
     gl.disable(gl.DEPTH_TEST);
     gl.viewport(0, 0, this.w, this.h);
     var q = this.quadProg;
+    if (!gl.getProgramParameter(q.p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(q.p));
     gl.useProgram(q.p);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.screenA);
@@ -242,6 +244,7 @@
     this.drawPoints([0.92, 0.96, 1], 0.25 + 0.6 * vis, size);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.disable(gl.BLEND);
+    if (!gl.getProgramParameter(q.p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(q.p));
     gl.useProgram(q.p);
     gl.bindTexture(gl.TEXTURE_2D, this.screenB);
     gl.uniform1f(q.u_opacity, 1);

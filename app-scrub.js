@@ -184,7 +184,7 @@ function sunnyStep14() {
   btnSun.addEventListener("click", () => { lastFind = true; goNearestBeaches(); });
   if (toggleSunny) {
     function stopSunBubble(e) {
-      if (e && e.stopPropagation) e.stopPropagation();
+      e.stopPropagation();
     }
     toggleSunny.addEventListener("click", stopSunBubble);
     toggleSunny.addEventListener("change", () => {

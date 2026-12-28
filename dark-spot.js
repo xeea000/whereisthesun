@@ -27,8 +27,8 @@
     if (!imgs[k]) imgs[k] = new Promise((ok, no) => {
       var im = new Image();
       im.crossOrigin = "anonymous";
-      im.onload = () => { var cv = document.createElement("canvas"); cv.width = cv.height = 256; var g = cv.getContext("2d"); g.drawImage(im, 0, 0);
-        ok(g.getImageData(0, 0, 256, 256).data); };
+      im.onload = () => { try { var cv = document.createElement("canvas"); cv.width = cv.height = 256; var g = cv.getContext("2d"); g.drawImage(im, 0, 0);
+        ok(g.getImageData(0, 0, 256, 256).data); } catch (eLoad) { no(eLoad); } };
       im.onerror = () => { delete imgs[k]; no(new Error("tile")); };
       im.src = (base || URL0) + z + "/" + y + "/" + x + ".png";
     });

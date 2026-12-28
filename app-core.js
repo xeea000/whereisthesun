@@ -513,7 +513,7 @@ function sunnyStep01() {
   } catch (eBasemap) { keepFailure(eBasemap, ["QuotaExceededError", "SecurityError"]); }
   try {
     savedOp = localStorage.getItem(OPACITY_KEY);
-    if (savedOp != null && cloudOpacityEl) {
+    if (!(savedOp === null) && cloudOpacityEl) {
       opN = Number(savedOp);
       if (isFinite(opN)) {
         opN = Math.max(0, Math.min(100, Math.round(opN)));
@@ -567,9 +567,9 @@ function sunnyStep01() {
   } catch (eLoop) { keepFailure(eLoop, ["QuotaExceededError", "SecurityError"]); }
   try {
     savedSpeed = localStorage.getItem(SPEED_KEY);
-    if (savedSpeed != null) {
+    if (!(savedSpeed === null)) {
       spN = Number(savedSpeed);
-      if (spN === 0.5 || spN === 1 || spN === 1.5 || spN === 2 || spN === 3) {
+      if (savedSpeed === "0.5" || savedSpeed === "1" || savedSpeed === "1.5" || savedSpeed === "2" || savedSpeed === "3") {
         playSpeed = spN;
       }
     }
@@ -581,7 +581,7 @@ function sunnyStep01() {
   } catch (eRange) { keepFailure(eRange, ["QuotaExceededError", "SecurityError"]); }
   try {
     savedLs = localStorage.getItem(LOOP_START_KEY);
-    if (savedLs != null && savedLs !== "") {
+    if (!(savedLs === null) && !(savedLs === "")) {
       lsN = Number(savedLs);
       if (isFinite(lsN) && lsN >= 0 && lsN <= 1) _sunnySavedLoopStartFrac = lsN;
     }

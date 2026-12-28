@@ -397,13 +397,15 @@
     ovReady = new Promise((res, rej) => {
       var img = new Image();
       img.onload = () => {
-        var c = document.createElement("canvas");
-        c.width = img.width; c.height = img.height;
-        var ctx = c.getContext("2d", { willReadFrequently: true });
-        ctx.drawImage(img, 0, 0);
-        ovRaw = ctx.getImageData(0, 0, c.width, c.height);
-        ovRawW = c.width; ovRawH = c.height;
-        res(ovRaw);
+        try {
+          var c = document.createElement("canvas");
+          c.width = img.width; c.height = img.height;
+          var ctx = c.getContext("2d", { willReadFrequently: true });
+          ctx.drawImage(img, 0, 0);
+          ovRaw = ctx.getImageData(0, 0, c.width, c.height);
+          ovRawW = c.width; ovRawH = c.height;
+          res(ovRaw);
+        } catch (eOv) { rej(eOv); }
       };
       img.onerror = () => { rej(new Error("ov-raw")); };
       img.src = OV_RAW_URL;

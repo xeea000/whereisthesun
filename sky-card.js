@@ -140,11 +140,13 @@
       var img = new Image();
       img.crossOrigin = "anonymous";
       img.onload = () => {
-        var cv = document.createElement("canvas");
-        cv.width = cv.height = 256;
-        var g = cv.getContext("2d");
-        g.drawImage(img, 0, 0);
-        res(g);
+        try {
+          var cv = document.createElement("canvas");
+          cv.width = cv.height = 256;
+          var g = cv.getContext("2d");
+          g.drawImage(img, 0, 0);
+          res(g);
+        } catch (eImg) { rej(eImg); }
       };
       img.onerror = rej;
       img.src = url;

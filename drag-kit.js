@@ -65,6 +65,8 @@
   var g = null; /* {id, kind, x0, y0, active, el, side, start} */
   var swallowClick = false;
   function end() {
+    if (moveQ) { cancelAnimationFrame(moveQ); moveQ = 0; if (lastMove) applyMove(lastMove); }
+    lastMove = null;
     if (!g) return;
     if (g.active) {
       document.body.classList.remove("sk-dragging");
@@ -114,14 +116,20 @@
     if (!handle) return; /* card body content stays a scroll area */
     g = { id: e.pointerId, kind: "card", x0: e.clientX, y0: e.clientY, el: peek, cap: peek, active: false, mouse: e.pointerType === "mouse" };
   }
+  var moveQ = 0, lastMove = null;
   function onMove(e) {
+    if (!g || e.pointerId !== g.id) return;
+    if (e.cancelable) e.preventDefault();
+    lastMove = { clientX: e.clientX, clientY: e.clientY, pointerId: e.pointerId, cancelable: false };
+    if (!moveQ) moveQ = requestAnimationFrame(() => { moveQ = 0; if (lastMove) applyMove(lastMove); });
+  }
+  function applyMove(e) {
     if (!g || e.pointerId !== g.id) return;
     var dx = e.clientX - g.x0, dy = e.clientY - g.y0, far = Math.abs(dx) + Math.abs(dy);
     if (!g.active) {
       if (far < MOVE) return;
       activate();
     }
-    if (e.cancelable) e.preventDefault();
     if (g.kind === "card") {
       cardPos = { left: g.start.left + dx, top: g.start.top + dy };
       placeCard(g.el);

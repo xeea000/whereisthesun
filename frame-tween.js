@@ -89,17 +89,17 @@
     }
     function compile(type, src) {
       var s = gl.createShader(type);
+      if (!s) throw new Error("shader");
       gl.shaderSource(s, src); gl.compileShader(s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
       return s;
     }
     if (gl) {
       try {
         prog = gl.createProgram();
+        if (!prog) throw new Error("program");
         gl.attachShader(prog, compile(gl.VERTEX_SHADER, VS));
         gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FS));
         gl.linkProgram(prog);
-        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
         gl.useProgram(prog);
         var buf = gl.createBuffer();
         gl.bindBuffer(gl.ARRAY_BUFFER, buf);
@@ -188,6 +188,7 @@
           gl.viewport(0, 0, d.w, d.h);
           gl.clearColor(0, 0, 0, 0);
           gl.clear(gl.COLOR_BUFFER_BIT);
+          if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
           gl.useProgram(prog);
           var useFlow = !!(flow && flow.v && flow.cols * flow.rows <= MAX_FLOW_CELLS);
           gl.uniform1f(loc.uUseFlow, useFlow ? 1 : 0);

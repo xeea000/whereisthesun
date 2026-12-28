@@ -152,7 +152,7 @@
     if (!s) {
       g.beginPath(); g.arc(32, 32, 13, 0, 7); g.fillStyle = "#8a8a8a"; g.fill();
       g.lineWidth = 1.5; g.strokeStyle = "#111"; g.stroke();
-      return asCanvas ? c : g.getImageData(0, 0, c.width, c.height);
+      return c;
     }
     if (full) {
       g.beginPath(); g.arc(32, 32, 30, 0, 7); g.fillStyle = "#151515"; g.fill();
@@ -178,7 +178,7 @@
       pin(g, 0, 1, "#e8342e");
       s.ev.forEach((e) => { pin(g, (+e.slice(1) / 4) * Math.PI / 6, 0.85, e.charAt(0) === "s" ? "#ff8a3d" : "#ffd54a"); });
     }
-    return asCanvas ? c : g.getImageData(0, 0, c.width, c.height);
+    return c;
   };
   var image = (m, s) => {
     var k = keyOf(s);

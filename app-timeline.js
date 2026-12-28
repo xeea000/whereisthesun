@@ -340,8 +340,12 @@ var PAUSE_ICO_HTML;
     try { localStorage.setItem(LOOP_KEY, playLoop ? "1" : "0"); } catch (eL) { keepFailure(eL, ["QuotaExceededError", "SecurityError"]); }
   }
   function normalizePlaySpeed(v) {
-    var n = Number(v);
-    if (n === 0.5 || n === 1 || n === 1.5 || n === 2 || n === 3) return n;
+    var key = String(v);
+    if (key === "0.5") return 0.5;
+    if (key === "1") return 1;
+    if (key === "1.5") return 1.5;
+    if (key === "2") return 2;
+    if (key === "3") return 3;
     return 1;
   }
   function getPlaySpeed() {
@@ -350,8 +354,8 @@ var PAUSE_ICO_HTML;
   }
   function speedLabel(sp) {
     var n = normalizePlaySpeed(sp);
-    if (n === 0.5) return "0.5x";
-    if (n === 1.5) return "1.5x";
+    if (String(n) === "0.5") return "0.5x";
+    if (String(n) === "1.5") return "1.5x";
     return String(n) + "x";
   }
   function syncSpeedMenuUi() {

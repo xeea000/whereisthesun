@@ -3,7 +3,7 @@
  * Names here are page-wide and shared by every app-*.js file; startSunny in app.js runs each part's step in order. */
 "use strict";
 var WIND_CACHE_TTL_MS, WIND_COLS, WIND_ROWS, WIND_BATCH, WIND_MOVE_DEBOUNCE_MS, windLayerEl, windCanvas, windCtx;
-var windField, windCache, windParticles, windRaf, windLastTs, windAccumMs, WIND_FRAME_MS, windFetchGen;
+var windField, windCache, windParticles, windRaf, windLastTs, windAccumMs, WIND_FRAME_MS, windFetchGen = 0;
 var windMoveTimer, windFetchPromise, windDpr, windMoving, windNeedsReseed, windSpawnCursor, windGrid, windFieldWaiting;
 var windCellCounts;
   function loadAround(lat, lon) {
@@ -604,7 +604,6 @@ function sunnyStep10() {
   windLastTs = 0;
   windAccumMs = 0; /* opt55/56: rAF throttle accumulator */
   WIND_FRAME_MS = 1000 / 28; /* ~28fps cheap smoothness */
-  windFetchGen = 0;
   windMoveTimer = null;
   windFetchPromise = null;
   windDpr = 1;

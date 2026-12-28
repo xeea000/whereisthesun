@@ -36,7 +36,8 @@
     c.checked = localStorage.getItem("sunny.dev") === "1";
     c.addEventListener("change", () => { localStorage.setItem("sunny.dev", c.checked ? "1" : "0"); sync(); });
     sync();
-    new MutationObserver(sync).observe(document.body, { childList: true, subtree: true });
+    var host = document.getElementById("layers-panel");
+    if (host) new MutationObserver(sync).observe(host, { childList: true, subtree: true });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
