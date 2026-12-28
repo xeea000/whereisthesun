@@ -356,7 +356,7 @@
       var pitch = st.c.length > 4 ? Number(st.c[4]) : 0;
       if (isFinite(lat) && isFinite(lng) && isFinite(z)) {
         try {
-          map.jumpTo({ center: [lng, lat], zoom: z, bearing: bearing || 0, pitch: pitch || 0 });
+          map.jumpTo({ center: [lng, lat], zoom: z, bearing: bearing == null ? 0 : bearing, pitch: pitch == null ? 0 : pitch });
         } catch (e) {}
       }
       applyLayers(st);

@@ -100,7 +100,7 @@
         var cs = getComputedStyle(c);
         if (cs.display === "none" || cs.visibility === "hidden" || +cs.opacity === 0) return;
         if (c.tagName === "IMG" && !c.naturalWidth) return;
-        try { ctx.globalAlpha = +cs.opacity || 1; ctx.drawImage(c, r.x, r.y, r.w, r.h); } catch (e) {}
+        try { ctx.globalAlpha = (isFinite(+cs.opacity) && +cs.opacity !== 0 ? +cs.opacity : 1); ctx.drawImage(c, r.x, r.y, r.w, r.h); } catch (e) {}
       });
       g.style.cssText = "position:absolute;left:0;top:0;width:" + r.W + "px;height:" + r.H + "px;pointer-events:none;transition:opacity .35s;opacity:" + (getComputedStyle(el).opacity || 1);
       g.style.zIndex = getComputedStyle(el).zIndex;

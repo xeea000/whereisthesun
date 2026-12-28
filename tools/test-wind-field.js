@@ -32,7 +32,7 @@ function refSample(lon, lat) {
   return { u: (a[0] * (1 - fx) + b[0] * fx) * (1 - fy) + (c[0] * (1 - fx) + d[0] * fx) * fy,
     v: (a[1] * (1 - fx) + b[1] * fx) * (1 - fy) + (c[1] * (1 - fx) + d[1] * fx) * fy };
 }
-const ctx = { window: {}, localStorage: { getItem: (k) => store[k] ?? null, setItem() {} }, fetch: () => new Promise(() => {}),
+const ctx = { window: {}, localStorage: { getItem: (k) => Object.prototype.hasOwnProperty.call(store, k) ? store[k] : null, setItem() {} }, fetch: () => new Promise(() => {}),
   setTimeout, Date, Math, JSON, Object, Array, Number, isFinite, Float64Array, console };
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "wind-field.js"), "utf8"), ctx);

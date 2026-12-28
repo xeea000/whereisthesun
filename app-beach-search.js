@@ -164,7 +164,7 @@
       });
     }
     /* opt203: up to WX_PARALLEL sunny-search batches in flight */
-    var parallel = Math.max(1, Number(WX_PARALLEL) || 1);
+    var parallel = Math.max(1, (isFinite(Number(WX_PARALLEL)) && Number(WX_PARALLEL) !== 0 ? Number(WX_PARALLEL) : 1));
     var starters = [];
     var w;
     for (w = 0; w < parallel; w++) starters.push(runWorker());

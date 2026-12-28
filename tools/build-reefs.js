@@ -52,7 +52,7 @@ const items = [];
 const crw = get("https://coralreefwatch.noaa.gov/product/vs/vs_polygons.json", "crw-stations.json").features;
 crw.filter((f) => { return f.geometry.type === "Point"; }).forEach((f) => {
   const p = f.properties, c = f.geometry.coordinates;
-  items.push({ lat: c[1], lon: c[0], code: "crw" + (+p.alert || 0),
+  items.push({ lat: c[1], lon: c[0], code: "crw" + ((isFinite(+p.alert) ? +p.alert : 0)),
     row: [cut(p.name, 90), "", "", "", [p.date, p.sst, p.ssta, p.dhw, p.alert, p.gauge_page].join("|")] });
 });
 const crwN = items.length, seen = {};

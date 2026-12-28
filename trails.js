@@ -199,7 +199,7 @@
     var title = p.n || (p.k === "p" ? (PEAK[p.g] || "Summit") : (TYPE[p.k] || "Trail"));
     var typ = p.k === "p" ? (PEAK[p.g] || "Summit") : (p.net === "trailhead" ? "Trailhead" : (TYPE[p.k] || "Trail"));
     var grade = p.k === "p" ? "" : (GRADE[p.g] || "Not graded");
-    var extra = +p.extra || 0;
+    var extra = (isFinite(+p.extra) ? +p.extra : 0);
     var measure = "";
     if (p.k === "p" && extra) measure = Math.round(extra) + " m";
     if (p.k !== "p" && extra) measure = (extra / 10).toFixed(1).replace(/\.0$/, "") + " km";

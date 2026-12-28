@@ -201,7 +201,7 @@
     });
   }
   function zoomNote(map, minZoom, label) {
-    if (!map || map.getZoom() >= (minZoom || 0)) return "";
+    if (!map || map.getZoom() >= (minZoom == null ? 0 : minZoom)) return "";
     return (label == null ? "" : label);
   }
   /* main Overpass server first, then mirrors when busy; each gets 90 s (busy, a town tile takes 45-55 s), queries ask [timeout:] the same */

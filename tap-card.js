@@ -157,7 +157,7 @@
     setTimeout(() => { step(later ? 3 : 0); }, 450);
   };
   window.SunnyTapValue = Object.assign(window.SunnyTapValue || {}, {
-    aurora: (ll) => { var A = window.SunnyAurora, v = A ? A.at(ll.lng, ll.lat) : 0; return "Aurora chance here " + Math.round(v || 0) + " %"; },
+    aurora: (ll) => { var A = window.SunnyAurora, v = A ? A.at(ll.lng, ll.lat) : 0; return "Aurora chance here " + Math.round(v == null ? 0 : v) + " %"; },
     sunhours: (ll) => { var S = window.SunnySunHours, v = S ? S.at(ll) : null; return v == null ? "" : "About " + S.fmt(v) + " of direct sun today here"; }
   });
   hookLayers();

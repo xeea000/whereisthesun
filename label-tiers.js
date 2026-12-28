@@ -147,7 +147,7 @@
   }
   function textSize(key, start) {
     var fc = SIZE[key];
-    start = start || 0;
+    if (start == null) start = 0;
     return ["interpolate", ["linear"], ["zoom"], start, fc[0], start + (fc[1] - fc[0]) / GROW, fc[1]];
   }
   /* country rows read their area class size, every other row its rank size */

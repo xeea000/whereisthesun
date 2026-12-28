@@ -244,7 +244,7 @@
       idleAdd(map, "rockage", "age-fill", ageApply);
       map.on("click", "age-fill", (e) => {
         var p = e.features[0].properties;
-        K.show(map, e.lngLat, icsName(+p.best_age_bottom || 0) + " rock", [age(p), ([p.lith_class1, p.lith_type1].filter(Boolean).join(", "))],
+        K.show(map, e.lngLat, icsName((isFinite(+p.best_age_bottom) ? +p.best_age_bottom : 0)) + " rock", [age(p), ([p.lith_class1, p.lith_type1].filter(Boolean).join(", "))],
           ["Macrostrat (CC BY 4.0)", "https://macrostrat.org/map/loc/" + e.lngLat.lng.toFixed(4) + "/" + e.lngLat.lat.toFixed(4)]);
       });
       ageApply(map, on);

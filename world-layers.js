@@ -403,7 +403,7 @@
     if (!tOv) return [];
     return (tOv.pts == null ? [] : tOv.pts).map((r) => {
       /* [lat, lon, n, h, k] */
-      var h = +r[3] || 0;
+      var h = (isFinite(+r[3]) ? +r[3] : 0);
       return { type: "Feature", geometry: { type: "Point", coordinates: [r[1], r[0]] },
         properties: { k: r[4] + String(r[3] || 0), t: "ov", i: -1, ov: 1, sites: r[2], n: r[2], h: h } };
     });
@@ -411,7 +411,7 @@
   var tHeightOf = (f) => {
     if (+f.properties.h > 0) return +f.properties.h;
     var k = String(K.text(f.properties.k));
-    return +k.slice(1) || 0;
+    return (isFinite(+k.slice(1)) ? +k.slice(1) : 0);
   };
   var tCurFeats = [];
   var tHeights = () => { return tCurFeats.map(tHeightOf).filter((h) => { return h > 0; }); };

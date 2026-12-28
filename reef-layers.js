@@ -15,7 +15,7 @@
     [[5, 6, 7], "Alert level 3 to 5 (severe, deaths likely)"]];
   var crwOf = (r) => {
     var p = String((r.crw == null ? "" : r.crw)).split("|");
-    return { date: p[0], sst: +p[1], ssta: +p[2], dhw: +p[3], alert: +p[4] || 0, page: p[5] };
+    return { date: p[0], sst: +p[1], ssta: +p[2], dhw: +p[3], alert: (isFinite(+p[4]) ? +p[4] : 0), page: p[5] };
   };
   var CRWA = 'Coral bleaching: <a href="' + NOAA + '" target="_blank" rel="noopener">NOAA Coral Reef Watch</a> (public domain)';
   WK.pointLayer({ id: "bleaching", file: "reefs", name: "Coral bleaching watch", icon: "\ud83c\udf21\ufe0f", group: "Ocean", kids: true,

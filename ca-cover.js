@@ -118,7 +118,7 @@
     if (want) redraw();
   };
   function setBlur(v) {
-    blur = Math.max(0.5, Math.min(2.5, +v || 1));
+    blur = Math.max(0.5, Math.min(2.5, (isFinite(+v) && +v !== 0 ? +v : 1)));
     try { localStorage.setItem(BLUR_KEY, String(blur)); } catch (e) {}
     if (map && map.getLayer("ca-cov-heat")) { try { map.setPaintProperty("ca-cov-heat", "heatmap-radius", radAll()); } catch (e2) {} }
     var val = document.querySelector(".cov-blur .hi-year-range-val");

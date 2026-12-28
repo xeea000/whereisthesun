@@ -19,7 +19,7 @@ const near = (a, b) => {
 };
 /* a grid of about 1 km cells so the 50 m checks look only at neighbours */
 const grid = {};
-const cell = (p, di, dj) => { return Math.floor(p.lat * 100 + (di || 0)) + ":" + Math.floor(p.lon * 100 + (dj || 0)); };
+const cell = (p, di, dj) => { return Math.floor(p.lat * 100 + (di == null ? 0 : di)) + ":" + Math.floor(p.lon * 100 + (dj == null ? 0 : dj)); };
 const around = (p) => {
   const out = [];
   [-1, 0, 1].forEach((di) => { [-1, 0, 1].forEach((dj) => { out.push(...(grid[cell(p, di, dj)] || [])); }); });

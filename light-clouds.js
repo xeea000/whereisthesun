@@ -111,8 +111,8 @@
   function frameUrl(url) {
     var boxText = param(url, "BBOX");
     var ms = Date.parse(param(url, "TIME"));
-    var w = Math.max(16, Math.min(1024, Number(param(url, "WIDTH")) || 512));
-    var h = Math.max(16, Math.min(1024, Number(param(url, "HEIGHT")) || 512));
+    var w = Math.max(16, Math.min(1024, (isFinite(Number(param(url, "WIDTH"))) && Number(param(url, "WIDTH")) !== 0 ? Number(param(url, "WIDTH")) : 512)));
+    var h = Math.max(16, Math.min(1024, (isFinite(Number(param(url, "HEIGHT"))) && Number(param(url, "HEIGHT")) !== 0 ? Number(param(url, "HEIGHT")) : 512)));
     showLabel();
     return fetchGrid(boxText).then((grid) => {
       return grid && isFinite(ms) ? paint(grid, ms, w, h) : null;

@@ -378,7 +378,7 @@
   }
   function cardRiver(map, e) {
     var p = e.features[0].properties;
-    var ton = +p.ton || 0;
+    var ton = (isFinite(+p.ton) ? +p.ton : 0);
     var rows = ["This river sends a lot of plastic to the sea."];
     rows.push("About " + (ton >= 10 ? Math.round(ton) : Math.round(ton * 10) / 10) + " tons a year (model).");
     if (+p.rank > 0 && +p.rank <= 318) rows.push("Among the top 1% of rivers worldwide.");

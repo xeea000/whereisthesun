@@ -49,7 +49,9 @@
     if (s.w) { var w = clamp(s.w, L.minW, L.maxW); panel.style.width = w + "px"; panel.style.maxWidth = w + "px"; }
     if (s.dy != null) {
       var cs = panel.style; cs.top = ""; cs.bottom = "";
-      var r = getComputedStyle(panel), t0 = parseFloat(r.top) || 0, b0 = parseFloat(r.bottom) || 0;
+      var r = getComputedStyle(panel), t0 = parseFloat(r.top), b0 = parseFloat(r.bottom);
+      if (!isFinite(t0)) t0 = 0;
+      if (!isFinite(b0)) b0 = 0;
       var dy = clamp(s.dy, PAD - t0, b0 - PAD);
       cs.top = t0 + dy + "px"; cs.bottom = b0 - dy + "px";
     }
@@ -85,7 +87,10 @@
       g.start = { left: r.left, top: r.top };
     } else {
       var p = g.panel, cs = getComputedStyle(p);
-      g.start = { w: p.getBoundingClientRect().width, top: parseFloat(cs.top) || 0, bottom: parseFloat(cs.bottom) || 0, open: p.classList.contains("is-open") };
+      var top0 = parseFloat(cs.top), bot0 = parseFloat(cs.bottom);
+      if (!isFinite(top0)) top0 = 0;
+      if (!isFinite(bot0)) bot0 = 0;
+      g.start = { w: p.getBoundingClientRect().width, top: top0, bottom: bot0, open: p.classList.contains("is-open") };
       var s = get(g.side.key) || {};
       g.save = { w: s.w || null, dy: s.dy || 0 };
       g.dy0 = g.save.dy;

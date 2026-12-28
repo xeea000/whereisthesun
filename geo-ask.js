@@ -28,7 +28,7 @@
     }
   }
   function setHoldMs(ms) {
-    var until = Date.now() + Math.max(0, ms || 0);
+    var until = Date.now() + Math.max(0, ms == null ? 0 : ms);
     if (until > holdUntil) holdUntil = until;
     notifyHold();
   }

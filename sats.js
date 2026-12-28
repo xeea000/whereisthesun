@@ -53,7 +53,7 @@
     };
     return c.then((ca) => { return ca.match(u); }).catch(() => { return null; }).then((hit) => {
       if (!hit) return fresh();
-      var at = +hit.headers.get("x-at") || 0;
+      var at = (isFinite(+hit.headers.get("x-at")) ? +hit.headers.get("x-at") : 0);
       if (Date.now() - at < DAY) return hit.text();
       return fresh().catch(() => { return hit.text(); }); /* stale beats nothing */
     });

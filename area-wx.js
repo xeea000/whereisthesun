@@ -121,7 +121,7 @@
   var uvAt = (t, lat, lon, cl) => {
     var s = Math.sin(sunAlt(t, lat, lon));
     if (s <= 0) return 0;
-    return Math.round(12.5 * Math.pow(s, 2.4) * (1 - 0.6 * Math.pow((cl || 0) / 100, 1.5)) * 10) / 10;
+    return Math.round(12.5 * Math.pow(s, 2.4) * (1 - 0.6 * Math.pow((cl == null ? 0 : cl) / 100, 1.5)) * 10) / 10;
   };
   var hourly = (lat, lon) => {
     var w = at(lat, lon);

@@ -324,7 +324,7 @@ var map, GOES_STEP_MS, GOES_AVAIL_LAG_MS, GOES_PROBE_TTL_MS, GOES_PROBE_BACK_STE
     return window.SunnyCloudKey ? window.SunnyCloudKey.tileUrl(u) : u; /* opt63: cloud-only tiles */
   }
   function utcDate(offsetDays) {
-    var d = new Date(Date.now() - (offsetDays || 0) * 86400000);
+    var d = new Date(Date.now() - (offsetDays == null ? 0 : offsetDays) * 86400000);
     return d.getUTCFullYear() + "-" + pad(d.getUTCMonth() + 1) + "-" + pad(d.getUTCDate());
   }
   /*
@@ -445,7 +445,7 @@ function sunnyStep01() {
     if (windVisInput) {
       windVisInput.value = String(v);
       windVisInput.addEventListener("input", () => {
-        var n = Math.max(0, Math.min(100, Number(windVisInput.value) || 0));
+        var n = Math.max(0, Math.min(100, (isFinite(Number(windVisInput.value)) ? Number(windVisInput.value) : 0)));
         windVisK = n / 100;
         try { localStorage.setItem(WIND_VIS_KEY, String(n)); } catch (eS) {}
       });

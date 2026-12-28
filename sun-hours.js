@@ -52,7 +52,7 @@
       g.fillStyle = "rgb(" + v + "," + v + "," + v + ")"; g.beginPath(); ps.forEach((p) => { p.forEach(ring); }); g.fill("evenodd");
     };
     q("landcover").filter((f) => { return f.properties.class === "wood"; }).forEach((f) => { poly(f, 12); });
-    var bs = q("building").map((f) => { return [f, +f.properties.render_height || 8]; });
+    var bs = q("building").map((f) => { return [f, (isFinite(+f.properties.render_height) && +f.properties.render_height !== 0 ? +f.properties.render_height : 8)]; });
     bs.sort((a, b) => { return a[1] - b[1]; }).forEach((b) => { poly(b[0], b[1]); });
     (trees == null ? [] : trees).forEach((t) => { /* single OSM trees: 10 m, crown about 8 m across */
       var u = (mx(t[1]) - x0) / c, v = (my(t[0]) - y0) / c;
