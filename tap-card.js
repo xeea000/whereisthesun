@@ -168,5 +168,5 @@
     m.on("click", (e) => { onTap(m, e); });
   };
   window.addEventListener("load", boot);
-  window.SunnyTapCard = { owner: (lid) => owners[lid] || "" };
+  window.SunnyTapCard = { owner: (lid) => (owners[lid] == null ? "" : owners[lid]) };
 })();

@@ -20,7 +20,7 @@ const sparql = async (q) => {
   return (await r.json()).results.bindings;
 };
 const v = (b, k) => { return b[k] ? b[k].value : ""; };
-const yr = (s) => { const m = /^(-?\d+)-/.exec(s || ""); return m ? +m[1] : ""; };
+const yr = (s) => { const m = /^(-?\d+)-/.exec((s == null ? "" : s)); return m ? +m[1] : ""; };
 const num = (s) => { return s === "" ? "" : Math.round(+s * 10) / 10; };
 const pt = (s) => { const m = /Point\(([-\d.eE]+) ([-\d.eE]+)\)/.exec(s); return m ? [+m[2], +m[1]] : null; };
 const loadJson = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
@@ -149,7 +149,7 @@ const main = async () => {
   const caMil = items.filter((i) => {
     if (i.code !== "radarm") return false;
     if (i._s.country === "Canada") return true;
-    const loc = i._s.location || i._s.country || "";
+    const loc = i._s.location || (i._s.country == null ? "" : i._s.country);
     return /Canada|Nunavut|NWT|Yukon|Labrador|Newfoundland|Quebec/i.test(loc);
   }).length;
   console.error("Canada civil", caCivil, "Canada-ish mil", caMil);

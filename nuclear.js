@@ -125,13 +125,13 @@
   }
   function props(c) {
     return {
-      id: c.id, name: c.name, year: c.year, ines: c.ines, place: c.place || "",
-      kind: c.kind || "", note: c.extent_note || "", approx: 1
+      id: c.id, name: c.name, year: c.year, ines: c.ines, place: (c.place == null ? "" : c.place),
+      kind: (c.kind == null ? "" : c.kind), note: (c.extent_note == null ? "" : c.extent_note), approx: 1
     };
   }
   function toFeats(d) {
     var out = [];
-    (d.incidents || []).forEach((c) => {
+    (d.incidents == null ? [] : d.incidents).forEach((c) => {
       var p = props(c);
       out.push({ type: "Feature", properties: p, geometry: { type: "Point", coordinates: [c.lon, c.lat] } });
       var ring = null;
@@ -159,7 +159,7 @@
     return ["all", [">=", ["get", "year"], yearMin], ["<=", ["get", "year"], yearMax]];
   }
   function filteredInes() {
-    return (feats || []).filter((f) => {
+    return (feats == null ? [] : feats).filter((f) => {
       if (f.geometry.type !== "Point") return false;
       var y = +f.properties.year;
       return y >= yearMin && y <= yearMax && +f.properties.ines > 0;

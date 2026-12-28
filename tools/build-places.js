@@ -20,7 +20,7 @@ const WORLD = {
   ev: { ov: 'nwr["amenity"="charging_station"]["brand:wikidata"="Q478214"];nwr["shop"="car"]["brand:wikidata"="Q478214"];',
     code: (t) => {
       if (t.shop === "car") return "store";
-      return /supercharger/i.test((t.name || "") + (t.network || "")) || t["socket:tesla_supercharger"] ? "super" : "dest";
+      return /supercharger/i.test(((t.name == null ? "" : t.name)) + ((t.network == null ? "" : t.network))) || t["socket:tesla_supercharger"] ? "super" : "dest";
     } }
 };
 const W = WORLD[SET] || {};
@@ -44,7 +44,7 @@ const near = (lat, lon, km, code) => {
   return false;
 };
 const put = (lat, lon, code) => { const k = Math.round(lat * 50) + "," + Math.round(lon * 50); (grid[k] = grid[k] || []).push([lat, lon, code]); };
-const cut = (s, n) => { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "\u2026" : s; };
+const cut = (s, n) => { s = String((s == null ? "" : s)).replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "\u2026" : s; };
 const items = [];
 const add = (lat, lon, code, km, row) => {
   lat = Math.round(lat * 1e5) / 1e5; lon = Math.round(lon * 1e5) / 1e5;

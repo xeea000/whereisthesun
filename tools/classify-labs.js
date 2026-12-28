@@ -66,7 +66,7 @@ const main = async () => {
   const count = {};
   const out = items.map((it) => {
     const r = it.r;
-    r.field = field[r.qid] || "";
+    r.field = (field[r.qid] == null ? "" : field[r.qid]);
     const tests = [r.field, r.kind, r.name];
     let code = "other";
     for (const t of tests) {

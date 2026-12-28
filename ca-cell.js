@@ -35,7 +35,7 @@
   };
   var ovFeats = () => {
     if (!ov) return [];
-    var rows = ov.pts || ov.cells || [];
+    var rows = ov.pts || (ov.cells == null ? [] : ov.cells);
     /* Dots: only notable clusters (dense or tall) so low zoom is not a polka field.
      * Coverage heatmap still uses every thinned pt via overview(). */
     return rows.filter((r) => { return r[2] >= 5 || r[3] >= 80; }).map((r) => {
@@ -63,7 +63,7 @@
     if (asked[k]) return; asked[k] = 1; pending++;
     get(BASE + k + ".json?d=" + man.date + (man.rev ? "r" + man.rev : "")).then((rows) => {
       feats[k] = rows.map((r) => { var b = r[2]; return { type: "Feature", geometry: { type: "Point", coordinates: [r[1], r[0]] },
-        properties: { c: first(b), n: names(b).length, b: b, t: r[3], h: r[4], s: r[5], l: r[6] || "", o: r[7] || "",
+        properties: { c: first(b), n: names(b).length, b: b, t: r[3], h: r[4], s: r[5], l: (r[6] == null ? "" : r[6]), o: (r[7] == null ? "" : r[7]),
         bd: (r[8] || []).reduce((a, x) => a | x[2], 0) }, rad: r[8] || [] }; });
       pending--;
       if (curBand() === "raw") setRaw();
@@ -135,7 +135,7 @@
         K.show(m, e.features[0].geometry.coordinates, title(p), lines(p), ["ISED Site Data Extract " + (man ? man.date : ""),
           "https://www.ised-isde.canada.ca/site/spectrum-management-system/en/spectrum-management-system-data/download-sms-data"]); });
       (window.SunnyHoverName = window.SunnyHoverName || {})["ca-cell-dot"] = (f) => Promise.resolve([title(f.properties) + (f.properties.ov ? "" : " cell site"),
-        f.properties.ov ? (f.properties.sites || f.properties.n) + " sites" : ((f.properties.h ? f.properties.h + " m \u00b7 " : "") + (ST[f.properties.s] || "")) ]);
+        f.properties.ov ? (f.properties.sites || f.properties.n) + " sites" : ((f.properties.h ? f.properties.h + " m \u00b7 " : "") + ((ST[f.properties.s] == null ? "" : ST[f.properties.s]))) ]);
       apply();
     },
     apply: apply,

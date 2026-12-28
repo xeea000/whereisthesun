@@ -30,7 +30,7 @@
     var techOk = techOkBits(), out = [], cell = {};
     C.all().forEach((f) => {
       var bands = 0;
-      (f.rad || []).forEach((x) => { if (techOk[x[1]] && kOn("c" + x[0])) bands |= x[2]; });
+      (f.rad == null ? [] : f.rad).forEach((x) => { if (techOk[x[1]] && kOn("c" + x[0])) bands |= x[2]; });
       /* overview stub: rad is [[0,0,bd]] -- treat as all brands in bitmask if kids match */
       if (!bands && f.properties && f.properties.ov) {
         var b = f.properties.b || 0, t = f.properties.t || 0, bd = f.properties.bd || 0, brandOk = false, techHit = false;
@@ -50,7 +50,7 @@
   var buildOv = () => {
     var ov = C.overview && C.overview();
     if (!ov) return K.fc([]);
-    var techOk = techOkBits(), out = [], rows = ov.pts || ov.cells || [];
+    var techOk = techOkBits(), out = [], rows = ov.pts || (ov.cells == null ? [] : ov.cells);
     rows.forEach((row) => {
       var lat = row[0], lon = row[1], n = row[2], h = row[3], b = row[4], t = row[5], bd = row[6], r0 = row[7];
       var brandOk = false, techHit = false;

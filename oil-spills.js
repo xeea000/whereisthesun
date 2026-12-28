@@ -101,13 +101,13 @@
     return K.magnitude.sort(out, "gal");
   }
   function filteredGals() {
-    return (feats || []).filter((f) => {
+    return (feats == null ? [] : feats).filter((f) => {
       var y = +f.properties.year;
       return y >= yearMin && y <= yearMax && +f.properties.gal > 0;
     }).map((f) => { return +f.properties.gal; });
   }
   function allGals() {
-    return (feats || []).map((f) => { return +f.properties.gal; }).filter((g) => { return g > 0; });
+    return (feats == null ? [] : feats).map((f) => { return +f.properties.gal; }).filter((g) => { return g > 0; });
   }
   function magOpts() {
     return {
@@ -242,7 +242,7 @@
       });
       map.on("click", LYR, (e) => { card(map, e); });
       (window.SunnyHoverName = window.SunnyHoverName || {})[LYR] = (f) =>
-        Promise.resolve([f.properties.name, (f.properties.year || "") + " \u00b7 " + fmtGal(+f.properties.gal)]);
+        Promise.resolve([f.properties.name, ((f.properties.year == null ? "" : f.properties.year)) + " \u00b7 " + fmtGal(+f.properties.gal)]);
       document.addEventListener("sunny-layers-ready", () => { mountYearUi(); });
       setTimeout(mountYearUi, 400);
       apply(map, on);

@@ -11,7 +11,7 @@
     return "Population " + Math.round(n).toLocaleString("en-US");
   };
   var role = (r, k) => {
-    var of = r.of || r.country || "", country = r.country || "";
+    var of = r.of || (r.country == null ? "" : r.country), country = (r.country == null ? "" : r.country);
     if (k === "nat") return of ? "National capital of " + (of) : "National capital";
     if (of && country && of !== country) return "Capital of " + (of) + ", " + (country);
     if (of) return "Capital of " + (of);
@@ -49,7 +49,7 @@
   var pMap = null;
   var GRAD = "#ffe8aa,#ffc846,#ff8c23,#e6371c,#af082d,#730055,#46006e";
   function beforeId(map) {
-    var ls = map.getStyle().layers || [], from = 0, i;
+    var ls = (map.getStyle().layers == null ? [] : map.getStyle().layers), from = 0, i;
     ls.forEach((l, n) => {
       if (UNDER.test(l.id) || l.type === "background" || l.source === "ofm") from = n + 1;
     });

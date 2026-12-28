@@ -112,7 +112,7 @@
   }
   function toFeats(d) {
     var out = [];
-    (d.fireballs || []).forEach((r) => {
+    (d.fireballs == null ? [] : d.fireballs).forEach((r) => {
       var impact = r[4];
       var energy = r[3];
       /* eng in kt TNT-equivalent for magnitude sizing */
@@ -123,7 +123,7 @@
         type: "Feature",
         properties: {
           kind: "cneos", date: r[0], year: year, energy: energy, impact: impact, eng: eng,
-          alt: r[5], vel: r[6], mag: mag, name: "Fireball " + (r[0] || "")
+          alt: r[5], vel: r[6], mag: mag, name: "Fireball " + ((r[0] == null ? "" : r[0]))
         },
         geometry: { type: "Point", coordinates: [r[2], r[1]] }
       });
@@ -150,7 +150,7 @@
     return K.magnitude.sort(out.filter((f) => { return f.geometry.type === "Point"; }).concat(out.filter((f) => { return f.geometry.type !== "Point"; })), "eng");
   }
   function filteredEng() {
-    return (feats || []).filter((f) => {
+    return (feats == null ? [] : feats).filter((f) => {
       if (f.geometry.type !== "Point") return false;
       if (f.properties.kind === "tunguska") return true;
       var y = +f.properties.year;
@@ -158,7 +158,7 @@
     }).map((f) => { return +f.properties.eng; });
   }
   function allEng() {
-    return (feats || []).filter((f) => { return f.geometry.type === "Point" && +f.properties.eng > 0; })
+    return (feats == null ? [] : feats).filter((f) => { return f.geometry.type === "Point" && +f.properties.eng > 0; })
       .map((f) => { return +f.properties.eng; });
   }
   function magOpts() {
@@ -301,7 +301,7 @@
       map.on("click", DOT, (e) => { card(map, e); });
       map.on("click", FILL, (e) => { card(map, e); });
       (window.SunnyHoverName = window.SunnyHoverName || {})[DOT] = (f) =>
-        Promise.resolve([f.properties.name, f.properties.date || ""]);
+        Promise.resolve([f.properties.name, (f.properties.date == null ? "" : f.properties.date)]);
       document.addEventListener("sunny-layers-ready", () => { mountYearUi(); });
       setTimeout(mountYearUi, 400);
       apply(map, on);

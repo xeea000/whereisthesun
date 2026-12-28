@@ -8,7 +8,7 @@
   if (!K || !L || !WK) return;
   var OWA = '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">\u00a9 OpenStreetMap</a>';
   var WDA = '<a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a>';
-  var tidy = (s) => { return (String(s || "").replace(/_/g, " ").replace(/;/g, ", ")); };
+  var tidy = (s) => { return (String((s == null ? "" : s)).replace(/_/g, " ").replace(/;/g, ", ")); };
   /* one layer per set: o.kinds [[code, label, emoji, colour]], o.extra (r) -> a card line from the set's extra column */
   function placeLayer(o) {
     var NAME = {};
@@ -19,7 +19,7 @@
       layers: o.kinds.map((x) => { return { id: o.id + "-" + x[0], codes: [x[0]], color: x[3], emoji: x[2], name: x[1] }; }),
       title: (r) => { return r.name || o.untitled || o.name; },
       lines: (r, k) => {
-        return [(NAME[k] || ""), r.op && r.op !== r.name ? "Brand or operator: " + (r.op) : "", o.extra ? o.extra(r, k) : "",
+        return [((NAME[k] == null ? "" : NAME[k])), r.op && r.op !== r.name ? "Brand or operator: " + (r.op) : "", o.extra ? o.extra(r, k) : "",
           WK.place(r), WK.wikiLine(r)];
       } });
   }

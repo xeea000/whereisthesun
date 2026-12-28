@@ -23,7 +23,7 @@
     return res.json();
   }
   function keepSites(d) {
-    sites = d.sites || [];
+    sites = (d.sites == null ? [] : d.sites);
     return sites;
   }
   /* world pixel at zoom z (256-px tiles) */

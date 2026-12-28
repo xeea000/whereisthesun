@@ -36,7 +36,7 @@
     g.features.forEach((f) => {
       if (f.properties.t !== "plate") return;
       var pi = poles.length; poles.push(f.properties.pole && typeof f.properties.pole === "string" ? JSON.parse(f.properties.pole) : f.properties.pole);
-      pnames[pi] = f.properties.name || f.properties.code || "";
+      pnames[pi] = f.properties.name || (f.properties.code == null ? "" : f.properties.code);
       f.geometry.coordinates.forEach((poly) => { poly.forEach((ring) => { for (var i = 0; i + 1 < ring.length; i++) {
         var a = ring[i], b = ring[i + 1], y0 = Math.max(0, Math.floor(Math.min(a[1], b[1]) + 90)), y1 = Math.min(179, Math.floor(Math.max(a[1], b[1]) + 90));
         for (var y = y0; y <= y1; y++) rows[y].push([a[0], a[1], b[0], b[1], pi]);
@@ -66,7 +66,7 @@
   };
   window.SunnyPlateMotion = {
     at: at,
-    name: (pi) => { return pnames[pi] || ""; }
+    name: (pi) => { return (pnames[pi] == null ? "" : pnames[pi]); }
   };
   window.SunnyTapValue = Object.assign(window.SunnyTapValue || {}, {
     platemotion: (ll) => {
@@ -83,7 +83,7 @@
       map.on("idle", () => { if (L.isOn("plates") && !map.getLayer("plate-edge")) apply(map, true); });
       map.on("click", "plate-edge", (e) => {
         var p = e.features[0].properties, ab = String(p.pair).split(/[-\/\\]/);
-        K.show(map, e.lngLat, KIND[p.k][1].split(":")[0] + " boundary", [(pname(ab[0]) + " and " + pname(ab[1] || "")),
+        K.show(map, e.lngLat, KIND[p.k][1].split(":")[0] + " boundary", [(pname(ab[0]) + " and " + pname((ab[1] == null ? "" : ab[1]))),
           (KIND[p.k][1].split(": ")[1].replace(/^./, (c) => { return c.toUpperCase(); })), "Moving about " + Math.round(p.v) + " mm a year against each other"], SRC);
       });
       map.on("click", "plate-fill", (e) => {

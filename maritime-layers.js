@@ -17,5 +17,5 @@
     attrib: MA, src: ["OpenStreetMap (ODbL)", "https://www.openstreetmap.org/"], srcOf: WK.srcOf,
     layers: SEA.map((x) => { return { id: "sea-" + x[0], codes: [x[0]], color: x[3], emoji: x[2], name: x[1] }; }),
     title: (r) => { return r.name || NAME.port; },
-    lines: (r, k) => { return [(NAME[k] || ""), r.op ? "Run by " + (r.op) : "", WK.place(r), WK.wikiLine(r)]; } });
+    lines: (r, k) => { return [((NAME[k] == null ? "" : NAME[k])), r.op ? "Run by " + (r.op) : "", WK.place(r), WK.wikiLine(r)]; } });
 })();

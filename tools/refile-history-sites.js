@@ -15,7 +15,7 @@ var SEQ = process.argv[2] || path.join("/tmp", "uk-hist-cache", "uk-historic.geo
 var COLS = "name,kind,year,country,qid,wiki,osm";
 var NOW = new Date().getFullYear();
 function cut(s, n) {
-  s = String(s || "").replace(/\s+/g, " ").trim();
+  s = String((s == null ? "" : s)).replace(/\s+/g, " ").trim();
   return s.length > n ? s.slice(0, n - 1) + "\u2026" : s;
 }
 function band(y) {
@@ -24,7 +24,7 @@ function band(y) {
   return a <= 200 ? "c200" : a <= 500 ? "c500" : a <= 1000 ? "c1000" : a <= 1500 ? "c1500" : "cold";
 }
 function parseYear(s) {
-  var m = /^(-?\d{3,4})(?:-\d{2}(?:-\d{2})?)?$/.exec(String(s || "").trim());
+  var m = /^(-?\d{3,4})(?:-\d{2}(?:-\d{2})?)?$/.exec(String((s == null ? "" : s)).trim());
   return m ? +m[1] : "";
 }
 function loadPack(file, qidKey) {
@@ -54,9 +54,9 @@ function loadHistory() {
     rec = {};
     cols.forEach((c, n) => { rec[c] = row[n]; });
     outRow = COLS.split(",").map((c) => { return rec[c] == null ? "" : rec[c]; });
-    items.push({ lat: a / 1e5, lon: o / 1e5, code: p.codes[p.c[i]], row: outRow, qid: rec.qid || "",
-      name: rec.name || "", kind: rec.kind || "", osm: rec.osm || "", wiki: rec.wiki || "",
-      year: rec.year == null ? "" : rec.year, country: rec.country || "" });
+    items.push({ lat: a / 1e5, lon: o / 1e5, code: p.codes[p.c[i]], row: outRow, qid: (rec.qid == null ? "" : rec.qid),
+      name: (rec.name == null ? "" : rec.name), kind: (rec.kind == null ? "" : rec.kind), osm: (rec.osm == null ? "" : rec.osm), wiki: (rec.wiki == null ? "" : rec.wiki),
+      year: rec.year == null ? "" : rec.year, country: (rec.country == null ? "" : rec.country) });
   }
   return items;
 }
@@ -67,7 +67,7 @@ function displayName(name, tags) {
   return en || gd;
 }
 function isJunk(name) {
-  var n = String(name || "").replace(/\s+/g, " ").trim();
+  var n = String((name == null ? "" : name)).replace(/\s+/g, " ").trim();
   if (!n || /^Q\d+$/.test(n)) return true;
   if (/^(the\s+)?mill ponds?$/i.test(n)) return true;
   if (/^(unnamed|ruin|ruins|site)$/i.test(n)) return true;
@@ -78,26 +78,26 @@ function isJunk(name) {
   return false;
 }
 function blob(tags, kind, name) {
-  return ((name || "") + " " + (kind || "") + " " + (tags ? Object.keys(tags).map((k) => {
+  return (((name == null ? "" : name)) + " " + ((kind == null ? "" : kind)) + " " + (tags ? Object.keys(tags).map((k) => {
     return k + " " + tags[k];
   }).join(" ") : "")).toLowerCase();
 }
 function classify(code, kind, name, tags) {
   var t = tags || {};
-  var h = t.historic || "";
-  var st = t.site_type || t.fortification_type || "";
-  var civ = t["historic:civilization"] || "";
-  var meg = t.megalith_type || "";
-  var tomb = t.tomb || "";
-  var mem = t.memorial || "";
+  var h = (t.historic == null ? "" : t.historic);
+  var st = t.site_type || (t.fortification_type == null ? "" : t.fortification_type);
+  var civ = (t["historic:civilization"] == null ? "" : t["historic:civilization"]);
+  var meg = (t.megalith_type == null ? "" : t.megalith_type);
+  var tomb = (t.tomb == null ? "" : t.tomb);
+  var mem = (t.memorial == null ? "" : t.memorial);
   var b = blob(t, kind, name);
-  if (/wreck|shipwreck|sunken/.test(h + " " + (kind || "") + " " + b) && /wreck/.test(b)) return { drop: "wreck" };
+  if (/wreck|shipwreck|sunken/.test(h + " " + ((kind == null ? "" : kind)) + " " + b) && /wreck/.test(b)) return { drop: "wreck" };
   if (mem === "war_memorial" || tomb === "war_grave" || /war memorial|war grave/.test(b)) return { drop: "wars" };
   if (h === "memorial" && /bench|community_centre/.test(mem)) return { drop: "junk" };
   if (/broch/.test(h + " " + st + " " + b)) return { code: "broch", kind: "broch" };
   if (/hillfort|hill_fort|hill fort|promontory_fort|promontory fort|oppidum|ringfort|ring_fort|fortlet/.test(h + " " + st + " " + b) ||
-      /\bduns?\b/.test(st) || (/\bdun\b/.test(h + " " + st) || /,\s*dun\b|^dun\b|\bdun site\b/.test((name || "").toLowerCase()))) {
-    return { code: "hillfort", kind: /dun/.test(st + " " + (name || "").toLowerCase()) ? "dun" : "hillfort" };
+      /\bduns?\b/.test(st) || (/\bdun\b/.test(h + " " + st) || /,\s*dun\b|^dun\b|\bdun site\b/.test(((name == null ? "" : name)).toLowerCase()))) {
+    return { code: "hillfort", kind: /dun/.test(st + " " + ((name == null ? "" : name)).toLowerCase()) ? "dun" : "hillfort" };
   }
   if (h === "cairn" || /cairn/.test(meg + " " + st) || /\b(chambered cairn|ring cairn|long cairn|chambered_cairn)\b/.test(b)) {
     return { code: "cairn", kind: "cairn" };
@@ -108,19 +108,19 @@ function classify(code, kind, name, tags) {
     return { code: "stone", kind: (h || meg || "standing stone").replace(/_/g, " ") };
   }
   if (h === "roman_villa" || /^(roman|ancient_roman)$/.test(civ) || /\broman\b/.test(st) ||
-      /\b(roman|ancient roman)\b/.test((kind || "") + " " + (name || ""))) {
+      /\b(roman|ancient roman)\b/.test(((kind == null ? "" : kind)) + " " + ((name == null ? "" : name)))) {
     return { code: "roman", kind: /villa/.test(b) ? "Roman villa" : "Roman site" };
   }
-  if (h === "battlefield" || /battlefield/.test((kind || ""))) return { code: "battle", kind: "battlefield" };
-  if (/^(monastery|abbey|priory)$/.test(h) || /\b(monastery|abbey|priory)\b/.test((kind || "") + " " + (name || ""))) {
+  if (h === "battlefield" || /battlefield/.test(((kind == null ? "" : kind)))) return { code: "battle", kind: "battlefield" };
+  if (/^(monastery|abbey|priory)$/.test(h) || /\b(monastery|abbey|priory)\b/.test(((kind == null ? "" : kind)) + " " + ((name == null ? "" : name)))) {
     return { code: "abbey", kind: h === "abbey" || h === "priory" || h === "monastery" ? h : "abbey" };
   }
   if (h === "city_gate" || (h === "tower" && !/tower house/.test(b)) || /watchtower|city gate/.test(b)) {
     return { code: "tower", kind: h === "city_gate" ? "city gate" : "tower" };
   }
   if (h === "castle" || /^(motte|bastle)$/.test(st) || /tower house|motte|bastle|peel tower|gatehouse fort/.test(b) ||
-      /\bcastles?\b/.test((kind || "")) || /^castle\b|\bcastle$/.test((name || "").toLowerCase())) {
-    return { code: band(parseYear(t.start_date || t["building:start_date"] || "")),
+      /\bcastles?\b/.test(((kind == null ? "" : kind))) || /^castle\b|\bcastle$/.test(((name == null ? "" : name)).toLowerCase())) {
+    return { code: band(parseYear(t.start_date || (t["building:start_date"] == null ? "" : t["building:start_date"]))),
       kind: (t.castle_type ? "castle \u00b7 " + t.castle_type : (st === "motte" ? "motte" : "castle")).replace(/_/g, " ") };
   }
   if (h === "church" || (t.amenity === "place_of_worship" && /church|kirk/.test(b) && !/chapel|abbey|priory/.test(b)) ||
@@ -135,17 +135,17 @@ function classify(code, kind, name, tags) {
       /^(tumulus|mausoleum|vault|chest_tomb|cist)$/.test(tomb) || t.amenity === "grave_yard" || t.landuse === "cemetery") {
     return { code: "burial", kind: (tomb || h || "burial site").replace(/_/g, " ") };
   }
-  if (h === "manor" || /^(manor|country house|estate)$/.test((kind || "").toLowerCase()) ||
+  if (h === "manor" || /^(manor|country house|estate)$/.test(((kind == null ? "" : kind)).toLowerCase()) ||
       (/\b(manor|country house|stately home)\b/.test(b))) {
     return { code: "manor", kind: "manor" };
   }
   if (/lime_kiln|mine_shaft|mine_adit/.test(h) || h === "industrial" || h === "mine" || h === "quarry" ||
       /\b(colliery|lime kiln|saw ?mill|flint mill|mine shaft|coal pit|coal mine|industrial)\b/.test(b) ||
-      (/\b(mill|mines?|kiln|quarry|works)\b/.test(b) && !/\b(castle|kirk|church|cairn|fort|hillfort)\b/.test((name || "").toLowerCase()))) {
+      (/\b(mill|mines?|kiln|quarry|works)\b/.test(b) && !/\b(castle|kirk|church|cairn|fort|hillfort)\b/.test(((name == null ? "" : name)).toLowerCase()))) {
     return { code: "industrial", kind: (h === "mine" || /mine/.test(b) ? "mine" : /kiln/.test(b) ? "kiln" : "mill or industrial site") };
   }
-  if (h === "ruins" || /^(ruins)$/.test((kind || "").toLowerCase())) return { code: "ruins", kind: "ruins" };
-  if (h === "archaeological_site" || /archaeolog|settlement site|tell|crop.?mark|earthworks|ancient city|polis/.test((kind || "") + " " + h)) {
+  if (h === "ruins" || /^(ruins)$/.test(((kind == null ? "" : kind)).toLowerCase())) return { code: "ruins", kind: "ruins" };
+  if (h === "archaeological_site" || /archaeolog|settlement site|tell|crop.?mark|earthworks|ancient city|polis/.test(((kind == null ? "" : kind)) + " " + h)) {
     return { code: "digs", kind: (st || kind || "archaeological site").replace(/_/g, " ") };
   }
   if (code && code !== "site") return { code: code, kind: kind || code };
@@ -160,7 +160,7 @@ function loadSeq(file) {
     var f, t, id;
     try { f = JSON.parse(line); } catch (e) { return; }
     t = f.properties || {};
-    id = String(f.id || "");
+    id = String((f.id == null ? "" : f.id));
     if (!id) return;
     var c = null, g = f.geometry;
     if (g && g.type === "Point" && g.coordinates) c = { lon: g.coordinates[0], lat: g.coordinates[1] };
@@ -218,9 +218,12 @@ function inUK(lat, lon) {
 }
 function itemFrom(lat, lon, code, name, kind, year, country, qid, wiki, osm) {
   return {
-    lat: +(+lat).toFixed(5), lon: +(+lon).toFixed(5), code: code, name: name, qid: qid || "", osm: osm || "",
-    kind: kind, year: year, country: country, wiki: wiki || "",
-    row: [cut(name, 90), cut(kind, 80), year === "" || year == null ? "" : year, country || "", qid || "", wiki || "", osm || ""]
+    lat: +(+lat).toFixed(5), lon: +(+lon).toFixed(5), code: code, name: name, qid: (qid == null ? "" : qid), osm: (osm == null ? "" : osm),
+    kind: kind, year: year, country: country, wiki: (wiki == null ? "" : wiki),
+    row: [cut(name, 90), cut(kind, 80),
+      year === "" || year == null ? "" : year,
+      (country == null ? "" : country), (qid == null ? "" : qid),
+      (wiki == null ? "" : wiki), (osm == null ? "" : osm)]
   };
 }
 function main() {
@@ -259,7 +262,7 @@ function main() {
       byFrom[(it.code || "site") + "\u2192" + cl.code] = (byFrom[(it.code || "site") + "\u2192" + cl.code] || 0) + 1;
     } else tallies.keep++;
     var year = it.year;
-    if (tags && (year === "" || year == null)) year = parseYear(tags.start_date || tags["building:start_date"] || "");
+    if (tags && (year === "" || year == null)) year = parseYear(tags.start_date || (tags["building:start_date"] == null ? "" : tags["building:start_date"]));
     kept.push(itemFrom(it.lat, it.lon, cl.code, name, cl.kind, year, it.country, it.qid, it.wiki, it.osm));
   });
   var qids = Object.create(null);
@@ -294,7 +297,7 @@ function main() {
     var rec = osmBy[id], t = rec.tags || {}, c = rec.center;
     if (!c || haveOsm[id] || !t.name) return;
     if (!inUK(c.lat, c.lon)) return;
-    var h = t.historic || "";
+    var h = (t.historic == null ? "" : t.historic);
     if (!(h === "church" || h === "tomb" || h === "wayside_cross" || t.amenity === "grave_yard" || t.landuse === "cemetery")) return;
     var name = displayName(t.name, t);
     if (isJunk(name)) return;
@@ -303,8 +306,8 @@ function main() {
     if (nearQid(grid, c.lat, c.lon)) return;
     var cl = classify("site", "", name, t);
     if (cl.drop || cl.code === "site") return;
-    var it = itemFrom(c.lat, c.lon, cl.code, name, cl.kind, parseYear(t.start_date || ""),
-      ukNation(c.lat, c.lon), wd, (t.wikipedia || "").replace(/^en:/, "").replace(/ /g, "_"), id);
+    var it = itemFrom(c.lat, c.lon, cl.code, name, cl.kind, parseYear((t.start_date == null ? "" : t.start_date)),
+      ukNation(c.lat, c.lon), wd, ((t.wikipedia == null ? "" : t.wikipedia)).replace(/^en:/, "").replace(/ /g, "_"), id);
     kept.push(it);
     haveOsm[id] = 1;
     if (wd) qids[wd] = it;
@@ -340,10 +343,10 @@ function main() {
     var tags = s.osm && osmBy[s.osm] ? osmBy[s.osm].tags : {};
     picks.push({
       name: s.name, code: s.code, kind: s.kind, qid: s.qid, osm: s.osm, lat: s.lat, lon: s.lon,
-      historic: tags.historic || "", site_type: tags.site_type || "",
-      fortification_type: tags.fortification_type || "", megalith_type: tags.megalith_type || "",
-      civ: tags["historic:civilization"] || "", wikidata: tags.wikidata || s.qid || "",
-      "name:gd": tags["name:gd"] || ""
+      historic: (tags.historic == null ? "" : tags.historic), site_type: (tags.site_type == null ? "" : tags.site_type),
+      fortification_type: (tags.fortification_type == null ? "" : tags.fortification_type), megalith_type: (tags.megalith_type == null ? "" : tags.megalith_type),
+      civ: (tags["historic:civilization"] == null ? "" : tags["historic:civilization"]), wikidata: tags.wikidata || (s.qid == null ? "" : s.qid),
+      "name:gd": (tags["name:gd"] == null ? "" : tags["name:gd"])
     });
     n++;
   }

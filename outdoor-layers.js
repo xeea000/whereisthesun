@@ -37,7 +37,7 @@
     var allow = (k) => {
       if (o.kinds && o.kinds.indexOf(k) < 0) return false;
       if (!o.kids) return true;
-      return K.kids.matchAny(o.kids, (kid) => { return (kid.kinds || []).indexOf(k) >= 0; });
+      return K.kids.matchAny(o.kids, (kid) => { return (kid.kinds == null ? [] : kid.kinds).indexOf(k) >= 0; });
     };
     var want = () => { return L.isOn(o.id) && (!o.kids || K.kids.anyOn(o.kids)); };
     function ensure(map) {
@@ -61,7 +61,7 @@
     }
     function ovFeats() {
       if (!ov) return [];
-      return (ov.pts || []).filter((r) => { return allow(r[3]); }).map((r) => {
+      return (ov.pts == null ? [] : ov.pts).filter((r) => { return allow(r[3]); }).map((r) => {
         return { type: "Feature", geometry: { type: "Point", coordinates: [r[1], r[0]] },
           properties: { k: r[3], n: r[2], ov: 1, sites: r[2] } };
       });
@@ -148,11 +148,11 @@
       } });
   }
   function osmUrl(id) {
-    var t = { n: "node", w: "way", r: "relation" }[String(id || "").charAt(0)];
+    var t = { n: "node", w: "way", r: "relation" }[String((id == null ? "" : id)).charAt(0)];
     return t ? "https://www.openstreetmap.org/" + t + "/" + String(id).slice(1) : "https://www.openstreetmap.org/";
   }
   function link(u, txt) {
-    return /^https?:/.test(u || "") ? html`<a data-href="${Html.url(u)}" target="_blank" rel="noopener">${txt}</a>` : "";
+    return /^https?:/.test((u == null ? "" : u)) ? html`<a data-href="${Html.url(u)}" target="_blank" rel="noopener">${txt}</a>` : "";
   }
   var OSM_ATTR = '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">\u00a9 OpenStreetMap</a>';
   var CAMP_KIDS = [
@@ -206,7 +206,7 @@
       "circle-stroke-color": "#fff", "circle-stroke-width": 1.2 },
     label: (k) => { return k === "p" ? "National historic site" : k === "h" ? "Heritage plaque" : "Historic plaque"; },
     html: (p) => {
-      var kind = String(p.kind || "").replace(/_/g, " ");
+      var kind = String((p.kind == null ? "" : p.kind)).replace(/_/g, " ");
       var src = p.src === "o" ? ["OpenStreetMap (ODbL)", osmUrl(p.osm)] : [PLQ_SRC[p.src][0], p.website];
       return K.card(p.name || "Historic plaque", [kind ? (kind.charAt(0).toUpperCase() + kind.slice(1)) : "", p.date ? "Date " + (p.date) : "",
         p.inscription ? html`<i class="lp-inscr">${p.inscription}</i>` : "", p.src === "o" ? link(p.website, "More") : ""], src);

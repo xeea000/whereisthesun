@@ -144,7 +144,7 @@
     var f = feats[0];
     var o = { g: [r4(info.lng), r4(info.lat)] };
     if (f) {
-      o.l = f.layer && f.layer.id || "";
+      o.l = f.layer && (f.layer.id == null ? "" : f.layer.id);
       var k = featKey(f.properties);
       if (k) o.k = k;
     }
@@ -172,7 +172,7 @@
     var op = cloudPct();
     if (isFinite(op)) st.op = Math.round(op);
     var on = {};
-    (layers || []).forEach((id) => { on[id] = true; });
+    (layers == null ? [] : layers).forEach((id) => { on[id] = true; });
     var y = collectFilters(on);
     if (y) st.y = y;
     if (window.SunnyMtg) {
@@ -215,7 +215,7 @@
   }
   function parseHash() {
     try {
-      var h = location.hash || "";
+      var h = (location.hash == null ? "" : location.hash);
       if (h.charAt(0) === "#") h = h.slice(1);
       if (!h) return null;
       var sp = new URLSearchParams(h.indexOf("s=") >= 0 ? h : "");
@@ -254,7 +254,7 @@
     } catch (e) { return false; }
   }
   function shareOrCopy(url) {
-    if (navigator.share && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || "")) {
+    if (navigator.share && /Mobi|Android|iPhone|iPad/i.test((navigator.userAgent == null ? "" : navigator.userAgent))) {
       return navigator.share({ url: url, title: "SUNNY" }).then(() => { return "shared"; }).catch(() => {
         return copyText(url).then((ok) => { return ok ? "copied" : "fail"; });
       });
@@ -275,7 +275,7 @@
   function applyLayers(st) {
     if (!window.SunnyLayers) return;
     var want = {};
-    (st.l || []).forEach((id) => { want[id] = true; });
+    (st.l == null ? [] : st.l).forEach((id) => { want[id] = true; });
     window.SunnyLayers.defs().forEach((d) => {
       if (!d.name || d.id === "beaches") return;
       var on = !!want[d.id];
@@ -407,7 +407,7 @@
   else { bind(); bootRestore(); }
   function syncHash() {
     if (restoring) return;
-    var h = location.hash || "";
+    var h = (location.hash == null ? "" : location.hash);
     if (h.indexOf("s=") < 0) return;
     var st = buildState();
     if (st) writeHash(st);

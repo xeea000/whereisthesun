@@ -67,7 +67,7 @@ function rewrite(all, attr, file, query) {
   function keep(part) {
     return part && !/^h=/.test(part);
   }
-  var rest = (query || "").replace(/^\?/, "").split("&").filter(keep);
+  var rest = ((query == null ? "" : query)).replace(/^\?/, "").split("&").filter(keep);
   var out = stamp(file) + (rest.length ? "&" + rest.join("&") : "");
   assets.push(out);
   return attr + '="' + out + '"';

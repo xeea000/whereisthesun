@@ -29,7 +29,7 @@
     return ring;
   }
   function props(c) {
-    return { name: c.name, diameter_km: c.diameter_km, age: c.age, country: c.country || "" };
+    return { name: c.name, diameter_km: c.diameter_km, age: c.age, country: (c.country == null ? "" : c.country) };
   }
   function toGeo(d) {
     var feats = [];

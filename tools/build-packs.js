@@ -58,7 +58,7 @@ function curl(url, ql) {
     var p = require("child_process").execFile("curl", args, { maxBuffer: 1 << 30 }, done);
     p.stdin.end(ql);
     function done(err, out) {
-      var k = String(out || "").lastIndexOf("\n");
+      var k = String((out == null ? "" : out)).lastIndexOf("\n");
       res({ code: err ? "ERR" : out.slice(k + 1), body: out.slice(0, k) });
     }
   }
@@ -86,7 +86,7 @@ async function overpass(area, layer) {
   throw new Error("gave up " + area + " " + layer);
 }
 function cut(s, n) {
-  s = String(s || "").replace(/\s+/g, " ").trim();
+  s = String((s == null ? "" : s)).replace(/\s+/g, " ").trim();
   return s.length > n ? s.slice(0, n - 1) + "\u2026" : s;
 }
 function r5(v) {
@@ -94,11 +94,11 @@ function r5(v) {
 }
 /* rows: camps [lon, lat, name, kind c|r|l|v, backcountry 0|1, fee, website, operator, osm id like n123] */
 function campKind(t) {
-  var tour = String(t.tourism || "");
+  var tour = String((t.tourism == null ? "" : t.tourism));
   if (/(^|;)viewpoint(;|$)/.test(tour)) return "v";
   if (/(^|;)caravan_site(;|$)/.test(tour)) return "r";
-  if (t.man_made === "tower" && /fire_lookout|observation/.test(t["tower:type"] || "")) return "l";
-  if (/(^|;)camp_site(;|$)/.test(tour) && /\b(r\.?\s*v\.?|rv|trailer|caravan)\s+parks?\b/i.test(t.name || "")) return "r";
+  if (t.man_made === "tower" && /fire_lookout|observation/.test((t["tower:type"] == null ? "" : t["tower:type"]))) return "l";
+  if (/(^|;)camp_site(;|$)/.test(tour) && /\b(r\.?\s*v\.?|rv|trailer|caravan)\s+parks?\b/i.test((t.name == null ? "" : t.name))) return "r";
   return "c";
 }
 function campRow(el) {

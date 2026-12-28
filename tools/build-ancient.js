@@ -65,7 +65,7 @@ const wd = (name) => {
   throw new Error(name + ": Wikidata did not answer, run again");
 };
 const v = (b, k) => { return b[k] ? b[k].value : ""; };
-const cut = (s, n) => { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "\u2026" : s; };
+const cut = (s, n) => { s = String((s == null ? "" : s)).replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "\u2026" : s; };
 const r5 = (x) => { return Math.round(x * 1e5) / 1e5; };
 /* one grid of kept points in 0.01 degree cells for the distance checks */
 const grid = {};
@@ -121,19 +121,19 @@ fs.readdirSync(OUT).filter((f) => { return /^wars-[a-z0-9]+\.p\.json$/.test(f); 
 /* Canada: ruins and archaeological sites already on Historic plaques */
 const plq = {};
 fs.readdirSync(PACKS).filter((d) => { return fs.existsSync(path.join(PACKS, d, "plaques.p.json")); }).forEach((d) => {
-  readSplit(path.join(PACKS, d, "plaques")).items.forEach((it) => { if (/ruins|archaeolog/.test(it.row[1] || "")) put(it.lat, it.lon, plq); });
+  readSplit(path.join(PACKS, d, "plaques")).items.forEach((it) => { if (/ruins|archaeolog/.test((it.row[1] == null ? "" : it.row[1]))) put(it.lat, it.lon, plq); });
 });
 const list = Object.values(by).filter((it) => { return /^v/.test(it.code) || !near(it.lat, it.lon, 0.3, plq); });
 list.forEach((it) => { put(it.lat, it.lon); });
 /* OpenStreetMap runestones and Viking-tagged places, unless Wikidata has one within 100 m */
-const osm = JSON.parse(fs.readFileSync(OSMV, "utf8")).elements || [];
+const osm = (JSON.parse(fs.readFileSync(OSMV, "utf8")).elements == null ? [] : JSON.parse(fs.readFileSync(OSMV, "utf8")).elements);
 let no = 0;
 osm.forEach((el) => {
   const t = el.tags || {}, c = el.type === "node" ? el : el.center;
   if (!c || near(c.lat, c.lon, 0.1)) return;
   const stone = t.historic === "rune_stone";
   list.push({ lat: r5(c.lat), lon: r5(c.lon), code: stone ? "vstone" : "vsite", row: [cut(t.name || (stone ? "Runestone" : "Viking site"), 90),
-    stone ? "runestone" : cut(String(t.archaeological_site || t.historic || "").replace(/_/g, " "), 50), "", "", "", cut(t.wikipedia || "", 120),
+    stone ? "runestone" : cut(String(t.archaeological_site || (t.historic == null ? "" : t.historic)).replace(/_/g, " "), 50), "", "", "", cut((t.wikipedia == null ? "" : t.wikipedia), 120),
     el.type.charAt(0) + el.id] });
   put(c.lat, c.lon); no++;
 });
@@ -157,7 +157,7 @@ const dbf = (f) => {
   return out;
 };
 const dms = (s) => {
-  const m = /(\d+)\D+(\d+)?\D*(\d+(?:\.\d+)?)?\D*([NSEW])/.exec(s || "");
+  const m = /(\d+)\D+(\d+)?\D*(\d+(?:\.\d+)?)?\D*([NSEW])/.exec((s == null ? "" : s));
   if (!m) return null;
   const x = +m[1] + (+(m[2] || 0)) / 60 + (+(m[3] || 0)) / 3600;
   return /[SW]/.test(m[4]) ? -x : x;

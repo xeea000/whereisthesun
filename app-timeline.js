@@ -305,7 +305,7 @@ var PAUSE_ICO_HTML;
     return !isIntl() && homeCountry && homeCountry.code ? homeCountry.code : null;
   }
   function beachesForMode(list) {
-    var rows = list || [];
+    var rows = (list == null ? [] : list);
     if (isIntl()) return rows;
     var code = homeOnlyCode();
     if (!code) return rows;

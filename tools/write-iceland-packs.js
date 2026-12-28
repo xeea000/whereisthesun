@@ -21,7 +21,7 @@ files.camps = SP.split(path.join(dest, "camps"), items.camps, "name,backcountry,
 files.plaques = SP.split(path.join(dest, "plaques"), items.plaques, "name,kind,inscription,date,website,osm", 200);
 var idxPath = path.join(ROOT, "data", "packs", "index.json");
 var idx = JSON.parse(fs.readFileSync(idxPath, "utf8"));
-idx.regions = (idx.regions || []).filter((r) => { return r.id !== "is"; });
+idx.regions = (idx.regions == null ? [] : idx.regions).filter((r) => { return r.id !== "is"; });
 idx.regions.push({ id: "is", name: "Iceland", bbox: boxOf(all), files: files });
 idx.built = "2026-11-20";
 fs.writeFileSync(idxPath, JSON.stringify(idx));

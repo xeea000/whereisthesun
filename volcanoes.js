@@ -15,9 +15,9 @@
   var feats = null;
   var data = () => {
     return K.loadJson("data/world/volcanoes.json").then((g) => {
-      built = g.built || "";
+      built = (g.built == null ? "" : g.built);
       if (!feats) feats = g.v.map((r, i) => { return { type: "Feature", properties: { i: i, c: r[2], vn: r[3], name: r[4], last: r[5], n: r[6], vei: r[7], due: r[8],
-        rc: r[9] || 0, rd: r[10] || "" }, geometry: { type: "Point", coordinates: [r[0], r[1]] } }; });
+        rc: r[9] || 0, rd: (r[10] == null ? "" : r[10]) }, geometry: { type: "Point", coordinates: [r[0], r[1]] } }; });
       return feats;
     });
   };

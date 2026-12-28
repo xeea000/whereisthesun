@@ -254,6 +254,6 @@
       setInterval(() => { if (on() && !document.hidden) { n++; draw(n % 30 === 0); } }, 2000);
       apply(m, isOn);
     } });
-  const majorAll = () => { return (recs.crewed || []).concat(recs.stations || [], recs.science || []); };
+  const majorAll = () => { return (recs.crewed == null ? [] : recs.crewed).concat((recs.stations == null ? [] : recs.stations), (recs.science == null ? [] : recs.science)); };
   window.SunnySats = { major: majorAll, card: card, bright: (s) => { return bright(s, new Date()).txt; } };
 })();

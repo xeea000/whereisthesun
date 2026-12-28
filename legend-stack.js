@@ -14,7 +14,7 @@
   };
   var shapeOf = (t) => { return t === "line" ? "line" : t === "fill" ? "area" : t === "raster" ? "area" : "dot"; };
   var auto = (map, d) => {
-    var ids = (d.taps || []).filter((id) => { return map.getLayer(id); }), cs = [], shape = "dot";
+    var ids = (d.taps == null ? [] : d.taps).filter((id) => { return map.getLayer(id); }), cs = [], shape = "dot";
     ids.forEach((id) => {
       var l = map.getLayer(id);
       shape = shapeOf(l.type);

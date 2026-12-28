@@ -24,7 +24,7 @@
     if (c) return Promise.resolve(c);
     if (!fireLoading) {
       fireLoading = fetch(FIRE_URL).then((r) => { return r.json(); }).then((j) => {
-        var rows = (j.features || []).map((f) => {
+        var rows = (j.features == null ? [] : j.features).map((f) => {
           var p = f.properties;
           return [p.lon, p.lat, p.rep_date, p.satellite, p.frp, p.agency];
         });
@@ -53,7 +53,7 @@
     var u = "https://cwfis.cfs.nrcan.gc.ca/geoserver/public/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=public:m3_polygons_current" +
       "&outputFormat=application/json&propertyName=firstdate,lastdate,area,hcount&count=1&bbox=" + [a.lng, a.lat, b.lng, b.lat].map((x) => { return x.toFixed(5); }).join(",") + ",urn:ogc:def:crs:OGC:1.3:CRS84";
     fetch(u).then((r) => { return r.json(); }).then((j) => {
-      var f = (j.features || [])[0];
+      var f = (j.features == null ? [] : j.features)[0];
       if (!f) return;
       var p = f.properties, t0 = new Date(p.firstdate), t1 = new Date(p.lastdate);
       var d = (x) => { return x.toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" }); };
@@ -118,7 +118,7 @@
   var metMeta = null;
   var metFeats = null;
   function metMasses() {
-    return (metFeats || []).map((f) => { return +f.properties.m; }).filter((m) => { return m > 0; });
+    return (metFeats == null ? [] : metFeats).map((f) => { return +f.properties.m; }).filter((m) => { return m > 0; });
   }
   function metApply(map, on) {
     K.vis(map, ["meteor-dot"], on);

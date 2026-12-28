@@ -32,9 +32,9 @@ const sparqlFile = (name, q) => {
   try { return JSON.parse(fs.readFileSync(f, "utf8")).results.bindings; } catch (e) { fs.unlinkSync(f); throw new Error(name + ": Wikidata did not answer, run again"); }
 };
 const v = (b, k) => { return b[k] ? b[k].value : ""; };
-const qid = (u) => { return String(u || "").split("/").pop(); };
-const yr = (s) => { const m = /^(-?\d+)-/.exec(s || ""); return m ? +m[1] : null; };
-const cut = (s, n) => { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "\u2026" : s; };
+const qid = (u) => { return String((u == null ? "" : u)).split("/").pop(); };
+const yr = (s) => { const m = /^(-?\d+)-/.exec((s == null ? "" : s)); return m ? +m[1] : null; };
+const cut = (s, n) => { s = String((s == null ? "" : s)).replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "\u2026" : s; };
 const r5 = (x) => { return Math.round(x * 1e5) / 1e5; };
 /* the wars, with how many places are part of each */
 const LIST = "SELECT ?w ?wLabel ?n ?s ?e ?up (GROUP_CONCAT(DISTINCT ?tl;separator=\"|\") AS ?ty) WHERE { { SELECT ?w (COUNT(DISTINCT ?b) AS ?n) WHERE { " +
@@ -143,7 +143,8 @@ const take = (rows, memorial) => {
       else if (x.inc != null) w = Object.keys(NAMED).filter((q) => { return wars[q] && x.inc >= wars[q].s && x.inc <= wars[q].e; })[0];
     }
     if (!w) return;
-    by[x.id] = { war: w, lat: x.lat, lon: x.lon, code: k, row: [cut(x.name, 90), cut(x.types[0] || "", 50), x.y != null ? String(x.y) : x.inc != null ? String(x.inc) : "",
+    by[x.id] = { war: w, lat: x.lat, lon: x.lon,
+      code: k, row: [cut(x.name, 90), cut((x.types[0] == null ? "" : x.types[0]), 50), x.y != null ? String(x.y) : x.inc != null ? String(x.inc) : "",
       cut(x.co, 40), x.id, x.wiki, wars[w].name] };
   });
 };

@@ -51,13 +51,13 @@
     return Math.round(ms / 60000) % Math.round(stepMs / 60000) === 0;
   }
   function keepCloud(i) {
-    var list = window.cloudTimes || [];
+    var list = (window.cloudTimes == null ? [] : window.cloudTimes);
     if (!list.length) return true;
     var k = Math.max(0, Math.min(list.length - 1, i));
     return keepMs(Date.parse(list[k]), CLOUD_STEP_MS, k === list.length - 1 || k === 0);
   }
   function keepRadar(i) {
-    var list = window.radarPast || [];
+    var list = (window.radarPast == null ? [] : window.radarPast);
     if (!list.length) return true;
     var k = Math.max(0, Math.min(list.length - 1, i));
     var fr = list[k];

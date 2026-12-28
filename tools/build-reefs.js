@@ -16,7 +16,7 @@ const CACHE = process.argv[2];
 const UA = "SUNNY-build/1.0 (github.com/xeea000/whereisthesun)";
 const get = (url, file, extra) => {
   const f = path.join(CACHE, file);
-  if (!fs.existsSync(f)) cp.execFileSync("curl", ["-s", "-f", "-m", "280", "-A", UA, "-o", f].concat(extra || [], [url]));
+  if (!fs.existsSync(f)) cp.execFileSync("curl", ["-s", "-f", "-m", "280", "-A", UA, "-o", f].concat((extra == null ? [] : extra), [url]));
   return JSON.parse(fs.readFileSync(f, "utf8"));
 };
 const WD = { Q11292: "coral", Q4078911: "coral", Q1999990: "coral", Q7578997: "coral", Q42523: "atoll", Q7180402: "hole", Q106704395: "hole",
@@ -47,7 +47,7 @@ const near = (lat, lon, km) => {
   return false;
 };
 const put = (lat, lon) => { const k = Math.round(lat * 50) + "," + Math.round(lon * 50); (grid[k] = grid[k] || []).push([lat, lon]); };
-const cut = (s, n) => { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "\u2026" : s; };
+const cut = (s, n) => { s = String((s == null ? "" : s)).replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "\u2026" : s; };
 const items = [];
 const crw = get("https://coralreefwatch.noaa.gov/product/vs/vs_polygons.json", "crw-stations.json").features;
 crw.filter((f) => { return f.geometry.type === "Point"; }).forEach((f) => {

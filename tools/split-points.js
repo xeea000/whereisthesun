@@ -24,8 +24,8 @@ const split = (base, items, cols, S) => {
   items.forEach((it) => {
     const a = Math.round(it.lat * 1e5), o = Math.round(it.lon * 1e5);
     lat.push(a - pa); lon.push(o - po); pa = a; po = o;
-    let k = codes.indexOf(it.code || "");
-    if (k < 0) { k = codes.length; codes.push(it.code || ""); }
+    let k = codes.indexOf((it.code == null ? "" : it.code));
+    if (k < 0) { k = codes.length; codes.push((it.code == null ? "" : it.code)); }
     c.push(k);
   });
   fs.mkdirSync(path.dirname(base), { recursive: true });

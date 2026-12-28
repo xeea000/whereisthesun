@@ -31,7 +31,7 @@
       if (r.status === 429 || r.status >= 500) {
         var e = new Error("busy " + r.status);
         var ra = r.headers.get("Retry-After");
-        e.wait = /^\d/.test(ra || "") && isFinite(Number(ra)) ? Number(ra) * 1000 : Math.max(0, Date.parse(ra) - Date.now()) || 0;
+        e.wait = /^\d/.test((ra == null ? "" : ra)) && isFinite(Number(ra)) ? Number(ra) * 1000 : Math.max(0, Date.parse(ra) - Date.now()) || 0;
         e.busy = true;
         throw e;
       }
@@ -55,7 +55,7 @@
   /* ms: stop waiting after that long (the requests carry on); the answer is then whatever the grid already has */
   var need = (points, ms) => {
     var want = [], seen = {}, wait = [];
-    (points || []).forEach((p) => {
+    (points == null ? [] : points).forEach((p) => {
       if (!p || !isFinite(p.lat) || !isFinite(p.lon)) return;
       corners(p.lat, p.lon).forEach((c) => {
         var k = key(c[0], c[1]);
@@ -76,7 +76,7 @@
     var all = Promise.allSettled(wait);
     if (ms) all = Promise.race([all, sleep(ms).then(() => wait.map(() => ({ status: "rejected", reason: new Error("weather service slow") })))]);
     return all.then((rs) => {
-      if (rs.length && rs.every((r) => r.status === "rejected") && !(points || []).some((p) => at(p.lat, p.lon))) throw rs[0].reason;
+      if (rs.length && rs.every((r) => r.status === "rejected") && !(points == null ? [] : points).some((p) => at(p.lat, p.lon))) throw rs[0].reason;
       return want.length;
     });
   };

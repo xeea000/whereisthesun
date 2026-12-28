@@ -421,7 +421,7 @@ var steerState, STEER_TTL_MS, STEER_FAIL_TTL_MS, omPlayGrid, omPlayPromise;
     /* opt76: Save-Data or a slow/cellular link: skip background warming */
     var c = navigator.connection;
     if (!c) return false;
-    return !!(c.saveData || c.type === "cellular" || /2g|3g/.test(c.effectiveType || ""));
+    return !!(c.saveData || c.type === "cellular" || /2g|3g/.test((c.effectiveType == null ? "" : c.effectiveType)));
   }
   function warmIdleGoesCache() {
     /* opt38: quiet 2-4 nearby GOES WMS into playImgCache while idle */
@@ -512,7 +512,7 @@ var steerState, STEER_TTL_MS, STEER_FAIL_TTL_MS, omPlayGrid, omPlayPromise;
           var s = series[si++];
           if (!s || !s.hourly || !s.hourly.time) continue;
           var times = s.hourly.time;
-          var covers = s.hourly.cloud_cover || [];
+          var covers = (s.hourly.cloud_cover == null ? [] : s.hourly.cloud_cover);
           var best = 0;
           var bestDiff = Infinity;
           var t;

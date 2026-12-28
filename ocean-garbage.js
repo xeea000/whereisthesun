@@ -142,7 +142,7 @@
       geometry: { type: "Point", coordinates: [row[0] / 100, row[1] / 100] },
       properties: {
         c: row[2] | 0,
-        place: row[3] || "",
+        place: (row[3] == null ? "" : row[3]),
         m: row[4] != null ? row[4] : null,
         name: row[3] || "Beach plastic sample"
       }
@@ -158,8 +158,8 @@
     var url = URLS[key];
     loads[band] = K.loadJson(url).then((d) => {
       var feats;
-      if (kind === "samples") feats = (d.pts || []).map(unpackSample);
-      else feats = (d.pts || []).map(unpackRiver);
+      if (kind === "samples") feats = (d.pts == null ? [] : d.pts).map(unpackSample);
+      else feats = (d.pts == null ? [] : d.pts).map(unpackRiver);
       cache[band] = feats;
       loadingNote = false;
       try { L.refresh && L.refresh(); } catch (e) {}
@@ -174,7 +174,7 @@
     gyreLoad = K.loadJson(URLS.gyres).then((d) => {
       gyreCache = {
         type: "FeatureCollection",
-        features: (d.patches || []).map((p) => {
+        features: (d.patches == null ? [] : d.patches).map((p) => {
           return {
             type: "Feature",
             geometry: { type: "Polygon", coordinates: [p.ring] },
@@ -196,7 +196,7 @@
     if (beachLoad) return beachLoad;
     loadingNote = true;
     beachLoad = K.loadJson(URLS.beach).then((d) => {
-      beachCache = (d.pts || []).map(unpackBeach);
+      beachCache = (d.pts == null ? [] : d.pts).map(unpackBeach);
       loadingNote = false;
       try { L.refresh && L.refresh(); } catch (e) {}
       return beachCache;
@@ -204,7 +204,7 @@
     return beachLoad;
   }
   function put(map, src, feats) {
-    var fc = { type: "FeatureCollection", features: feats || [] };
+    var fc = { type: "FeatureCollection", features: (feats == null ? [] : feats) };
     if (map.getSource(src)) map.getSource(src).setData(fc);
     else map.addSource(src, { type: "geojson", data: fc, attribution: ATTRIB });
   }
@@ -249,10 +249,10 @@
     }
   }
   function riverTons() {
-    return (riverFeats || []).map((f) => { return +f.properties.ton; }).filter((n) => { return n > 0; });
+    return (riverFeats == null ? [] : riverFeats).map((f) => { return +f.properties.ton; }).filter((n) => { return n > 0; });
   }
   function ensureRivers(map, feats) {
-    riverFeats = K.magnitude.sort(feats || [], "ton");
+    riverFeats = K.magnitude.sort((feats == null ? [] : feats), "ton");
     put(map, R_SRC, riverFeats);
     if (!map.getLayer(R_LYR)) {
       var rad = K.magnitude.bind(map, R_LYR, {
@@ -450,11 +450,11 @@
       map.on("click", R_LYR, (e) => { cardRiver(map, e); });
       map.on("click", B_LYR, (e) => { cardBeach(map, e); });
       (window.SunnyHoverName = window.SunnyHoverName || {})[S_LYR] = (f) =>
-        Promise.resolve(["Plastic sample", CLASS[f.properties.c] || ""]);
+        Promise.resolve(["Plastic sample", (CLASS[f.properties.c] == null ? "" : CLASS[f.properties.c])]);
       (window.SunnyHoverName = window.SunnyHoverName || {})[R_LYR] = (f) =>
         Promise.resolve(["River outflow", "~" + Math.round(f.properties.ton) + " t/yr"]);
       (window.SunnyHoverName = window.SunnyHoverName || {})[B_LYR] = (f) =>
-        Promise.resolve(["Beach sample", CLASS[f.properties.c] || ""]);
+        Promise.resolve(["Beach sample", (CLASS[f.properties.c] == null ? "" : CLASS[f.properties.c])]);
       (window.SunnyHoverName = window.SunnyHoverName || {})[G_FILL] = (f) =>
         Promise.resolve([f.properties.name, "model zone"]);
       document.addEventListener("sunny-layers-ready", () => { mountClassUi(); });

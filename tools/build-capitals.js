@@ -33,10 +33,10 @@ const pt = (s) => {
   return m ? { lon: +m[1], lat: +m[2] } : null;
 };
 const qidOf = (s) => {
-  const m = /\/(Q\d+)$/.exec(s || "");
+  const m = /\/(Q\d+)$/.exec((s == null ? "" : s));
   return m ? m[1] : "";
 };
-const wikiTitle = (s) => { return (s || "").replace("https://en.wikipedia.org/wiki/", ""); };
+const wikiTitle = (s) => { return ((s == null ? "" : s)).replace("https://en.wikipedia.org/wiki/", ""); };
 const LATIN = /[A-Za-z\u00C0-\u024F\u1E00-\u1EFF]/;
 const NONLATIN = new RegExp(
   "[\u0400-\u04FF\u0500-\u052F\u0530-\u058F\u0590-\u05FF\u0600-\u06FF\u0700-\u074F" +
@@ -44,20 +44,20 @@ const NONLATIN = new RegExp(
   "\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF]"
 );
 function isLatin(s) {
-  s = String(s || "");
+  s = String((s == null ? "" : s));
   if (!s) return false;
   if (NONLATIN.test(s)) return false;
   return LATIN.test(s);
 }
 function latinName() {
   for (let i = 0; i < arguments.length; i++) {
-    const s = String(arguments[i] || "").trim();
+    const s = String((arguments[i] == null ? "" : arguments[i])).trim();
     if (s && isLatin(s) && !/^Q\d+$/.test(s)) return s;
   }
   return "";
 }
 function norm(s) {
-  return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "");
+  return String((s == null ? "" : s)).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "");
 }
 function km(a, b) {
   const r = Math.PI / 180;
@@ -75,13 +75,13 @@ const byQid = {};
 function add(it) {
   if (!it || !isFinite(it.lat) || !isFinite(it.lon) || Math.abs(it.lat) > 90 || Math.abs(it.lon) > 180) return null;
   if (!it.name) return null;
-  it.of = it.of || "";
-  it.country = it.country || "";
+  it.of = (it.of == null ? "" : it.of);
+  it.country = (it.country == null ? "" : it.country);
   it.pop = it.pop === "" || it.pop == null ? "" : popOf(it.pop);
-  it.note = it.note || "";
-  it.qid = it.qid || "";
-  it.wiki = it.wiki || "";
-  it.src = it.src || "";
+  it.note = (it.note == null ? "" : it.note);
+  it.qid = (it.qid == null ? "" : it.qid);
+  it.wiki = (it.wiki == null ? "" : it.wiki);
+  it.src = (it.src == null ? "" : it.src);
   if (it.qid && byQid[it.qid]) {
     merge(byQid[it.qid], it);
     return byQid[it.qid];
@@ -113,7 +113,7 @@ function findNear(it, code, maxKm, pred) {
   return null;
 }
 function tidyCapin(s) {
-  s = String(s || "").replace(/\s+/g, " ").trim();
+  s = String((s == null ? "" : s)).replace(/\s+/g, " ").trim();
   if (!s) return "";
   /* Natural Earth sometimes truncates this field */
   if (s.length > 80) s = s.slice(0, 80).replace(/\s+\S*$/, "");
@@ -121,11 +121,11 @@ function tidyCapin(s) {
 }
 function loadNE(file) {
   const gj = JSON.parse(fs.readFileSync(file, "utf8"));
-  const feats = gj.features || [];
+  const feats = (gj.features == null ? [] : gj.features);
   let nNat = 0, nAdm = 0, skipped = 0;
   feats.forEach((f) => {
     const p = f.properties || {};
-    const cla = p.FEATURECLA || "";
+    const cla = (p.FEATURECLA == null ? "" : p.FEATURECLA);
     let code = "";
     if (cla === "Admin-0 capital" || cla === "Admin-0 capital alt") code = "nat";
     else if (cla === "Admin-1 capital" || cla === "Admin-1 region capital" || cla === "Admin-0 region capital") code = "adm1";
@@ -141,7 +141,7 @@ function loadNE(file) {
     const note = code === "nat" ? tidyCapin(p.CAPIN) : "";
     const it = add({
       lat, lon, code, name, of, country, pop: p.POP_MAX, note,
-      qid: p.WIKIDATAID || "", wiki: "", src: "ne"
+      qid: (p.WIKIDATAID == null ? "" : p.WIKIDATAID), wiki: "", src: "ne"
     });
     if (!it) { skipped++; return; }
     if (code === "nat") nNat++; else nAdm++;

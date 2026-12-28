@@ -17,7 +17,7 @@
   var LABEL_FIELD = { latin: ["coalesce", ["get", "name:latin"], ["get", "name_en"], ["get", "name"]] };
   function labelText(layout) {
     var f = LABEL_FIELD[LABELS];
-    if (f && JSON.stringify(layout["text-field"] || "").indexOf("name:nonlatin") !== -1) layout["text-field"] = f;
+    if (f && JSON.stringify((layout["text-field"] == null ? "" : layout["text-field"])).indexOf("name:nonlatin") !== -1) layout["text-field"] = f;
   }
   var ids = {};
   var text = {};

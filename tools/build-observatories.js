@@ -17,7 +17,7 @@ function readTsv(file) {
   function row(line) {
     var cells = line.split("\t");
     var o = {};
-    for (var i = 0; i < head.length; i++) o[head[i]] = (cells[i] || "").trim();
+    for (var i = 0; i < head.length; i++) o[head[i]] = ((cells[i] == null ? "" : cells[i])).trim();
     return o;
   }
   return lines.map(row);
@@ -29,7 +29,7 @@ function km(a, b) {
   return Math.sqrt(x * x + y * y) * 6371;
 }
 function diameterM(s) {
-  var m = /([\d.]+)\s*(cm|mm|m)?/.exec(s || "");
+  var m = /([\d.]+)\s*(cm|mm|m)?/.exec((s == null ? "" : s));
   if (!m) return null;
   var v = parseFloat(m[1]);
   if (!isFinite(v) || v <= 0) return null;
@@ -39,7 +39,7 @@ function diameterM(s) {
 }
 function link(r) {
   if (r.website && /^https?:\/\//.test(r.website)) return r.website;
-  var w = /^([a-z-]+):(.+)$/.exec(r.wikipedia || "");
+  var w = /^([a-z-]+):(.+)$/.exec((r.wikipedia == null ? "" : r.wikipedia));
   if (w) return "https://" + w[1] + ".wikipedia.org/wiki/" + encodeURIComponent(w[2].replace(/ /g, "_"));
   if (r.wikidata) return "https://www.wikidata.org/wiki/" + r.wikidata;
   return "";
@@ -53,9 +53,9 @@ function astro(r) {
 }
 function site(r, kind) {
   return {
-    name: r["name:en"] || r.name || "", kind: kind,
-    type: (r["telescope:spectrum"] || r["telescope:type"] || "").toLowerCase(),
-    diameter_m: diameterM(r["telescope:diameter"]), operator: r.operator || "", link: link(r),
+    name: r["name:en"] || (r.name == null ? "" : r.name), kind: kind,
+    type: (r["telescope:spectrum"] || (r["telescope:type"] == null ? "" : r["telescope:type"])).toLowerCase(),
+    diameter_m: diameterM(r["telescope:diameter"]), operator: (r.operator == null ? "" : r.operator), link: link(r),
     lat: Math.round(parseFloat(r["@lat"]) * 1e5) / 1e5, lon: Math.round(parseFloat(r["@lon"]) * 1e5) / 1e5,
     scopes: kind === "telescope" ? 1 : 0, osm: r["@type"] + "/" + r["@id"]
   };

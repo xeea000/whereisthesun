@@ -54,7 +54,7 @@
     return isIntl() ? [300000, 800000, 1500000, 2500000] : [200000, 500000, 1000000];
   }
   function pickNearestSunnyFrom(list, assumeForeign) {
-    var rows = list || [];
+    var rows = (list == null ? [] : list);
     if (isIntl()) {
       rows = rows.filter((b) => { return isForeignBeach(b, assumeForeign); });
     } else {
@@ -66,7 +66,7 @@
     return sunny[0];
   }
   function pickNearestBeachFrom(list, assumeForeign) {
-    var rows = list || [];
+    var rows = (list == null ? [] : list);
     if (isIntl()) {
       rows = rows.filter((b) => { return isForeignBeach(b, assumeForeign); });
     } else {
@@ -101,7 +101,7 @@
     if (btnAll) btnAll.disabled = false;
   }
   function filterSunnyRows(list, assumeForeign) {
-    var rows = list || [];
+    var rows = (list == null ? [] : list);
     if (isIntl()) {
       rows = rows.filter((b) => { return isForeignBeach(b, assumeForeign); });
     } else {
@@ -357,7 +357,7 @@
     });
   }
   function modeSortedBeaches(list, assumeForeign) {
-    var rows = list || [];
+    var rows = (list == null ? [] : list);
     if (isIntl()) {
       rows = rows.filter((b) => { return isForeignBeach(b, assumeForeign); });
     } else {
@@ -442,7 +442,7 @@
   function mergeBeaches(list) {
     var seen = {};
     beaches.forEach((b) => { seen[b.id] = true; });
-    (list || []).forEach((b) => {
+    (list == null ? [] : list).forEach((b) => {
       if (!b || seen[b.id]) return;
       if (sunnyApp_origin) b.dist = haversineKm(sunnyApp_origin.lat, sunnyApp_origin.lon, b.lat, b.lon);
       beaches.push(b);

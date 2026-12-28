@@ -19,7 +19,7 @@ const main = async () => {
   }
   const rows = ids.map((id) => {
     const d = det[id];
-    return [d.name || id, d.length || "", d.rfs_year || d.rfs || "", d.owners || "", id];
+    return [d.name || id, (d.length == null ? "" : d.length), d.rfs_year || (d.rfs == null ? "" : d.rfs), (d.owners == null ? "" : d.owners), id];
   });
   const r2 = (c) => { return [Math.round(c[0] * 100) / 100, Math.round(c[1] * 100) / 100]; };
   const line = (cs) => { const o = []; cs.forEach((c) => { const p = r2(c); const l = o[o.length - 1]; if (!l || l[0] !== p[0] || l[1] !== p[1]) o.push(p); }); return o; };

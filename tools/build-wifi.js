@@ -26,7 +26,7 @@ const around = (p) => {
   return out.filter((q) => { return near(p, q); });
 };
 const keep = (p) => { (grid[cell(p)] = grid[cell(p)] || []).push(p); return p; };
-const kindOf = (k) => { const v = String(k || "").split("=")[1] || ""; return v === "yes" ? "" : v.replace(/_/g, " "); };
+const kindOf = (k) => { const v = String((k == null ? "" : k)).split("=")[1] || ""; return v === "yes" ? "" : v.replace(/_/g, " "); };
 const items = [];
 JSON.parse(fs.readFileSync(OSMF, "utf8")).forEach((r) => {
   const p = { lat: r[0], lon: r[1], name: r[2] };

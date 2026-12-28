@@ -41,7 +41,7 @@ function sleep(ms) {
   return new Promise((res) => { setTimeout(res, ms); });
 }
 function cut(s, n) {
-  s = String(s || "").replace(/\s+/g, " ").trim();
+  s = String((s == null ? "" : s)).replace(/\s+/g, " ").trim();
   return s.length > n ? s.slice(0, n - 1) + "\u2026" : s;
 }
 function band(y) {
@@ -50,11 +50,11 @@ function band(y) {
   return a <= 200 ? "c200" : a <= 500 ? "c500" : a <= 1000 ? "c1000" : a <= 1500 ? "c1500" : "cold";
 }
 function parseYear(s) {
-  var m = /^(-?\d{3,4})(?:-\d{2}(?:-\d{2})?)?$/.exec(String(s || "").trim());
+  var m = /^(-?\d{3,4})(?:-\d{2}(?:-\d{2})?)?$/.exec(String((s == null ? "" : s)).trim());
   return m ? +m[1] : "";
 }
 function ptWkt(s) {
-  var m = /Point\(([-\d.eE]+) ([-\d.eE]+)\)/.exec(s || "");
+  var m = /Point\(([-\d.eE]+) ([-\d.eE]+)\)/.exec((s == null ? "" : s));
   return m ? [+m[2], +m[1]] : null;
 }
 async function sparql(q) {
@@ -88,7 +88,7 @@ function loadExisting() {
     rec = {};
     cols.forEach((c, n) => { rec[c] = row[n]; });
     outRow = COLS.split(",").map((c) => { return rec[c] == null ? "" : rec[c]; });
-    items.push({ lat: a / 1e5, lon: o / 1e5, code: p.codes[p.c[i]], row: outRow, qid: rec.qid || "", name: rec.name || "" });
+    items.push({ lat: a / 1e5, lon: o / 1e5, code: p.codes[p.c[i]], row: outRow, qid: (rec.qid == null ? "" : rec.qid), name: (rec.name == null ? "" : rec.name) });
   }
   return items;
 }
@@ -108,7 +108,7 @@ function indexItems(items) {
 }
 function nearHave(idx, lat, lon, name) {
   var i, j, k, cell, it, dlat, dlon, n, nm;
-  n = (name || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+  n = ((name == null ? "" : name)).toLowerCase().replace(/[^a-z0-9]+/g, "");
   for (i = -1; i <= 1; i++) {
     for (j = -1; j <= 1; j++) {
       cell = idx.grid[Math.floor((lat + i * 0.005) * 200) + ":" + Math.floor((lon + j * 0.005) * 200)];
@@ -119,7 +119,7 @@ function nearHave(idx, lat, lon, name) {
         dlon = (it.lon - lon) * 111 * Math.cos(lat * Math.PI / 180);
         if (dlat * dlat + dlon * dlon < 0.15 * 0.15) return true;
         if (dlat * dlat + dlon * dlon < 0.3 * 0.3) {
-          nm = (it.name || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+          nm = ((it.name == null ? "" : it.name)).toLowerCase().replace(/[^a-z0-9]+/g, "");
           if (n && nm && (n === nm || n.indexOf(nm) >= 0 || nm.indexOf(n) >= 0)) return true;
         }
       }
@@ -140,8 +140,8 @@ function addItem(items, idx, it) {
 function item(lat, lon, code, name, kind, year, country, qid, wiki, osm) {
   return {
     lat: +(+lat).toFixed(5), lon: +(+lon).toFixed(5), code: code, name: name,
-    qid: qid || "",
-    row: [cut(name, 90), cut(kind, 80), year === "" || year == null ? "" : year, country || "United Kingdom", qid || "", wiki || "", osm || ""]
+    qid: (qid == null ? "" : qid),
+    row: [cut(name, 90), cut(kind, 80), year === "" || year == null ? "" : year, country || "United Kingdom", (qid == null ? "" : qid), (wiki == null ? "" : wiki), (osm == null ? "" : osm)]
   };
 }
 async function wdRows(where, codeOf) {
@@ -173,9 +173,9 @@ async function wdBatched(cls, extra, codeOf) {
   return n;
 }
 function wantOsm(t) {
-  var h = t.historic || "";
-  var st = t.site_type || t.fortification_type || "";
-  var civ = t["historic:civilization"] || "";
+  var h = (t.historic == null ? "" : t.historic);
+  var st = t.site_type || (t.fortification_type == null ? "" : t.fortification_type);
+  var civ = (t["historic:civilization"] == null ? "" : t["historic:civilization"]);
   var ok = "castle|tower|broch|hillfort|battlefield|monastery|abbey|priory|standing_stone|stone_circle|menhir|megalith";
   ok += "|cairn|roman_villa|fort|ruins|manor|city_gate|archaeological_site";
   if (new RegExp("^(" + ok + ")$").test(h)) return true;
@@ -242,7 +242,7 @@ function osmFromPbf() {
     try { f = JSON.parse(line); } catch (e) { return; }
     t = f.properties || {};
     if (!t.name || !wantOsm(t)) return;
-    id = String(f.id || "");
+    id = String((f.id == null ? "" : f.id));
     el = { type: { n: "node", w: "way", r: "relation", a: "way" }[id[0]] || "node", id: +id.slice(1), tags: t };
     if (f.geometry) {
       var c = geomCentre(f.geometry);
@@ -256,11 +256,11 @@ function osmFromPbf() {
   return by;
 }
 function classifyOsm(t) {
-  var h = t.historic || "";
-  var st = t.site_type || t["fortification_type"] || "";
-  var civ = t["historic:civilization"] || "";
+  var h = (t.historic == null ? "" : t.historic);
+  var st = t.site_type || (t["fortification_type"] == null ? "" : t["fortification_type"]);
+  var civ = (t["historic:civilization"] == null ? "" : t["historic:civilization"]);
   if (h === "castle") {
-    return { code: band(parseYear(t.start_date || t["building:start_date"] || "")),
+    return { code: band(parseYear(t.start_date || (t["building:start_date"] == null ? "" : t["building:start_date"]))),
       kind: (t.castle_type ? "castle \u00b7 " + t.castle_type : "castle").replace(/_/g, " ") };
   }
   if (h === "broch" || /broch/.test(st)) return { code: "broch", kind: "broch" };
@@ -271,7 +271,7 @@ function classifyOsm(t) {
   if (h === "cairn" || /cairn/.test(st)) return { code: "cairn", kind: "cairn" };
   if (h === "roman_villa" || /^(roman|ancient_roman)$/.test(civ) || /roman/.test(st)) return { code: "roman", kind: (h === "roman_villa" ? "Roman villa" : "Roman site") };
   if (h === "tower") return { code: "tower", kind: t["tower:type"] ? "tower \u00b7 " + t["tower:type"].replace(/_/g, " ") : "tower" };
-  if (h === "fort") return { code: band(parseYear(t.start_date || "")), kind: "fort" };
+  if (h === "fort") return { code: band(parseYear((t.start_date == null ? "" : t.start_date))), kind: "fort" };
   if (h === "manor") return { code: "site", kind: "manor" };
   if (h === "city_gate") return { code: "tower", kind: "city gate" };
   if (h === "ruins" || h === "archaeological_site") return { code: "site", kind: (st || h).replace(/_/g, " ") };
@@ -283,7 +283,7 @@ function osmCenter(el) {
   return null;
 }
 function wikiTag(t) {
-  var w = t.wikipedia || t["wikipedia:en"] || "";
+  var w = t.wikipedia || (t["wikipedia:en"] == null ? "" : t["wikipedia:en"]);
   var m = /^(?:en:)?(.+)$/.exec(w);
   return m ? m[1].replace(/ /g, "_") : "";
 }
@@ -345,7 +345,7 @@ async function main() {
       var c = osmCenter(el);
       if (!c || !t.name) return;
       var cl = classifyOsm(t);
-      it = item(c.lat, c.lon, cl.code, t.name, cl.kind, parseYear(t.start_date || t["building:start_date"] || ""), area[1], "", wikiTag(t), osmId(el));
+      it = item(c.lat, c.lon, cl.code, t.name, cl.kind, parseYear(t.start_date || (t["building:start_date"] == null ? "" : t["building:start_date"])), area[1], "", wikiTag(t), osmId(el));
       if (addItem(items, idx, it)) { n++; added.osm++; tally(it.code, "osm"); }
     });
     console.error("osm", area[1], "kept", n, "of", els.length);

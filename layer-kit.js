@@ -13,6 +13,9 @@
 (() => {
   "use strict";
   var popup = null;
+  function text(s) {
+    return s == null ? "" : s;
+  }
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"]/g, (c) => {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
@@ -184,7 +187,7 @@
   }
   function setMinZoom(map, ids, z) {
     var zMin = z == null ? 0 : z;
-    (ids || []).forEach((id) => {
+    (ids == null ? [] : ids).forEach((id) => {
       if (!map.getLayer(id)) return;
       try {
         if (map.setLayerZoomRange) map.setLayerZoomRange(id, zMin, 24);
@@ -193,7 +196,7 @@
   }
   function zoomNote(map, minZoom, label) {
     if (!map || map.getZoom() >= (minZoom || 0)) return "";
-    return label || "";
+    return (label == null ? "" : label);
   }
   /* main Overpass server first, then mirrors when busy; each gets 90 s (busy, a town tile takes 45-55 s), queries ask [timeout:] the same */
   var OVERPASS_S = 90, OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
@@ -207,7 +210,7 @@
       throw e;
     });
   }
-  function fc(feats) { return { type: "FeatureCollection", features: feats || [] }; }
+  function fc(feats) { return { type: "FeatureCollection", features: (feats == null ? [] : feats) }; }
   /* opt108: one shared Group nearby markers setting (default on); off drops clustering and zoom gates on point layers */
   var grouped = () => { try { return localStorage.getItem("sunny-group") !== "0"; } catch (e) { return true; } };
   var gz = (z) => { return grouped() ? z : 0; };
@@ -233,7 +236,7 @@
     } catch (e) { return !!dflt; }
   }
   function kidsSubset(list) {
-    return (list || []).filter((k) => { return k.role !== "mod" && k.kind !== "mod"; });
+    return (list == null ? [] : list).filter((k) => { return k.role !== "mod" && k.kind !== "mod"; });
   }
   function kidsActive(list) {
     return kidsSubset(list).filter((k) => { return kidsIsOn(k.id, kidsDflt(k)); });
@@ -379,7 +382,7 @@
   }
   /* Drop any layer maxzoom cap (keep its minzoom). Call after addLayer for tile overlays. */
   function uncapped(map, ids) {
-    (ids || []).forEach((id) => {
+    (ids == null ? [] : ids).forEach((id) => {
       if (!map || !map.getLayer(id)) return;
       try {
         var min = 0;
@@ -391,7 +394,7 @@
   /* opt207: level-of-detail band picker (Windy-style). cuts = [{ z: 8, id: "ov" }, { z: 24, id: "raw" }]
    * returns the id of the first cut whose z is above the current zoom (stateless; no hysteresis). */
   function lodBand(zoom, cuts) {
-    var z = zoom == null ? 0 : zoom, list = cuts || [];
+    var z = zoom == null ? 0 : zoom, list = (cuts == null ? [] : cuts);
     for (var i = 0; i < list.length; i++) if (z < list[i].z) return list[i].id;
     return list.length ? list[list.length - 1].id : null;
   }
@@ -685,7 +688,7 @@
   }
   function magSort(feats, prop) {
     prop = prop || "mag";
-    return (feats || []).slice().sort((a, b) => {
+    return (feats == null ? [] : feats).slice().sort((a, b) => {
       var av = +((a.properties && a.properties[prop]) || 0);
       var bv = +((b.properties && b.properties[prop]) || 0);
       return bv - av;
@@ -697,7 +700,7 @@
   }
   function magMarkOutliers(feats, prop, hiRaw) {
     if (!(hiRaw > 0)) return feats;
-    (feats || []).forEach((f) => {
+    (feats == null ? [] : feats).forEach((f) => {
       var v = +((f.properties && f.properties[prop]) || 0);
       f.properties.magOut = v >= hiRaw * 0.98 ? 1 : 0;
     });
@@ -770,7 +773,7 @@
   };
   /* t361u: shared call action for any business card. Real harvested number only; "" when none. */
   function telHref(phone) {
-    var raw = String(phone || "").trim();
+    var raw = String((phone == null ? "" : phone)).trim();
     var plus = /^\s*\+/.test(raw);
     var d = raw.replace(/\D/g, "");
     if (d.length < 7 || d.length > 15) return "";
@@ -788,7 +791,7 @@
   window.SunnyKit = { legRamp: legRamp, legKeys: legKeys, grouped: grouped, gz: gz, kids: kids, markerScale: markerScale,
     mapBrightness: mapBrightness, field: field, magnitude: magnitude,
     size: size, overzoom: overzoom, uncapped: uncapped,
-    esc: esc, telHref: telHref, callBtn: callBtn, show: show, card: card, before: before, vis: vis, getStore: getStore, putStore: putStore,
+    text: text, esc: esc, telHref: telHref, callBtn: callBtn, show: show, card: card, before: before, vis: vis, getStore: getStore, putStore: putStore,
     loadJson: loadJson, tiles: tiles, overpass: overpass, overpassSecs: OVERPASS_S, fc: fc,
     zoomGate: zoomGate, setMinZoom: setMinZoom, zoomNote: zoomNote, lod: lod };
 })();

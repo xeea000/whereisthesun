@@ -19,10 +19,10 @@
     if (!aurLoading) {
       aurLoading = fetch(AUR_URL).then((r) => { return r.json(); }).then((j) => {
         var pts = [];
-        (j.coordinates || []).forEach((p) => {
+        (j.coordinates == null ? [] : j.coordinates).forEach((p) => {
           if (p[2] >= 4) pts.push([p[0] > 180 ? p[0] - 360 : p[0], p[1], p[2]]);
         });
-        var d = { time: j["Forecast Time"] || "", pts: pts };
+        var d = { time: (j["Forecast Time"] == null ? "" : j["Forecast Time"]), pts: pts };
         K.putStore("aurora", d, (window.SunnyDataSaver && window.SunnyDataSaver.low() ? 240 : 30) * 60000);
         aurLoading = null;
         return d;
@@ -148,7 +148,7 @@
   }
   function eclUrl(date) {
     var M = { Jan: "01", Feb: "02", Mar: "03", Apr: "04", May: "05", Jun: "06", Jul: "07", Aug: "08", Sep: "09", Oct: "10", Nov: "11", Dec: "12" };
-    var m = /(\d{4}) (\w{3}) (\d{1,2})/.exec(date || "");
+    var m = /(\d{4}) (\w{3}) (\d{1,2})/.exec((date == null ? "" : date));
     return m ? "https://eclipse.gsfc.nasa.gov/SEsearch/SEsearchmap.php?Ecl=" + m[1] + M[m[2]] + ("0" + m[3]).slice(-2) : "https://eclipse.gsfc.nasa.gov/solar.html";
   }
   function eclApply(map, on) {

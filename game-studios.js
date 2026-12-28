@@ -69,14 +69,14 @@
   document.addEventListener("sunny-layers-ready", mountUi);
   setTimeout(mountUi, 400);
   window.SunnyGameScale = { get: () => { return mode; }, set: setMode };
-  var host = (u) => { return String(u || "").replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, ""); };
+  var host = (u) => { return String((u == null ? "" : u)).replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, ""); };
   function lines(r, k) {
     var where = [r.city, r.country].filter(Boolean).map(K.esc).join(", ");
     var out = [];
     if (k === "former") {
       out.push((r.note || "Former location"));
     } else {
-      var why = String(r.why || "").replace(/(^| \u00b7 )[\d,]+ employees \([^)]*\)/, "");
+      var why = String((r.why == null ? "" : r.why)).replace(/(^| \u00b7 )[\d,]+ employees \([^)]*\)/, "");
       out.push(html`<b>${TIER[k]}</b>${why ? " \u00b7 " + why : ""}`);
     }
     if (r.emp !== "" && r.emp != null) out.push(html`Headcount <b>${(+r.emp).toLocaleString("en-US")}</b> 
@@ -104,9 +104,9 @@
       '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
     src: ["Wikidata", "https://www.wikidata.org/"],
     srcOf: (r) => {
-      if (/^https?:/.test(r.src || "")) return ["Public record", r.src];
+      if (/^https?:/.test((r.src == null ? "" : r.src))) return ["Public record", r.src];
       if (r.qid) return ["Wikidata " + r.qid, "https://www.wikidata.org/wiki/" + r.qid];
-      if (/^osm:/.test(r.src || "")) return ["OpenStreetMap", "https://www.openstreetmap.org/" + r.src.slice(4)];
+      if (/^osm:/.test((r.src == null ? "" : r.src))) return ["OpenStreetMap", "https://www.openstreetmap.org/" + r.src.slice(4)];
       return ["Wikipedia list of video game developers", "https://en.wikipedia.org/wiki/List_of_video_game_developers"];
     },
     layers: [

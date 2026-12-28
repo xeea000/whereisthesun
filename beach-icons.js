@@ -206,7 +206,7 @@
   var paint = (list) => {
     var m = getMap();
     if (!m) return;
-    lastList = list || [];
+    lastList = (list == null ? [] : list);
     if (lastList.length && window.SunnyKit) (spriteLoad || (spriteLoad = window.SunnyKit.once(loadSprite)))(); /* opt244: sprite on first beaches draw */
     try {
       ensure(m);

@@ -9,7 +9,7 @@
   "use strict";
   var L = window.SunnyLayers, K = window.SunnyKit;
   var API = "https://marine-api.open-meteo.com/v1/marine";
-  var US = /-US$/i.test((navigator.language || "") + "") || navigator.language === "en";
+  var US = /-US$/i.test(((navigator.language == null ? "" : navigator.language)) + "") || navigator.language === "en";
   var RAMP = [[0, "#3b8bd6", "calm"], [1, "#46c3a0", "1 m (3 ft)"], [2, "#f2d24b", "2 m (7 ft)"], [4, "#f28c28", "4 m (13 ft)"], [6, "#d7301f", "6 m+ (20 ft)"]];
   var IDS = ["wave-dot", "wave-arrow"], seen = Object.create(null), busy = false, wait = null;
   var MAX_REQ = 300, TTL = 36e5, MAX_SNAP_KM = 18, OCEAN_ELEV_M = 8;
@@ -44,10 +44,10 @@
     maskWait = K.loadJson("data/wave-water-mask.json").then((m) => {
       var enc = m.enc === "gzip";
       var decode = (s) => {
-        var raw = b64(s || "");
+        var raw = b64((s == null ? "" : s));
         return enc ? gunzip(raw) : Promise.resolve(raw);
       };
-      return Promise.all([decode(m.fetch || m.water), decode(m.strict || m.water), decode(m.lakes || "")]).then((bufs) => {
+      return Promise.all([decode(m.fetch || m.water), decode(m.strict || m.water), decode((m.lakes == null ? "" : m.lakes))]).then((bufs) => {
         mask = { step: m.step, lon0: m.lon0, lat0: m.lat0, cols: m.cols, rows: m.rows,
           fetch: bufs[0], strict: bufs[1], lakes: bufs[2] && bufs[2].length ? bufs[2] : null };
         return mask;

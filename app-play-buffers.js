@@ -171,7 +171,7 @@ var swGateOpen, swGateUrl, cloudTweenSource;
     try {
       var el = statusEl || document.getElementById("status");
       if (!el) return;
-      var cur = el.textContent || "";
+      var cur = (el.textContent == null ? "" : el.textContent);
       if (cur === "Downloading cloud frame\u2026" || cur === "Blending frames\u2026" ||
           cur === "Caching cloud frames\u2026") {
         setStatus("");
@@ -371,7 +371,7 @@ var swGateOpen, swGateUrl, cloudTweenSource;
         playCorsOk = !!ok;
         if (!ok) {
           playUseOpenMeteo = true;
-          try { console.warn("GIBS WMS image load failed; Play falls back to Open-Meteo cloud grid.", note || ""); } catch (eW) {}
+          try { console.warn("GIBS WMS image load failed; Play falls back to Open-Meteo cloud grid.", (note == null ? "" : note)); } catch (eW) {}
         } else {
           try { console.info("GIBS WMS Play frames OK (opt8 smooth image overlay)"); } catch (eI) {}
         }

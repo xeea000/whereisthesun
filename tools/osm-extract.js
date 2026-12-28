@@ -31,11 +31,11 @@ function usJob(k) {
 }
 var PLQ = /^(plaque|blue_plaque|monument|memorial|fort|battlefield|castle|ruins|archaeological_site)$/;
 function isCamp(t) {
-  var tour = String(t.tourism || "");
-  return /(^|;)(camp_site|caravan_site|viewpoint)(;|$)/.test(tour) || (t.man_made === "tower" && /fire_lookout|observation/.test(t["tower:type"] || ""));
+  var tour = String((t.tourism == null ? "" : t.tourism));
+  return /(^|;)(camp_site|caravan_site|viewpoint)(;|$)/.test(tour) || (t.man_made === "tower" && /fire_lookout|observation/.test((t["tower:type"] == null ? "" : t["tower:type"])));
 }
 function isPlaque(t) {
-  return (PLQ.test(t.historic || "") && t.name) || t.memorial === "plaque" || (t.tourism === "information" && t.board_type === "history");
+  return (PLQ.test((t.historic == null ? "" : t.historic)) && t.name) || t.memorial === "plaque" || (t.tourism === "information" && t.board_type === "history");
 }
 function centre(g) {
   var b = [180, 90, -180, -90];
@@ -73,7 +73,7 @@ function runJob(j) {
     if (!line.trim()) return;
     var f = JSON.parse(line);
     var t = f.properties || {};
-    var id = String(f.id || "");
+    var id = String((f.id == null ? "" : f.id));
     var el = { type: { n: "node", w: "way", r: "relation", a: "way" }[id[0]] || "node", id: +id.slice(1), tags: t, center: centre(f.geometry) };
     if (id[0] === "a") el = areaId(el, id);
     if (isCamp(t)) camps.push(el);

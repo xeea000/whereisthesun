@@ -122,13 +122,13 @@
   }
   function props(c) {
     return {
-      id: c.id, name: c.name, year: c.year, place: c.place || "",
-      kind: c.kind || "", note: c.extent_note || "", approx: (c.radius_km || c.major_km) ? 1 : 0
+      id: c.id, name: c.name, year: c.year, place: (c.place == null ? "" : c.place),
+      kind: (c.kind == null ? "" : c.kind), note: (c.extent_note == null ? "" : c.extent_note), approx: (c.radius_km || c.major_km) ? 1 : 0
     };
   }
   function toFeats(d) {
     var out = [];
-    (d.events || []).forEach((c) => {
+    (d.events == null ? [] : d.events).forEach((c) => {
       var p = props(c);
       out.push({ type: "Feature", properties: p, geometry: { type: "Point", coordinates: [c.lon, c.lat] } });
       var ring = null;
@@ -199,7 +199,7 @@
   }
   function card(map, e) {
     var p = e.features[0].properties;
-    var kind = (p.kind || "").toLowerCase();
+    var kind = ((p.kind == null ? "" : p.kind)).toLowerCase();
     var lead = kind.indexOf("reent") >= 0 ? "A spacecraft came down near here."
       : kind.indexOf("break") >= 0 || kind.indexOf("debris") >= 0 ? "A spacecraft broke up near here."
       : "A documented spacecraft event happened near here.";

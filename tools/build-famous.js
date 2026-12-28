@@ -18,7 +18,7 @@ SRC.forEach((s) => {
     const layer = s[1](p.codes[p.c[i]]);
     if (!layer) continue;
     const row = JSON.parse(fs.readFileSync(path.join(root, s[0] + ".d" + Math.floor(i / p.S) + ".json"), "utf8"))[i % p.S] || [];
-    const q = String(row[qi] || "");
+    const q = String((row[qi] == null ? "" : row[qi]));
     if (/^Q\d+$/.test(q)) items.push({ q: q, layer: layer, lat: a / 1e5, lon: o / 1e5, name: row[ni] });
   }
 });

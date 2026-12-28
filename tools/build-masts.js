@@ -48,12 +48,12 @@ const osm = (f) => {
   if (!f || !fs.existsSync(f)) return [];
   return JSON.parse(fs.readFileSync(f, "utf8")).elements.map((e) => {
     const t = e.tags || {}, lat = e.lat != null ? e.lat : e.center && e.center.lat, lon = e.lon != null ? e.lon : e.center && e.center.lon;
-    const h = parseFloat(String(t.height || "").replace(",", "."));
+    const h = parseFloat(String((t.height == null ? "" : t.height)).replace(",", "."));
     if (lat == null || !(h >= 100) || h > 700) return null;
-    const m = /^(\d{4})/.exec(t.start_date || "");
+    const m = /^(\d{4})/.exec((t.start_date == null ? "" : t.start_date));
     const kind = (t["tower:construction"] ? t["tower:construction"] + " " : "") + (t.man_made === "mast" ? "mast" : "tower");
-    return { lat: lat, lon: lon, name: t.name || t["name:en"] || "", kind: kind,
-      height: Math.round(h), year: m ? +m[1] : "", operator: t.operator || t.owner || "", country: "", src: "osm", ref: e.type + "/" + e.id, wiki: "" };
+    return { lat: lat, lon: lon, name: t.name || (t["name:en"] == null ? "" : t["name:en"]), kind: kind,
+      height: Math.round(h), year: m ? +m[1] : "", operator: t.operator || (t.owner == null ? "" : t.owner), country: "", src: "osm", ref: e.type + "/" + e.id, wiki: "" };
   }).filter(Boolean);
 };
 const KIND = { TOWER: "tower", GTOWER: "guyed tower", LTOWER: "lattice tower", MTOWER: "monopole", MAST: "mast", BTWR: "tower", "2TOWER": "towers" };
@@ -90,7 +90,7 @@ const BCAST = new RegExp("broadcast|television|\\btv\\b|radio|media|iheart|sincl
 const MICRO = /electric|power|energy|utilit|railroad|railway|pipeline|gas |oil|transmission|county|city of|state of|department|authority|district|cooperative|co-op/i;
 const typeOf = (s) => {
   if (s.src !== "fcc") return /cell|mobile|telecommunication|communication/i.test(s.kind) && !/tv|radio|broadcast|transmitter/i.test(s.kind) ? "o" : "b";
-  const o = s.operator || "";
+  const o = (s.operator == null ? "" : s.operator);
   return CELL.test(o) ? "c" : BCAST.test(o) ? "b" : MICRO.test(o) ? "m" : s.height >= 300 ? "b" : "o";
 };
 const main = async () => {

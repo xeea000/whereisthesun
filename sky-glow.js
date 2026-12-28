@@ -22,7 +22,7 @@
    * and under every other overlay */
   var COVER = /^(gibs|iem-vis|vis-fill|msg-clouds|light-cloud|lc-|sky-night|sky-grid|shower-band)/;
   function beforeId() {
-    var ls = map.getStyle().layers || [], from = 0;
+    var ls = (map.getStyle().layers == null ? [] : map.getStyle().layers), from = 0;
     ls.forEach((l, i) => { if (COVER.test(l.id) || l.type === "background" || l.source === "ofm") from = i + 1; });
     for (var i = from; i < ls.length; i++) if (ls[i].id !== ID && !COVER.test(ls[i].id)) return ls[i].id;
     return undefined;

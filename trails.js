@@ -38,7 +38,7 @@
   var ATTR = '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">\u00a9 OpenStreetMap</a>' +
     ', <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a>';
   function want() { return L.isOn(ID) && K.kids.anyOn(KIDS); }
-  function allow(k) { return K.kids.matchAny(KIDS, (kid) => { return (kid.kinds || []).indexOf(k) >= 0; }); }
+  function allow(k) { return K.kids.matchAny(KIDS, (kid) => { return (kid.kinds == null ? [] : kid.kinds).indexOf(k) >= 0; }); }
   function overlaps(bb, v) {
     return !(bb[2] < v.getWest() || bb[0] > v.getEast() || bb[3] < v.getSouth() || bb[1] > v.getNorth());
   }
@@ -76,7 +76,7 @@
   function tileKeys(reg, v) {
     var a = tileOf(v.getWest(), v.getNorth(), reg.z), c = tileOf(v.getEast(), v.getSouth(), reg.z);
     var keys = [], x, y, k, have = reg.tileSet || (reg.tileSet = {});
-    if (!reg.tileSetReady) { (reg.tiles || []).forEach((t) => { have[t] = 1; }); reg.tileSetReady = 1; }
+    if (!reg.tileSetReady) { (reg.tiles == null ? [] : reg.tiles).forEach((t) => { have[t] = 1; }); reg.tileSetReady = 1; }
     for (x = a[0]; x <= c[0]; x++) for (y = a[1]; y <= c[1]; y++) {
       k = x + "_" + y;
       if (have[k]) keys.push(k);
@@ -84,10 +84,16 @@
     return keys;
   }
   function pinProps(p) {
-    return { k: p[2], g: p[3], n: p[4] || "", gd: p[5] || "", src: p[6] || "o", ref: p[7] || "", extra: p[8] || 0, net: p[9] || "", alt: p[10] || "" };
+    return { k: p[2], g: p[3], n: (p[4] == null ? "" : p[4]),
+      gd: (p[5] == null ? "" : p[5]), src: p[6] || "o",
+      ref: (p[7] == null ? "" : p[7]), extra: p[8] || 0,
+      net: (p[9] == null ? "" : p[9]), alt: (p[10] == null ? "" : p[10]) };
   }
   function lineProps(r) {
-    return { k: r[1], g: r[2], n: r[3] || "", gd: r[4] || "", src: r[5] || "o", ref: r[0] || "", extra: r[6] || 0, net: r[7] || "", alt: r[9] || "" };
+    return { k: r[1], g: r[2], n: (r[3] == null ? "" : r[3]),
+      gd: (r[4] == null ? "" : r[4]), src: r[5] || "o",
+      ref: (r[0] == null ? "" : r[0]), extra: r[6] || 0,
+      net: (r[7] == null ? "" : r[7]), alt: (r[9] == null ? "" : r[9]) };
   }
   function inView(lon, lat, v, pad) {
     return lon >= v.getWest() - pad && lon <= v.getEast() + pad && lat >= v.getSouth() - pad && lat <= v.getNorth() + pad;
@@ -96,7 +102,7 @@
     var feats = [], far = z < LINE_Z;
     regs.forEach((reg) => {
       (ov[reg.id] || []).forEach((p) => {
-        var lon = p[0] / 1e5, lat = p[1] / 1e5, k = p[2], net = p[9] || "";
+        var lon = p[0] / 1e5, lat = p[1] / 1e5, k = p[2], net = (p[9] == null ? "" : p[9]);
         if (!allow(k) || !inView(lon, lat, v, 0.15)) return;
         if (far) {
           if (net === "trailhead") return;
@@ -158,7 +164,7 @@
     loadIndex().then((ix) => {
       if (!want() || map !== mapRef) return;
       var v = map.getBounds(), z = map.getZoom();
-      var regs = (ix.regions || []).filter((r) => { return overlaps(r.bbox, v); });
+      var regs = (ix.regions == null ? [] : ix.regions).filter((r) => { return overlaps(r.bbox, v); });
       if (!regs.length) { setData(map, [], "empty"); return; }
       Promise.all(regs.map(loadOv)).then(() => {
         if (!want() || map !== mapRef) return;
@@ -182,11 +188,11 @@
     refresh(map);
   }
   function osmUrl(ref) {
-    var t = { n: "node", w: "way", r: "relation" }[String(ref || "").charAt(0)];
+    var t = { n: "node", w: "way", r: "relation" }[String((ref == null ? "" : ref)).charAt(0)];
     return t ? "https://www.openstreetmap.org/" + t + "/" + String(ref).slice(1) : "";
   }
   function netLabel(net) {
-    return (net || "").split(/[;,/]/).map((s) => { return s.trim(); }).filter(Boolean)
+    return ((net == null ? "" : net)).split(/[;,/]/).map((s) => { return s.trim(); }).filter(Boolean)
       .map((s) => { return NETS[s] || s; }).filter((s) => { return s !== "trailhead"; }).join(", ");
   }
   function cardFor(p) {
@@ -200,7 +206,7 @@
     var altLab = p.alt === "fr" ? "French: " : p.alt === "cy" ? "Welsh: " : p.alt === "ga" ? "Irish: " : p.alt === "is" ? "Icelandic: " : "Gaelic: ";
     var gd = p.gd && p.gd !== p.n ? altLab + (p.gd) : "";
     var srcLine = ["OpenStreetMap (ODbL)", osmUrl(p.ref)];
-    if (String(p.ref || "").charAt(0) === "Q") srcLine = ["Wikidata", "https://www.wikidata.org/wiki/" + p.ref];
+    if (String((p.ref == null ? "" : p.ref)).charAt(0) === "Q") srcLine = ["Wikidata", "https://www.wikidata.org/wiki/" + p.ref];
     if (p.src === "b" && p.ref && p.ref.indexOf("|") >= 0) {
       var parts = p.ref.split("|");
       srcLine = ["OpenStreetMap (ODbL)", osmUrl(parts[0])];

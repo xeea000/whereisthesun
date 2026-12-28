@@ -99,7 +99,7 @@
   }
   function label(ll, markup, cls) {
     var el = document.createElement("div");
-    el.className = "sky-lbl " + (cls || "");
+    el.className = "sky-lbl " + ((cls == null ? "" : cls));
     Html.fill(el, markup);
     labels.push(new window.maplibregl.Marker({ element: el, anchor: "left", offset: [6, 0] }).setLngLat(ll).addTo(map));
   }

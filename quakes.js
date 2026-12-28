@@ -10,7 +10,7 @@
   var depthColor = ["step", ["get", "d"], "#ff5a36", 70, "#ffc93c", 300, "#5aa9ff"];
   var day = (n) => { var s = String(n); return s.slice(0, 4) + "-" + s.slice(4, 6) + "-" + s.slice(6, 8); };
   var histFeats = null;
-  function histMags() { return (histFeats || []).map((f) => { return +f.properties.m; }).filter((m) => { return m > 0; }); }
+  function histMags() { return (histFeats == null ? [] : histFeats).map((f) => { return +f.properties.m; }).filter((m) => { return m > 0; }); }
   function magHist(map, id) {
     return K.magnitude.bind(map, id, {
       id: "quakes", prop: "m", transform: "linear", px: [4, 56], floor: 4,
@@ -71,7 +71,7 @@
       histApply(map, on);
     } });
   var liveAt = 0, liveFeats = null;
-  function liveMags() { return (liveFeats || []).map((f) => { return +f.properties.m; }).filter((m) => { return m > 0; }); }
+  function liveMags() { return (liveFeats == null ? [] : liveFeats).map((f) => { return +f.properties.m; }).filter((m) => { return m > 0; }); }
   var liveApply = (map, on) => {
     K.vis(map, ["quake-new"], on);
     if (!on || Date.now() - liveAt < 30 * 60000) return;

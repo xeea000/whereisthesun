@@ -16,7 +16,7 @@ const CACHE = process.argv[2];
 const UA = "Mozilla/5.0 (X11; Linux x86_64) SUNNY-build/1.0 (github.com/xeea000/whereisthesun)";
 const get = (url, file, extra) => {
   const f = path.join(CACHE, file);
-  if (!fs.existsSync(f)) cp.execFileSync("curl", ["-s", "-f", "-m", "290", "-A", UA, "-o", f].concat(extra || [], [url]));
+  if (!fs.existsSync(f)) cp.execFileSync("curl", ["-s", "-f", "-m", "290", "-A", UA, "-o", f].concat((extra == null ? [] : extra), [url]));
   return JSON.parse(fs.readFileSync(f, "utf8"));
 };
 const WD = { Q194188: "port", Q1933026: "port", Q1353183: "pad", Q1192221: "centre", Q1030411: "centre" };
@@ -45,7 +45,7 @@ const near = (lat, lon, km, code) => {
   return false;
 };
 const put = (lat, lon, code) => { const k = Math.round(lat * 50) + "," + Math.round(lon * 50); (grid[k] = grid[k] || []).push([lat, lon, code]); };
-const cut = (s, n) => { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "\u2026" : s; };
+const cut = (s, n) => { s = String((s == null ? "" : s)).replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "\u2026" : s; };
 const items = [], seen = {};
 const addWd = (rows, codeOf) => {
   rows.forEach((b) => {
@@ -69,11 +69,11 @@ const osmCode = (t) => {
   if (t.aeroway === "launchpad" || t.man_made === "launch_pad") return "pad";
   if (t.aeroway === "spaceport") return "port";
   /* launch complexes are sometimes mapped as aerospace industry */
-  if (/launch complex|\bpad\b|^slc-/i.test(t.name || "")) return "pad";
+  if (/launch complex|\bpad\b|^slc-/i.test((t.name == null ? "" : t.name))) return "pad";
   /* a works only when its tags say it makes spacecraft or space rockets, or its name says it builds them; offices, headquarters and
    * defence firms are left out */
-  if (/spacecraft|space.?rocket|aerospace_rockets|satellite/i.test(t.product || "")) return "factory";
-  if (SPACEY.test(t.name || "") && /construction facility|factory|manufactur|assembly|build/i.test(t.name || "")) return "factory";
+  if (/spacecraft|space.?rocket|aerospace_rockets|satellite/i.test((t.product == null ? "" : t.product))) return "factory";
+  if (SPACEY.test((t.name == null ? "" : t.name)) && /construction facility|factory|manufactur|assembly|build/i.test((t.name == null ? "" : t.name))) return "factory";
   return "";
 };
 const ovq = "[out:json][timeout:180];(nwr[\"aeroway\"~\"^(launchpad|spaceport)$\"];nwr[\"man_made\"=\"launch_pad\"];" +
@@ -85,7 +85,7 @@ get("https://overpass-api.de/api/interpreter", "osm-space.json", ["-G", "--data-
   const la = Math.round(lat * 1e5) / 1e5, lo = Math.round(lon * 1e5) / 1e5;
   if (near(la, lo, code === "pad" ? 0.5 : 3, code === "factory" ? "" : code)) return;
   put(la, lo, code);
-  items.push({ lat: la, lon: lo, code: code, row: [cut(t.name, 90), String(t.start_date || "").slice(0, 4), cut(t.operator, 60), "", "", "",
+  items.push({ lat: la, lon: lo, code: code, row: [cut(t.name, 90), String((t.start_date == null ? "" : t.start_date)).slice(0, 4), cut(t.operator, 60), "", "", "",
     e.type.charAt(0) + e.id] });
 });
 console.log("wikidata", wdN, "osm", items.length - wdN, "taken", Object.keys(taken).length);

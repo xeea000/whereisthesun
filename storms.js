@@ -59,10 +59,10 @@
     var d = (n) => { return new Date(Date.now() + n * 86400000).toISOString().slice(0, 10); };
     fetch("https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?eventlist=TC&alertlevel=green;orange;red&fromdate=" + d(-14) + "&todate=" + d(1))
       .then((r) => { return r.json(); }).then((g) => {
-        var f = (g.features || []).filter((x) => { return x.properties.iscurrent === "true"; }).map((x) => {
+        var f = (g.features == null ? [] : g.features).filter((x) => { return x.properties.iscurrent === "true"; }).map((x) => {
           var p = x.properties, kmh = (p.severitydata && p.severitydata.severity) || 0;
           return { type: "Feature", geometry: x.geometry, properties: { name: p.name.replace("Tropical Cyclone ", ""), kmh: Math.round(kmh), c: cat(kmh / 1.852),
-            alert: p.alertlevel, url: p.url && p.url.report, to: p.todate, land: p.country || "" } };
+            alert: p.alertlevel, url: p.url && p.url.report, to: p.todate, land: (p.country == null ? "" : p.country) } };
         });
         if (map.getSource("tc-now")) { map.getSource("tc-now").setData(K.fc(f)); return; }
         map.addSource("tc-now", { type: "geojson", data: K.fc(f), attribution: 'Active storms: <a href="https://www.gdacs.org/" target="_blank" rel="noopener">GDACS</a>' });

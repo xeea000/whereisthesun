@@ -13,7 +13,7 @@
     : ["OpenStreetMap", "https://www.openstreetmap.org/" + ({ n: "node", w: "way", r: "relation" }[r[0]] || "node") + "/" + r.slice(1)]; };
   var title = (p) => { return p.n || "Fire lookout tower"; };
   var lines = (p) => { return [html`<b>${(SS[p.s] || SS.a)[0]}</b>`, p.h ? "Height " + (p.h) + " m" : "",
-    p.e ? "Elevation " + (p.e) + " m" : "", p.o ? "Operator " + (p.o) : "", p.c === "CA" ? "Canada" : (p.c || "")]; };
+    p.e ? "Elevation " + (p.e) + " m" : "", p.o ? "Operator " + (p.o) : "", p.c === "CA" ? "Canada" : ((p.c == null ? "" : p.c))]; };
   var add = () => {
     if (map.getSource("fire-look")) return;
     map.addSource("fire-look", { type: "geojson", data: K.fc(rows.map((r) => { return { type: "Feature", geometry: { type: "Point", coordinates: [r[1], r[0]] },

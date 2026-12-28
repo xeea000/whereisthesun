@@ -91,7 +91,7 @@ var BEACH_DB_IDB, BEACH_DB_STORE, BEACH_DB_VER, beachWorker, beachWorkerSeq, bea
     }
   }
   function rowsFromGrid(south, north, west, east) {
-    if (!beachGrid) return beachDb || [];
+    if (!beachGrid) return (beachDb == null ? [] : beachDb);
     var out = [];
     var seen = Object.create(null);
     forEachGridKey(south, north, west, east, (key) => {
@@ -260,7 +260,7 @@ var BEACH_DB_IDB, BEACH_DB_STORE, BEACH_DB_VER, beachWorker, beachWorkerSeq, bea
   }
   function noteBeachObjects(list) {
     var i, b;
-    for (i = 0; i < (list || []).length; i++) {
+    for (i = 0; i < (list == null ? [] : list).length; i++) {
       b = list[i];
       if (b && b.id != null) beachByIdMap[String(b.id)] = b;
     }
@@ -389,7 +389,7 @@ var BEACH_DB_IDB, BEACH_DB_STORE, BEACH_DB_VER, beachWorker, beachWorkerSeq, bea
         var pending = beachWorkerPending[msg.id];
         if (!pending) return;
         delete beachWorkerPending[msg.id];
-        if (msg.ok) pending.resolve(msg.rows || []);
+        if (msg.ok) pending.resolve(msg.rows == null ? [] : msg.rows);
         else pending.reject(new Error(msg.error || "worker"));
       };
       beachWorker.onerror = () => {
@@ -553,7 +553,7 @@ var BEACH_DB_IDB, BEACH_DB_STORE, BEACH_DB_VER, beachWorker, beachWorkerSeq, bea
   }
   function ensureRegionsList(regions, statusMsg) {
     if (beachDbComplete && beachDb) return Promise.resolve(beachDb);
-    if (!regions || !regions.length) return Promise.resolve(beachDb || []);
+    if (!regions || !regions.length) return Promise.resolve(beachDb == null ? [] : beachDb);
     var need = [];
     var i, r;
     for (i = 0; i < regions.length; i++) {
@@ -561,12 +561,12 @@ var BEACH_DB_IDB, BEACH_DB_STORE, BEACH_DB_VER, beachWorker, beachWorkerSeq, bea
       if (!r || !r.id) continue;
       if (!beachRegionsLoaded[r.id]) need.push(r);
     }
-    if (!need.length) return Promise.resolve(beachDb || []);
+    if (!need.length) return Promise.resolve(beachDb == null ? [] : beachDb);
     if (statusMsg) setStatus(statusMsg);
     var YIELD_EVERY = 4;
     var idx = 0;
     function step() {
-      if (idx >= need.length) return Promise.resolve(beachDb || []);
+      if (idx >= need.length) return Promise.resolve(beachDb == null ? [] : beachDb);
       var batch = [];
       while (batch.length < YIELD_EVERY && idx < need.length) {
         batch.push(need[idx++]);
@@ -577,7 +577,7 @@ var BEACH_DB_IDB, BEACH_DB_STORE, BEACH_DB_VER, beachWorker, beachWorkerSeq, bea
           return null;
         });
       })).then(() => {
-        if (idx >= need.length) return beachDb || [];
+        if (idx >= need.length) return (beachDb == null ? [] : beachDb);
         return yieldMain().then(step);
       });
     }

@@ -14,7 +14,7 @@ const sparql = async (q) => {
   return (await r.json()).results.bindings;
 };
 const v = (b, k) => { return b[k] ? b[k].value : ""; };
-const yr = (s) => { const m = /^(-?\d+)-/.exec(s || ""); return m ? +m[1] : ""; };
+const yr = (s) => { const m = /^(-?\d+)-/.exec((s == null ? "" : s)); return m ? +m[1] : ""; };
 const num = (s) => { return s === "" ? "" : Math.round(+s * 10) / 10; };
 const pt = (s) => { const m = /Point\(([-\d.eE]+) ([-\d.eE]+)\)/.exec(s); return m ? [+m[2], +m[1]] : null; };
 /* heights, depths and elevations are Wikidata normalized values (metres). One row per item; cols: name,kind,year,height,depth,operator,country,qid,wiki */
@@ -70,8 +70,11 @@ const main = async () => {
   const cm = JSON.parse(fs.readFileSync(path.join(__dirname, "comnap.json"), "utf8")).filter((c) => { return c.lat != null && c.status !== "Closed"; });
   const near = (a, b) => { return Math.abs(a.lat - b.lat) < 0.05 && Math.abs(a.lon - b.lon) < 0.05 / Math.max(0.05, Math.cos(a.lat * Math.PI / 180)); };
   const stations = cm.map((c) => {
-    return { lat: c.lat, lon: c.lon, name: c.name, kind: (c.season || "") + " " + (c.type || "station") + " (COMNAP)", year: c.year || "", height: "", depth: "",
-      operator: c.op || "", country: "Antarctica", qid: "", wiki: "", t: "polar" };
+    return { lat: c.lat, lon: c.lon, name: c.name,
+      kind: ((c.season == null ? "" : c.season)) + " " + (c.type || "station") + " (COMNAP)",
+      year: (c.year == null ? "" : c.year),
+      height: "", depth: "",
+      operator: (c.op == null ? "" : c.op), country: "Antarctica", qid: "", wiki: "", t: "polar" };
   }).concat(st.filter((s) => { return !cm.some((c) => { return near(c, s); }); }).map((s) => { s.t = Math.abs(s.lat) >= 60 ? "polar" : "other"; return s; }));
   man.files.stations = write("stations", stations, (s) => { return s.t; });
   /* Transmission: tall masts and towers, radio telescopes, radar */
@@ -81,7 +84,7 @@ const main = async () => {
    * (Q1094622 was a mistaken Scottish settlement id.) Full CanRAD/NWS/OSM merge: tools/build-radars.js */
   const radar = await wd(["Q89578131", "Q133288241", "Q863343"], true);
   const radCode = (s) => {
-    const t = (s.kind || "") + " " + (s.name || "") + " " + (s.operator || "");
+    const t = ((s.kind == null ? "" : s.kind)) + " " + ((s.name == null ? "" : s.name)) + " " + ((s.operator == null ? "" : s.operator));
     if (/weather|meteorolog/i.test(t)) return "radar";
     if (/military|Texas Tower|North Warning|\bNWS\b|Air Station|\bCFS\b|\bCFB\b|NORAD|DEW Line|Pinetree/i.test(t)) return "radarm";
     return "radar";

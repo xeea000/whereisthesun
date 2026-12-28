@@ -31,7 +31,7 @@ function km(a, b) {
   return Math.sqrt(x * x + y * y) * 6371;
 }
 function unquote(s) {
-  return String(s || "").replace(/["\u201c\u201d]+/g, "").replace(/\s+/g, " ").trim();
+  return String((s == null ? "" : s)).replace(/["\u201c\u201d]+/g, "").replace(/\s+/g, " ").trim();
 }
 function tidyType(t) {
   var out = [];
@@ -46,7 +46,7 @@ function tidyType(t) {
     else if (/solar|sun/.test(w)) add("solar");
     else if (/gamma|x-?ray|cherenkov|ultraviolet/.test(w)) add(w);
   }
-  String(t || "").split(/[,;]/).forEach(one);
+  String((t == null ? "" : t)).split(/[,;]/).forEach(one);
   return out.join(", ");
 }
 function words(s) {
@@ -68,7 +68,7 @@ function cleanOsm(s) {
   var t = tidyType(s.type);
   if (t) s.type = t;
   else delete s.type;
-  s.cat = /radio/.test(s.type || "") && !/optical/.test(s.type || "") ? "radio" : "optical";
+  s.cat = /radio/.test((s.type == null ? "" : s.type)) && !/optical/.test((s.type == null ? "" : s.type)) ? "radio" : "optical";
   if (/\bLIGO\b|gravitational|\bVirgo\b|KAGRA|GEO600/i.test(s.name)) s.cat = "gravitational-wave";
   else if (/neutrino/i.test(s.name)) s.cat = "neutrino";
   else if (/\bAuger\b|cosmic.ray|air shower/i.test(s.name)) s.cat = "cosmic-ray";

@@ -14,7 +14,7 @@
   var KIDS = [[[0], "No stress"], [[1], "Bleaching watch"], [[2], "Bleaching warning"], [[3, 4], "Alert level 1 or 2 (bleaching likely)"],
     [[5, 6, 7], "Alert level 3 to 5 (severe, deaths likely)"]];
   var crwOf = (r) => {
-    var p = String(r.crw || "").split("|");
+    var p = String((r.crw == null ? "" : r.crw)).split("|");
     return { date: p[0], sst: +p[1], ssta: +p[2], dhw: +p[3], alert: +p[4] || 0, page: p[5] };
   };
   var CRWA = 'Coral bleaching: <a href="' + NOAA + '" target="_blank" rel="noopener">NOAA Coral Reef Watch</a> (public domain)';

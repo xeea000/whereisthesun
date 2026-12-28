@@ -23,7 +23,7 @@
     if (Date.now() - last < every() - 1000 && map.getSource(ID)) return;
     last = Date.now();
     fetch(API + "locations", HDR).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((j) => {
-      var f = (j.features || []).map((x) => { var p = x.properties;
+      var f = (j.features == null ? [] : j.features).map((x) => { var p = x.properties;
         return { type: "Feature", properties: { m: p.mmsi, sog: p.sog, cog: p.cog, t: p.timestampExternal, mv: p.sog > 0.5 ? 1 : 0 }, geometry: x.geometry }; });
       if (!L.isOn("ships")) return;
       if (map.getSource(ID)) { map.getSource(ID).setData(K.fc(f)); return; }

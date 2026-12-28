@@ -56,7 +56,7 @@
     function priorityThenBackground() {
       dbStatus("Loading beaches for this area\u2026");
       return ensureRegionsFor(lat, lon, 150).then((db) => {
-        return db || beachDb || [];
+        return db || (beachDb == null ? [] : beachDb);
       }).catch((err) => {
         console.error(err);
         return fromLegacyFull();
@@ -120,7 +120,7 @@
       : loadBeachDb({ lat: lat, lon: lon });
     return prep.then((db) => {
       abortIf(signal);
-      db = db || beachDb || [];
+      db = db || (beachDb == null ? [] : beachDb);
       var list = [];
       var i, row, country, distM, b, candidates, south, north, west, east, degLat, degLon, cosLat;
       if (bbox) {
@@ -312,7 +312,7 @@
     return lon >= west || lon <= east;
   }
   function inViewList(list) {
-    var rows = beachesForMode(list || []);
+    var rows = beachesForMode(list == null ? [] : list);
     if (!rows.length) return [];
     var b;
     try { b = map.getBounds(); } catch (e) { return rows.slice(); }
@@ -553,7 +553,7 @@
       if (cc.length === 2) return cc;
     }
     var tags = (b && b.tags) || {};
-    var raw = tags["ISO3166-1"] || tags["addr:country"] || tags["is_in:country_code"] || tags["is_in:country"] || "";
+    var raw = tags["ISO3166-1"] || tags["addr:country"] || tags["is_in:country_code"] || (tags["is_in:country"] == null ? "" : tags["is_in:country"]);
     raw = String(raw).trim();
     if (!raw) return null;
     var up = raw.toUpperCase();
@@ -573,11 +573,11 @@
     if (!data) return null;
     if (fromNominatim) {
       var addr = data.address || {};
-      var cc = String(addr.country_code || "").toUpperCase();
+      var cc = String((addr.country_code == null ? "" : addr.country_code)).toUpperCase();
       if (!cc) return null;
       return { code: cc.slice(0, 2), name: addr.country || cc };
     }
-    var code = String(data.countryCode || "").toUpperCase();
+    var code = String((data.countryCode == null ? "" : data.countryCode)).toUpperCase();
     if (!code) return null;
     return { code: code.slice(0, 2), name: data.countryName || code };
   }

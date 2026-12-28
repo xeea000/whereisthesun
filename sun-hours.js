@@ -54,13 +54,13 @@
     q("landcover").filter((f) => { return f.properties.class === "wood"; }).forEach((f) => { poly(f, 12); });
     var bs = q("building").map((f) => { return [f, +f.properties.render_height || 8]; });
     bs.sort((a, b) => { return a[1] - b[1]; }).forEach((b) => { poly(b[0], b[1]); });
-    (trees || []).forEach((t) => { /* single OSM trees: 10 m, crown about 8 m across */
+    (trees == null ? [] : trees).forEach((t) => { /* single OSM trees: 10 m, crown about 8 m across */
       var u = (mx(t[1]) - x0) / c, v = (my(t[0]) - y0) / c;
       g.fillStyle = "rgb(5,5,5)"; g.beginPath(); g.arc(u, v, Math.max(0.5, 4 / cm), 0, 7); g.fill();
     });
     var px = g.getImageData(0, 0, N, N).data, o = new Float32Array(N * N);
     for (var k = 0; k < N * N; k++) o[k] = px[k * 4] * 2;
-    return { h: o, nb: bs.length, nt: (trees || []).length };
+    return { h: o, nb: bs.length, nt: (trees == null ? [] : trees).length };
   };
   var treeKey = "", treeList = null;
   var treesFor = (b, z) => {

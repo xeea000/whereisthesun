@@ -6,7 +6,7 @@ var GIBS_GEOCOLOR_NATIVE_M_PER_PX, GIBS_NATIVE_OVERSAMPLE;
   /* clouds and radar sit right above the base map, under every data layer (dots, lines, tints), so nothing is hidden by them */
   var WX = /^(gibs|iem-vis|vis-fill|msg-clouds|radar|light-cloud|lc-)/;
   function firstData() {
-    var ls = map.getStyle().layers || [], i;
+    var ls = (map.getStyle().layers == null ? [] : map.getStyle().layers), i;
     for (i = 0; i < ls.length; i++) {
       var l = ls[i];
       if (l.type === "background" || l.source === "ofm" || /^(vb-|osm$|base-)/.test(l.id) || WX.test(l.id) || overlayIds.indexOf(l.id) >= 0) continue;
@@ -137,7 +137,7 @@ var GIBS_GEOCOLOR_NATIVE_M_PER_PX, GIBS_NATIVE_OVERSAMPLE;
       if (i < 0) return u;
       return u.slice(0, i);
     } catch (eK) {
-      return String(url || "");
+      return String((url == null ? "" : url));
     }
   }
   function lngLatTo3857(lon, lat) {
@@ -349,7 +349,7 @@ var GIBS_GEOCOLOR_NATIVE_M_PER_PX, GIBS_NATIVE_OVERSAMPLE;
     cachingFramesHint = false;
     try {
       var el = statusEl || document.getElementById("status");
-      if (el && (el.textContent || "") === "Caching cloud frames\u2026") setStatus("");
+      if (el && ((el.textContent == null ? "" : el.textContent)) === "Caching cloud frames\u2026") setStatus("");
     } catch (eCh) {}
   }
   function cancelPlayTimelineWarm() {

@@ -119,7 +119,7 @@
      * legends, kids, beach size, MTG busy) mount inside and stay hidden while collapsed. */
     var r = el("div", "lp-row" + (d.kids ? " lp-par" : ""));
     r.dataset.id = d.id;
-    r.title = d.tip || "";
+    r.title = (d.tip == null ? "" : d.tip);
     r.appendChild(el("span", "lp-ico", d.icon));
     var n = el("span", "lp-name", d.name);
     var note = el("small", "lp-note");
@@ -197,7 +197,7 @@
    * PLACE moves a layer into a "Section/Sub" path without touching the layer's own file. */
   var sectionOn = {};
   function pathOf(d) {
-    return PLACE[d.id] || d.group || "";
+    return PLACE[d.id] || (d.group == null ? "" : d.group);
   }
   function inSection(d, path) {
     var p = pathOf(d);
@@ -291,7 +291,7 @@
     var body = mustFind(panel, ".lp-body");
     body.textContent = "";
     rows = {};
-    var where = (d) => { return (PLACE[d.id] || d.group || "").split("/"); };
+    var where = (d) => { return (PLACE[d.id] || (d.group == null ? "" : d.group)).split("/"); };
     GROUPS.forEach((g) => {
       var list = defs.filter((d) => { return where(d)[0] === g && d.name; });
       if (!list.length && g !== "Weather") return;

@@ -90,7 +90,7 @@ var map, GOES_STEP_MS, GOES_AVAIL_LAG_MS, GOES_PROBE_TTL_MS, GOES_PROBE_BACK_STE
   var goesDomain = null; /* { layer, t, spans: [[startMs, endMs, stepMs]] } */
   var goesDomainP = null;
   function parseGoesDomain(txt) {
-    var m = /<Domain>([^<]*)<\/Domain>/.exec(txt || "");
+    var m = /<Domain>([^<]*)<\/Domain>/.exec((txt == null ? "" : txt));
     if (!m) return null;
     var spans = [];
     m[1].split(",").forEach((part) => {
@@ -98,7 +98,7 @@ var map, GOES_STEP_MS, GOES_AVAIL_LAG_MS, GOES_PROBE_TTL_MS, GOES_PROBE_BACK_STE
       if (a.length < 2) return;
       var s0 = Date.parse(a[0].length === 10 ? a[0] + "T00:00:00Z" : a[0]);
       var e0 = Date.parse(a[1].length === 10 ? a[1] + "T00:00:00Z" : a[1]);
-      var st = GOES_STEP_MS, d = /^PT(\d+)([MH])$/.exec(a[2] || "");
+      var st = GOES_STEP_MS, d = /^PT(\d+)([MH])$/.exec((a[2] == null ? "" : a[2]));
       if (d) st = Number(d[1]) * (d[2] === "H" ? 3600000 : 60000);
       if (isFinite(s0) && isFinite(e0) && st > 0) spans.push([s0, e0, st]);
     });

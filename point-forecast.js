@@ -7,7 +7,7 @@
   "use strict";
   var API = "https://api.open-meteo.com/v1/forecast";
   var BEACH_LAYERS = ["beaches-fill", "beaches-line", "beaches-dot", "craters-fill", "craters-dot", "obs-point", "obs-cluster"];
-  var US = /-US$/i.test((navigator.language || "") + "") || navigator.language === "en";
+  var US = /-US$/i.test(((navigator.language == null ? "" : navigator.language)) + "") || navigator.language === "en";
   var popup = null;
   var gen = 0;
   var cache = Object.create(null);
@@ -91,7 +91,8 @@
     var rain = Math.max.apply(null, h.precipitation_probability.slice(0, 24).map(Number));
     return html`<div class="pf-now"><span class="pf-temp">${Math.round(h.temperature_2m[0])}\u00b0</span>
       <span class="pf-facts">Cloud ${Math.round(h.cloud_cover[0])}%
-      <br>Wind ${Math.round(h.wind_speed_10m[0])} ${(u.wind_speed_10m || "").replace("mp/h", "mph")} ${compass(h.wind_direction_10m[0])}<br>Rain chance up to ${rain}% (24 h)</span></div>
+      <br>Wind ${Math.round(h.wind_speed_10m[0])} ${((u.wind_speed_10m == null ? "" : u.wind_speed_10m)).replace("mp/h", "mph")} ${compass(h.wind_direction_10m[0])}
+        <br>Rain chance up to ${rain}% (24 h)</span></div>
       ${chart(h)}<div class="pf-src">Source: <a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener">Open-Meteo forecast</a></div>`;
   }
   function show(lngLat, markup) {

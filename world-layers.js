@@ -22,7 +22,7 @@
   var BASE = "data/world/";
   var V = "opt298"; /* bump when tools/build-world.js or build-cables.js output changes */
   var meta = {};
-  var cap = (s) => { s = String(s || ""); return s.charAt(0).toUpperCase() + s.slice(1); };
+  var cap = (s) => { s = String(K.text(s)); return s.charAt(0).toUpperCase() + s.slice(1); };
   var age = (verb, y) => {
     if (y === "" || y == null || isNaN(+y)) return "";
     var n = NOW - +y;
@@ -49,7 +49,7 @@
       });
     };
     function apply(map, on) {
-      K.vis(map, o.extraIds || [], on);
+      K.vis(map, (o.extraIds == null ? [] : o.extraIds), on);
       kidVis(map, on);
       if (!on) return;
       K.loadJson(BASE + o.file + ".p.json?h=" + (o.v || V)).then((d) => {
@@ -76,7 +76,7 @@
           map.addLayer(spec, K.before(map));
         });
         if (o.extra) o.extra(map);
-        K.vis(map, o.extraIds || [], L.isOn(o.id));
+        K.vis(map, (o.extraIds == null ? [] : o.extraIds), L.isOn(o.id));
         kidVis(map, L.isOn(o.id));
       }).catch(() => {});
     }
@@ -196,11 +196,11 @@
     '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">\u00a9 OpenStreetMap</a>';
   var osmSrc = (r) => {
     if (r.qid) return ["Wikidata " + r.qid, "https://www.wikidata.org/wiki/" + r.qid];
-    var t = { n: "node", w: "way", r: "relation" }[String(r.osm || "").charAt(0)];
+    var t = { n: "node", w: "way", r: "relation" }[String(K.text(r.osm)).charAt(0)];
     return ["OpenStreetMap (ODbL)", t ? "https://www.openstreetmap.org/" + t + "/" + String(r.osm).slice(1) : "https://www.openstreetmap.org/"];
   };
   var wikiOsm = (w) => {
-    var m = /^([a-z]{2,3}):(.+)$/.exec(w || "");
+    var m = /^([a-z]{2,3}):(.+)$/.exec(K.text(w));
     return m ? html`<a data-data-href="https://${m[1]}.wikipedia.org/wiki/${encodeURIComponent(m[2])}" target="_blank" rel="noopener">Wikipedia article</a>` : "";
   };
   /* History: one place per point, in the first group that claims it (tools/build-history.js) */
@@ -231,7 +231,7 @@
       "and National Historic Sites of Canada. Each place listed once (Wikidata, with OpenStreetMap for the United Kingdom)", attrib: OSMA,
     src: ["Wikidata", "https://www.wikidata.org/"], srcOf: osmSrc, legend: K.legKeys(HIST.map((h) => { return [h[2], "dot", h[1]]; })),
     layers: HIST.map((h) => { return { id: "hist-" + h[0], codes: [h[0]], color: h[2], r: h[3], name: h[1] }; }),
-    lines: (r) => { return [(cap(r.kind)), place(r), (+r.year >= 0 && DESIG.test(r.kind || "") ? (r.year ? "Designated or founded " + (r.year) + " (Wikidata; not the build date)" : "") :
+    lines: (r) => { return [(cap(r.kind)), place(r), (+r.year >= 0 && DESIG.test(K.text(r.kind)) ? (r.year ? "Designated or founded " + (r.year) + " (Wikidata; not the build date)" : "") :
       +r.year < 0 ? "Built about " + (-r.year) + " BC \u00b7 " + (NOW - r.year) + " years old" : age("Built", r.year)), wikiLine(r)]; } });
   /* t388u: ghost towns and abandoned places (tools/build-wrecks-ghost.js): Wikidata worldwide, OpenStreetMap adds Canada.
    * Ruins stay with Historic plaques & sites */
@@ -254,7 +254,7 @@
   var VIK = [["vsite", "Viking settlement, port, fort or grave", "#4fc3f7", 3], ["vstone", "Runestone or picture stone", "#b39ddb", 2.2]];
   var ancSrc = (r) => {
     if (r.qid) return ["Wikidata " + r.qid, "https://www.wikidata.org/wiki/" + r.qid];
-    var t = { n: "node", w: "way", r: "relation" }[String(r.osm || "").charAt(0)];
+    var t = { n: "node", w: "way", r: "relation" }[String(K.text(r.osm)).charAt(0)];
     return ["OpenStreetMap (ODbL)", t ? "https://www.openstreetmap.org/" + t + "/" + String(r.osm).slice(1) : "https://www.openstreetmap.org/"];
   };
   var ancYear = (y) => {
@@ -309,7 +309,7 @@
    * (disused), and former lines that are now trails */
   var RAIL_KIND = { a: "Abandoned railway, track removed", d: "Disused railway, track still in place", t: "Rail trail on an old railway line" };
   var railKind = (t) => {
-    var r = t.railway || "";
+    var r = K.text(t.railway);
     if (t.highway || t.route) return "t";
     if (r === "disused" || t["disused:railway"]) return "d";
     return "a";
@@ -325,8 +325,8 @@
     item: (el) => {
       if (el.type !== "way" || !el.geometry || el.geometry.length < 2) return null;
       var t = el.tags || {};
-      return { t: { id: "way/" + el.id, name: t.name || "", k: railKind(t), op: t.operator || t["historic:operator"] || t["abandoned:operator"] || "",
-        st: t.start_date || "", end: t.end_date || t["abandoned:date"] || "" },
+      return { t: { id: "way/" + el.id, name: K.text(t.name), k: railKind(t), op: t.operator || t["historic:operator"] || K.text(t["abandoned:operator"]),
+        st: K.text(t.start_date), end: t.end_date || K.text(t["abandoned:date"]) },
         g: { type: "LineString", coordinates: el.geometry.map((c) => { return [r5(c.lon), r5(c.lat)]; }) } };
     },
     title: (p) => { return RAIL_KIND[p.k] || "Old railway"; },
@@ -393,7 +393,7 @@
   var tBase = (k) => { return k === "big" ? BASE + "masts" : BASE + "towers-t/" + k + "/t"; };
   var tLines = (r, k) => {
     return [html`<b>${r.height !== "" ? Number(r.height).toLocaleString() + " m" : "Height unknown"}</b> \u00b7 ${TN[String(k)[0]] || "Tower"}`, 
-      (cap(r.kind || "tower")), (r.country || ""), age("Built", r.year), r.name && r.operator ? "Owner " + (r.operator) : "", wikiLine(r)];
+      (cap(r.kind || "tower")), (K.text(r.country)), age("Built", r.year), r.name && r.operator ? "Owner " + (r.operator) : "", wikiLine(r)];
   };
   /* opt209: 150 m+ ("big") at every zoom; shorter towers use cluster-centroid overview under z6
    * (real locations, no grid), then 10 deg tiles at z6+. */
@@ -401,7 +401,7 @@
   var tBand = () => { return K.lod.band(tMap ? tMap.getZoom() : 0, K.lod.CUT_TOWERS); };
   var tOvFeats = () => {
     if (!tOv) return [];
-    return (tOv.pts || []).map((r) => {
+    return (tOv.pts == null ? [] : tOv.pts).map((r) => {
       /* [lat, lon, n, h, k] */
       var h = +r[3] || 0;
       return { type: "Feature", geometry: { type: "Point", coordinates: [r[1], r[0]] },
@@ -410,7 +410,7 @@
   };
   var tHeightOf = (f) => {
     if (+f.properties.h > 0) return +f.properties.h;
-    var k = String(f.properties.k || "");
+    var k = String(K.text(f.properties.k));
     return +k.slice(1) || 0;
   };
   var tCurFeats = [];
@@ -419,7 +419,7 @@
     if (!tMap || !tMap.getSource("w-towers")) return;
     var band = tBand();
     var all;
-    if (band === "ov") all = (tFeats.big || []).concat(tOvFeats());
+    if (band === "ov") all = (tFeats.big == null ? [] : tFeats.big).concat(tOvFeats());
     else {
       all = [];
       Object.keys(tFeats).forEach((k) => { all = all.concat(tFeats[k] || []); });
@@ -514,7 +514,7 @@
   /* opt105: hover labels with the real name and type for towers and every points layer (was "Plat", "Mast 300") */
   var prevExt = window.SunnyHoverExt;
   window.SunnyHoverExt = (f, upd) => {
-    var id = f.layer && f.layer.id, k = String(f.properties.k || "");
+    var id = f.layer && f.layer.id, k = String(K.text(f.properties.k));
     if (id === "tower-dot" && tMeta[f.properties.t]) {
       tDetail(f).then((r) => { upd(html`<b>${mastName(r)}</b><br><small>${r.height !== "" ? r.height + " m \u00b7 " : ""}${TN[k[0]] || "Tower"}</small>`); }).catch(() => {});
       return html`<b>${TN[k[0]] || "Tower"}</b>${+k.slice(1) ? html`<br><small>about ${k.slice(1)} m</small>` : ""}`;
@@ -634,7 +634,7 @@
             var live = () => { return K.overpass("[out:json][timeout:" + K.overpassSecs + "];(" + o.q.split("BB").join(bb) + ");out geom 400;"); };
             /* o.local: static lines for the box where the layer has them (Canada), else null; null or nothing found falls back to Overpass */
             var loc = o.local ? o.local(b) : null;
-            return (loc ? loc.then((j) => { return j || live(); }) : live()).then((j) => { return (j.elements || []).map(o.item).filter(Boolean); });
+            return (loc ? loc.then((j) => { return j || live(); }) : live()).then((j) => { return (j.elements == null ? [] : j.elements).map(o.item).filter(Boolean); });
           },
           onData: (items) => { draw(map, items); } });
         taps.forEach((t) => {
@@ -648,8 +648,9 @@
   }
   var tg = (el) => {
     var t = el.tags || {};
-    return { id: el.type + "/" + el.id, name: t.name || "", op: t.operator || "", h: t.height || "", st: t.start_date || "", acc: t.access || "",
-      sub: t.substance || t["tower:construction"] || "", ty: t["communication:mobile_phone"] === "yes" ? "Cell tower" : t["tower:type"] || t.man_made || "" };
+    return { id: el.type + "/" + el.id, name: K.text(t.name), op: K.text(t.operator), h: K.text(t.height),
+      st: K.text(t.start_date), acc: K.text(t.access), sub: t.substance || K.text(t["tower:construction"]),
+      ty: t["communication:mobile_phone"] === "yes" ? "Cell tower" : t["tower:type"] || K.text(t.man_made) };
   };
   var ptOf = (el) => {
     if (el.type === "node") return { type: "Point", coordinates: [el.lon, el.lat] };
@@ -703,9 +704,9 @@
     };
     var setOv = (map) => {
       if (!ov || !map.getSource(SRC)) return;
-      var feats = (ov.features || []).map((f) => {
+      var feats = (ov.features == null ? [] : ov.features).map((f) => {
         var p = f.properties || {};
-        return { type: "Feature", properties: { name: p.n || "", id: "pipe", ty: "pipeline", sub: p.s || "", op: p.o || "", ov: 1 }, geometry: f.geometry };
+        return { type: "Feature", properties: { name: K.text(p.n), id: "pipe", ty: "pipeline", sub: K.text(p.s), op: K.text(p.o), ov: 1 }, geometry: f.geometry };
       });
       map.getSource(SRC).setData(K.fc(feats));
     };
@@ -748,7 +749,7 @@
             var bb = "(" + [b[1], b[0], b[3], b[2]].map((x) => { return x.toFixed(4); }).join(",") + ")";
             var q = 'way["man_made"="pipeline"]["location"="underwater"]' + bb + ';nwr["man_made"="offshore_platform"]' + bb + ';';
             return K.overpass("[out:json][timeout:" + K.overpassSecs + "];(" + q + ");out geom 400;").then((j) => {
-              return (j.elements || []).map((el) => {
+              return (j.elements == null ? [] : j.elements).map((el) => {
                 var t = tg(el);
                 if (el.type === "way" && el.geometry && (el.tags || {}).man_made === "pipeline") {
                   var r5 = (v) => Math.round(v * 1e5) / 1e5;

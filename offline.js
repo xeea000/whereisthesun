@@ -52,7 +52,7 @@
   function packBytes(r, ix) {
     var n = 0;
     Object.keys(r.files).forEach((k) => { n += r.files[k].gz + (r.files[k].dgz || 0); });
-    (ix.shared || []).forEach((s) => { n += s.gz; });
+    (ix.shared == null ? [] : ix.shared).forEach((s) => { n += s.gz; });
     return n;
   }
   function onMobileData() {
@@ -77,7 +77,7 @@
       urls.push(b + ".p.json?h=" + ix.built);
       for (var d = 0; d < (r.files[k].shards || 0); d++) urls.push(b + ".d" + d + ".json?h=" + ix.built);
     });
-    (ix.shared || []).forEach((s) => { urls.push(s.url); });
+    (ix.shared == null ? [] : ix.shared).forEach((s) => { urls.push(s.url); });
     var prog = mustFind(row, ".off-prog");
     var go = withMap ? tileTemplate().then((t) => {
       urls.push("https://tiles.openfreemap.org/planet");

@@ -36,7 +36,7 @@ var wd = (name) => {
     return /^Point\(/.test(b.c.value);
   });
 };
-var cut = (s, n) => { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "\u2026" : s; };
+var cut = (s, n) => { s = String((s == null ? "" : s)).replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "\u2026" : s; };
 var r5 = (v) => { return Math.round(v * 1e5) / 1e5; };
 var pt = (b) => { var m = /Point\(([-\d.eE]+) ([-\d.eE]+)\)/.exec(b.c.value); return [r5(+m[1]), r5(+m[2])]; };
 var year = (v) => { var m = /^(-?\d+)/.exec(v ? v.value : ""); return m ? String(+m[1]) : ""; };
@@ -58,7 +58,7 @@ var near = (list) => {
     return false;
   };
 };
-var osmWiki = (t) => { return cut(t.wikipedia || "", 120); };
+var osmWiki = (t) => { return cut((t.wikipedia == null ? "" : t.wikipedia), 120); };
 var wrecks = wd("wrecks").map((b) => {
   var p = pt(b);
   return { lon: p[0], lat: p[1], code: "h", row: [label(b), "", year(b.t) || year(b.e), b.dep ? String(Math.round(+b.dep.value)) : "", "", enwiki(b), "", qid(b)] };
@@ -76,7 +76,7 @@ var ghost = wd("ghost").map((b) => {
 });
 var gNear = near(ghost);
 OSM.filter((o) => { return o.k === "g" && !gNear(o.lat, o.lon); }).forEach((o) => {
-  var t = o.t, town = /^(ghost_town|abandoned_village|deserted_village)$/.test(t.historic || "");
+  var t = o.t, town = /^(ghost_town|abandoned_village|deserted_village)$/.test((t.historic == null ? "" : t.historic));
   ghost.push({ lon: r5(o.lon), lat: r5(o.lat), code: town ? "t" : "a",
     row: [cut(t.name || t.old_name, 80), cut(t["abandoned:place"] || t["disused:place"] || t.place || t.historic, 30), cut(t.end_date, 20),
       cut(t.description, 240), osmWiki(t), o.id, ""] });

@@ -48,21 +48,21 @@
     var today = localDay();
     var next = [];
     var gone = [];
-    (s.prereleaseNext || []).forEach((e) => {
-      var day = String(e.iso || "").slice(0, 10);
+    (s.prereleaseNext == null ? [] : s.prereleaseNext).forEach((e) => {
+      var day = String((e.iso == null ? "" : e.iso)).slice(0, 10);
       if (/^\d{4}-\d{2}-\d{2}$/.test(day) && day < today) gone.push({ set: e.set, name: (setByCode(e.set) || {}).name, date: e.date, dateIso: day });
       else next.push(e);
     });
     gone.sort((a, b) => { return a.dateIso < b.dateIso ? 1 : a.dateIso > b.dateIso ? -1 : 0; });
-    return { next: next, past: gone.concat(s.prereleasePast || []) };
+    return { next: next, past: gone.concat(s.prereleasePast == null ? [] : s.prereleasePast) };
   }
   function want(s) {
     if (filterSet) {
-      var sets = s.prereleaseSets || [];
+      var sets = (s.prereleaseSets == null ? [] : s.prereleaseSets);
       if (sets.indexOf(filterSet) < 0) return false;
     }
     if (!inBusyRange(busyRankOf(s))) return false;
-    var list = s.fnmFormats || [];
+    var list = (s.fnmFormats == null ? [] : s.fnmFormats);
     /* opt199: SunnyKit.kids -- zero subset kids checked -> show nothing (no partner fallback) */
     return K.kids.matchAny(KIDS, (k) => {
       if (k.kind === "pre") return !!s.partner;
@@ -78,20 +78,20 @@
   }
   /* t382u: the star key shows only when the snapshot has a Legendary store to star */
   function anyLegendary() {
-    return !!(meta && (meta.stores || []).some((x) => { return x.legendary; }));
+    return !!(meta && (meta.stores == null ? [] : meta.stores).some((x) => { return x.legendary; }));
   }
   function toFeats(stores) {
     return stores.filter(want).map((s) => {
-      var sets = (s.prereleaseSets || []).join(",");
+      var sets = (s.prereleaseSets == null ? [] : s.prereleaseSets).join(",");
       var pre = splitPre(s);
       return {
         type: "Feature",
         geometry: { type: "Point", coordinates: [s.lon, s.lat] },
         properties: {
-          id: s.id, name: s.name, addr: s.addr || "", phone: s.phone || "", web: s.web || "",
+          id: s.id, name: s.name, addr: (s.addr == null ? "" : s.addr), phone: (s.phone == null ? "" : s.phone), web: (s.web == null ? "" : s.web),
           partner: s.partner ? 1 : 0, legendary: s.legendary ? 1 : 0,
           fnm: s.fnm ? 1 : 0, prerelease: s.prerelease ? 1 : 0,
-          formats: (s.fnmFormats || []).join(", "),
+          formats: (s.fnmFormats == null ? [] : s.fnmFormats).join(", "),
           sets: sets,
           pastCount: pre.past.length,
           busyLevel: (s.busy && s.busy.level) || "",
@@ -99,14 +99,14 @@
           busyJson: JSON.stringify(s.busy || null),
           preJson: JSON.stringify(pre.next),
           pastJson: JSON.stringify(pre.past),
-          fnmJson: JSON.stringify(s.fnmNext || [])
+          fnmJson: JSON.stringify(s.fnmNext == null ? [] : s.fnmNext)
         }
       };
     });
   }
   function redraw(map) {
     if (!map.getSource(SRC) || !meta) return;
-    map.getSource(SRC).setData(K.fc(toFeats(meta.stores || [])));
+    map.getSource(SRC).setData(K.fc(toFeats(meta.stores == null ? [] : meta.stores)));
     K.vis(map, [DOT, STAR], K.kids.parentShow(L.isOn("mtg"), KIDS));
     syncFilterChip();
   }
@@ -191,8 +191,8 @@
   var DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   function preDay(e) {
-    var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(e.iso || ""); /* local wall time as listed; never re-zoned */
-    if (!m) return { key: e.date || "", label: e.date || "Date not listed", sort: e.date || "" };
+    var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec((e.iso == null ? "" : e.iso)); /* local wall time as listed; never re-zoned */
+    if (!m) return { key: (e.date == null ? "" : e.date), label: e.date || "Date not listed", sort: (e.date == null ? "" : e.date) };
     var y = +m[1], mo = +m[2], d = +m[3];
     var wd = new Date(Date.UTC(y, mo - 1, d)).getUTCDay();
     return { key: m[1] + m[2] + m[3], label: DAYS[wd] + ", " + MONTHS[mo - 1] + " " + d, sort: m[1] + m[2] + m[3] + m[4] + m[5] };
@@ -201,13 +201,13 @@
   var STORE_OK = /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}\/[^\s"'<>]*$/i; /* hand-checked store event page (data/mtg-official.json) */
   var SRC_OK = /^https:\/\/locator\.wizards\.com\/en\/(?:event|store)\/\d{1,12}$/;
   function srcLink(e, storeId) {
-    var u = SRC_OK.test(e.src || "") ? e.src : "", lab = "Source", tip = "Wizards event listing";
-    if (!u && /^\d{1,12}$/.test(String(storeId || ""))) { u = "https://locator.wizards.com/en/store/" + storeId; lab = "Wizards store listing"; tip = lab; }
+    var u = SRC_OK.test((e.src == null ? "" : e.src)) ? e.src : "", lab = "Source", tip = "Wizards event listing";
+    if (!u && /^\d{1,12}$/.test(String((storeId == null ? "" : storeId)))) { u = "https://locator.wizards.com/en/store/" + storeId; lab = "Wizards store listing"; tip = lab; }
     if (!u) return "";
     var out = [html`<a class="mtg-src" data-href="${Html.url(u)}" target="_blank" rel="noopener noreferrer" title="${tip}">${lab} \u2197</a>`];
     var o = e.off || {};
-    if (STORE_OK.test(o.url || "")) {
-      out.push(html`<a class="mtg-src" data-href="${Html.url(o.url)}" target="_blank" rel="noopener noreferrer" title="${(o.match === "conflict" ? "Store page differs: " : "Store page agrees: ") + (o.evidence || "")}">Store page \u2197</a>`);
+    if (STORE_OK.test((o.url == null ? "" : o.url))) {
+      out.push(html`<a class="mtg-src" data-href="${Html.url(o.url)}" target="_blank" rel="noopener noreferrer" title="${(o.match === "conflict" ? "Store page differs: " : "Store page agrees: ") + ((o.evidence == null ? "" : o.evidence))}">Store page \u2197</a>`);
     }
     return out;
   }
@@ -216,9 +216,9 @@
     if (e.format && e.format !== "Other" && e.format !== "Not listed") bits.push(chip((e.format), "mtg-chip-fmt"));
     if (e.teams) {
       var sure = /^Two-Headed Giant( \u00b7 store page)?$/.test(e.teams) || /^Teams of \d+$/.test(e.teams);
-      bits.push(html`<span class="mtg-chip mtg-chip-fmt mtg-chip-team${sure ? "" : " mtg-chip-unsure"}" title="${e.teamEv || ""}">${e.teams}</span>`);
+      bits.push(html`<span class="mtg-chip mtg-chip-fmt mtg-chip-team${sure ? "" : " mtg-chip-unsure"}" title="${(e.teamEv == null ? "" : e.teamEv)}">${e.teams}</span>`);
     }
-    (e.notes || []).forEach((n) => { bits.push(chip((n), "mtg-chip-note")); });
+    (e.notes == null ? [] : e.notes).forEach((n) => { bits.push(chip((n), "mtg-chip-note")); });
     if (e.fee) bits.push(chip((e.fee) + " entry" + (e.feeStore ? " (Wizards) \u00b7 store page " + (e.feeStore) : ""), "mtg-chip-note"));
     if (!bits.length) bits.push(html`<span class="mtg-muted">Format not listed</span>`);
     return html`<div class="mtg-prow"><span class="mtg-pwhen">${e.time || "Time not listed"}</span>${bits}${srcLink(e, storeId)}</div>`;
@@ -282,7 +282,7 @@
     if (fnm.length || p.fnm) {
       blocks.push(html`<div class="mtg-sec"><button type="button" class="mtg-sec-h" aria-expanded="false">Friday Night Magic \u25b8</button><div class="mtg-sec-b" hidden>
         ${p.formats ? html`<div class="mtg-chips">${String(p.formats).split(", ").filter(Boolean).map((f) => chip(f, "mtg-chip-fnm"))}</div>` : ""}
-        ${fnm.slice(0, 4).map((e) => html`<div class="mtg-row">${e.title || "FNM"}<span class="mtg-row-meta">${((e.date || "") + " " + (e.time || "")).trim()}</span></div>`)}
+        ${fnm.slice(0, 4).map((e) => html`<div class="mtg-row">${e.title || "FNM"}<span class="mtg-row-meta">${(((e.date == null ? "" : e.date)) + " " + ((e.time == null ? "" : e.time))).trim()}</span></div>`)}
       </div></div>`);
     }
     if (p.addr) blocks.push(html`<div class="mtg-addr">${p.addr}</div>`);
@@ -421,7 +421,7 @@
     mustFind(panelEl, ".mtg-sched-x").addEventListener("click", closeSchedule);
   }
   function setFilter(code) {
-    filterSet = code || "";
+    filterSet = (code == null ? "" : code);
     if (pMap) redraw(pMap);
     renderSchedule();
     syncFilterChip();
@@ -455,7 +455,7 @@
     if (clear) clear.onclick = () => { setFilter(""); };
     var today = new Date().toISOString().slice(0, 10);
     list.textContent = "";
-    (setCat.sets || []).forEach((set) => {
+    (setCat.sets == null ? [] : setCat.sets).forEach((set) => {
       /* Skip commander products with zero store events; keep those with events. */
       if (set.type === "commander" && !(set.stores > 0)) return;
       var row = document.createElement("button");
@@ -558,7 +558,7 @@
   });
   window.SunnyMtg = {
     setFilter: setFilter,
-    getFilter: () => { return filterSet || ""; },
+    getFilter: () => { return (filterSet == null ? "" : filterSet); },
     openSchedule: openSchedule,
     getBusyRange: () => { return [busyMin, busyMax]; },
     setBusyRange: (lo, hi) => { setBusyRange(lo, hi); }
