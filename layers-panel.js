@@ -10,7 +10,18 @@
   var map = null;
   var panel = null;
   var rows = {};
+  var memoryState = new Map();
+  function saveState(id, on) {
+    try {
+      localStorage.setItem("sunny-L-" + id, on ? "1" : "0");
+      memoryState.delete(id);
+    } catch (e) {
+      keepFailure(e, ["QuotaExceededError", "SecurityError"]);
+      memoryState.set(id, !!on);
+    }
+  }
   function saved(id, dflt) {
+    if (memoryState.has(id)) return memoryState.get(id);
     try {
       var v = localStorage.getItem("sunny-L-" + id);
       return v == null ? dflt : v === "1";
@@ -19,7 +30,12 @@
     }
   }
   /* t443: a locked layer (d.lock, a password) stays off until the password is typed once on this device. A curtain, not security */
-  var unlocked = (d) => { try { return !d.lock || localStorage.getItem("sunny-unlock-" + d.id) === "1"; } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); return false; } };
+  var unlockedNow = new Set();
+  var unlocked = (d) => {
+    if (!d.lock || unlockedNow.has(d.id)) return true;
+    try { return localStorage.getItem("sunny-unlock-" + d.id) === "1"; }
+    catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); return false; }
+  };
   function askLock(d, done) {
     var bg = el("div", "lp-lock-bg"), box = el("form", "lp-lock");
     box.innerHTML = html`<b>${d.name}</b><small>Type the password to show this layer.</small><input type="password" autocomplete="off" aria-label="Password">
@@ -32,6 +48,7 @@
       ev.preventDefault();
       if (inp.value.trim().toLowerCase() === String(d.lock).toLowerCase()) {
         try { localStorage.setItem("sunny-unlock-" + d.id, "1"); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
+        unlockedNow.add(d.id);
         close(true);
       } else { mustFind(box, ".lp-lock-err").hidden = false; inp.value = ""; inp.focus(); }
     });
@@ -49,7 +66,7 @@
     }
     if (d.set) d.set(on);
     else {
-      try { localStorage.setItem("sunny-L-" + d.id, on ? "1" : "0"); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
+      saveState(d.id, on);
       var t = document.getElementById("toggle-L-" + d.id);
       if (t) t.checked = on;
       if (map && d.apply) d.apply(map, on);
@@ -157,7 +174,7 @@
         ki.dataset.kid = k.id;
         ki.checked = saved(k.id, k.dflt);
         ki.addEventListener("change", () => {
-          try { localStorage.setItem("sunny-L-" + k.id, ki.checked ? "1" : "0"); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
+          saveState(k.id, ki.checked);
           if (ki.checked && !isOn(d)) setOn(d, true);
           if (d.kidSet) d.kidSet();
           if (d._legEl && typeof d.legend === "function") Html.fill(d._legEl, d.legend());
@@ -214,7 +231,7 @@
   function clearKids(d) {
     if (!d.kids) return;
     d.kids.forEach((k) => {
-      try { localStorage.setItem("sunny-L-" + k.id, "0"); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
+      saveState(k.id, false);
     });
     if (panel) {
       panel.querySelectorAll(".lp-kid input[data-kid]").forEach((i) => {
@@ -445,7 +462,7 @@
     var d = defs.filter((x) => { return x.taps && x.taps.indexOf(lid) >= 0; })[0];
     return d ? d.name : "";
   }, kidSet: (kidId, on) => {
-    try { localStorage.setItem("sunny-L-" + kidId, on ? "1" : "0"); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
+    saveState(kidId, on);
     document.querySelectorAll(".lp-kid input[data-kid]").forEach((i) => {
       if (i.dataset.kid !== kidId) return;
       if (i.checked !== !!on) i.checked = !!on;

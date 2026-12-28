@@ -11,7 +11,7 @@
  *   vendor/lag-o-meter-1.7.0/sw-counter.js reads the worker's own timing entries and
  *   posts them to the page; the page itself reads 0 for every file this worker answers. */
 importScripts("vendor/lag-o-meter-1.7.0/sw-counter.js");
-var BUILD = "opt334"; /* deploy name, read by tools/write-version.js */
+var BUILD = "opt335"; /* deploy name, read by tools/write-version.js */
 self.SUNNY_BUILD = BUILD;
 var CACHE = "sunny-app-1";
 var STATIC = "sunny-static-1";
@@ -70,7 +70,7 @@ var PRECACHE = [
   "layer-kit.js?h=eb83c4498e",
   "frame-kit.js?h=483b24432b",
   "layer-lazy.js?h=400297eea8",
-  "layers-panel.js?h=afd201383a",
+  "layers-panel.js?h=c1aa44753d",
   "tap-card.js?h=031e9a98d4",
   "overzoom.js?h=453a57e67c",
   "share-link.js?h=fde069b283",
@@ -111,9 +111,9 @@ var PRECACHE = [
   "vendor/satellite-5.0.0.min.js?h=272c249d24",
   "famous.js?h=6cb244565a",
   "flight-time.js?h=c7c25ea9d1",
-  "aurora-dev.js?h=379cc7c75d",
+  "aurora-dev.js?h=79745b2b56",
   "aurora-top.js?h=d5ed39088c",
-  "sky-layers.js?h=ea00adc864",
+  "sky-layers.js?h=6e31b748d7",
   "smoke-aq.js?h=ef7602f8a3",
   "earth-layers.js?h=9d3101536f",
   "forest-loss.js?h=daaf807e97",

@@ -42,7 +42,7 @@
   /* opt101: vivid, stretched ramp; Dev sliders (aurora-dev.js) set contrast and brightness. */
   var RAMP = [[0, [0, 255, 90, 0]], [8, [0, 255, 90, 215]], [25, [255, 255, 0, 235]], [50, [255, 30, 0, 245]], [100, [255, 0, 220, 255]]];
   function aurTune() {
-    var g = (k, d) => { var v = parseFloat(localStorage.getItem(k)); return isNaN(v) ? d : v; };
+    var g = (k, d) => { try { var v = parseFloat(localStorage.getItem(k)); return isNaN(v) ? d : v; } catch (e) { keepFailure(e, ["SecurityError"]); return d; } };
     return { c: g("sunny.aurContrast", 50), b: g("sunny.aurBright", 50) };
   }
   var TUNE = aurTune();
