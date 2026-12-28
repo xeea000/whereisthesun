@@ -340,7 +340,7 @@
         pref.push(pb);
       }
       if (pref.length) {
-        fetchCurrentWeather(pref).catch(() => {});
+        fetchCurrentWeather(pref).catch((e) => { keepFailure(e); });
       }
     } catch (ePref) { keepFailure(ePref); }
   }
@@ -587,5 +587,5 @@
       var line = sunForecast(data);
       var here = closest.cloud != null ? closest.name + " is " + Math.round(closest.cloud) + "% cloudy. " : "";
       setStatus(here + line);
-    }).catch(() => {});
+    }).catch((e) => { keepFailure(e); });
   }

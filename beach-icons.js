@@ -87,7 +87,7 @@
         im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
         ICONS[sy.id.slice(3)] = im;
       });
-    }).catch(() => {});
+    }).catch((e) => { keepFailure(e); });
   };
   var codeFromCloud = (c) => { return c < 20 ? 0 : c < 50 ? 1 : c < 85 ? 2 : 3; };
   /* t409u: rain, snow, fog or storm codes stay; clear to overcast words follow the blended cloud number shown beside them */
@@ -188,7 +188,7 @@
   /* the area grid nodes for the beaches on screen; a repaint only when new nodes arrived */
   var fetchBatch = (list) => {
     if (!AW() || !list.length) return;
-    AW().need(list).then((n) => { if (n) { lastKey = ""; paint(lastList); } }).catch(() => {});
+    AW().need(list).then((n) => { if (n) { lastKey = ""; paint(lastList); } }).catch((e) => { keepFailure(e); });
   };
   var ensure = (m) => {
     if (!m.getSource("beach-suns")) m.addSource("beach-suns", { type: "geojson", data: { type: "FeatureCollection", features: [] } });

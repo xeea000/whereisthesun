@@ -213,7 +213,7 @@
     note: () => { return pending ? "Loading land values\u2026" : (man && map && map.getZoom() < man.liveZ && L.isOn(ID) ? "Zoom in for each area's value" : ""); },
     attach: (m) => {
       map = m;
-      K.loadJson(URLS.man).then((d) => { man = d; sync(); }).catch(() => {});
+      K.loadJson(URLS.man).then((d) => { man = d; sync(); }).catch((e) => { keepFailure(e); });
       m.on("moveend", () => { if (L.isOn(ID)) sync(); });
       m.on("idle", () => { if (L.isOn(ID) && man && !m.getLayer("land-fill")) sync(); });
       ["land-fill", "land-home"].forEach((id) => { m.on("click", id, tap); });

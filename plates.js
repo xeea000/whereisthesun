@@ -26,7 +26,7 @@
         paint: { "line-color": ["match", ["get", "k"], "sub", KIND.sub[0], "conv", KIND.conv[0], "div", KIND.div[0], KIND.tr[0]],
           "line-width": ["interpolate", ["linear"], ["zoom"], 1, 1.4, 6, 3] } }, K.before(map));
       K.vis(map, ["plate-fill", "plate-edge"], L.isOn("plates"));
-    }).catch(() => {});
+    }).catch((e) => { keepFailure(e); });
   };
   var pname = (c) => { return names[c] || c; };
   /* plate lookup: segments bucketed by 1 degree latitude row; a ray to the east counts crossings per plate */
@@ -125,10 +125,10 @@
       }
       cv.style.display = "";
       lastT = 0; raf = requestAnimationFrame(tick);
-    }).catch(() => {});
+    }).catch((e) => { keepFailure(e); });
   };
   L.add({ id: "platemotion", name: "Plate motion", icon: "\u27a1\ufe0f", group: "Earth", dflt: true, apply: motion,
     tip: "Streaks show where each plate is heading (NNR-MORVEL56), sped up hugely: real plates move 0 to 170 mm a year",
     legend: K.legKeys([["#ffffff", "line", "streak: direction of plate motion, faster = longer"]]),
-    attach: (map, on) => { if (on) load().then((g) => { if (!rows) index(g); }).catch(() => {}); motion(map, on); } });
+    attach: (map, on) => { if (on) load().then((g) => { if (!rows) index(g); }).catch((e) => { keepFailure(e); }); motion(map, on); } });
 })();

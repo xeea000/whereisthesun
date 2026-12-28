@@ -49,7 +49,7 @@
         .then((data) => {
           mergeBeachRows(data);
           beachDbComplete = true;
-          idbPutBeachRowsLegacy(toCompactRows(beachDb)).catch(() => {});
+          idbPutBeachRowsLegacy(toCompactRows(beachDb)).catch((e) => { keepFailure(e); });
           return beachDb;
         });
     }

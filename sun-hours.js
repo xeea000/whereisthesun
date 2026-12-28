@@ -29,7 +29,7 @@
     var g = cv.getContext("2d"), jobs = [];
     for (var tx = tx0; tx <= tx1; tx++) for (var ty = ty0; ty <= ty1; ty++) {
       ((a, b) => {
-        jobs.push(img(DEM + z + "/" + (((a % n) + n) % n) + "/" + b + ".png").then((i) => { g.drawImage(i, (a - tx0) * 256, (b - ty0) * 256); }).catch(() => {}));
+        jobs.push(img(DEM + z + "/" + (((a % n) + n) % n) + "/" + b + ".png").then((i) => { g.drawImage(i, (a - tx0) * 256, (b - ty0) * 256); }).catch((e) => { keepFailure(e); }));
       })(tx, ty);
     }
     return Promise.all(jobs).then(() => {

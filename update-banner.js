@@ -65,10 +65,9 @@
   function deleteSunnyCaches(keys) {
     return Promise.all(keys.filter(isSunnyCache).map(deleteCache));
   }
-  function ignore() {}
   function clearCaches() {
     if (!window.caches || !caches.keys) return Promise.resolve();
-    return caches.keys().then(deleteSunnyCaches).catch(ignore);
+    return caches.keys().then(deleteSunnyCaches).catch((e) => { keepFailure(e); });
   }
   function goBare() {
     try { location.replace(bareUrl()); } catch (eGo) { location.reload(); }
@@ -93,7 +92,7 @@
   }
   function afterClear(reg) {
     if (reg && reg.waiting) return activateOrReload(reg);
-    var upd = reg && reg.update ? reg.update().catch(ignore) : Promise.resolve();
+    var upd = reg && reg.update ? reg.update().catch((e) => { keepFailure(e); }) : Promise.resolve();
     return Promise.race([upd, waitBriefly()]).then(activateOrReload.bind(null, reg));
   }
   function withRegistration(reg) {
@@ -131,7 +130,7 @@
       var el = document.getElementById("geo-ask");
       if (el && !el.hidden) return;
     } catch (eHold) { keepFailure(eHold); }
-    fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(readJson).then((v) => { compare(v, resumed); }).catch(ignore);
+    fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(readJson).then((v) => { compare(v, resumed); }).catch((e) => { keepFailure(e); });
   }
   function onVisible() {
     if (document.visibilityState === "hidden") { hiddenAt = Date.now(); return; }

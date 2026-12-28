@@ -78,7 +78,7 @@
         if (o.extra) o.extra(map);
         K.vis(map, (o.extraIds == null ? [] : o.extraIds), L.isOn(o.id));
         kidVis(map, L.isOn(o.id));
-      }).catch(() => {});
+      }).catch((e) => { keepFailure(e); });
     }
     /* badge size curve; o.scale() (a data expression) multiplies every stop */
     function badgeSize() {
@@ -479,7 +479,7 @@
         "circle-stroke-width": K.magnitude.stroke() } }, K.before(map));
       map.on("moveend", tView);
     }
-    K.loadJson(BASE + "manifest.json?h=" + V).then((m) => { meta.manifest = m; tView(); }).catch(() => {});
+    K.loadJson(BASE + "manifest.json?h=" + V).then((m) => { meta.manifest = m; tView(); }).catch((e) => { keepFailure(e); });
     tLoad("big");
   };
   var tDetail = (f) => { var k = f.properties.t; return P.detail(tBase(k), tMeta[k], f.properties.i, V); };
@@ -516,7 +516,7 @@
   window.SunnyHoverExt = (f, upd) => {
     var id = f.layer && f.layer.id, k = String(K.text(f.properties.k));
     if (id === "tower-dot" && tMeta[f.properties.t]) {
-      tDetail(f).then((r) => { upd(html`<b>${mastName(r)}</b><br><small>${r.height !== "" ? r.height + " m \u00b7 " : ""}${TN[k[0]] || "Tower"}</small>`); }).catch(() => {});
+      tDetail(f).then((r) => { upd(html`<b>${mastName(r)}</b><br><small>${r.height !== "" ? r.height + " m \u00b7 " : ""}${TN[k[0]] || "Tower"}</small>`); }).catch((e) => { keepFailure(e); });
       return html`<b>${TN[k[0]] || "Tower"}</b>${+k.slice(1) ? html`<br><small>about ${k.slice(1)} m</small>` : ""}`;
     }
     var o = hoverOf[id];
@@ -524,7 +524,7 @@
     P.detail(BASE + o.file, meta[o.file], f.properties.i, o.v || V).then((r) => {
       var ty = o.id === "platforms" ? (k === "boem" ? BT[r.kind] || "Offshore platform" : cap(r.kind || "offshore platform")) : cap(r.kind || o.name);
       upd(html`<b>${(o.title ? o.title(r) : r.name) || o.name}</b><br><small>${ty}${r.operator ? " \u00b7 " + r.operator : ""}</small>`);
-    }).catch(() => {});
+    }).catch((e) => { keepFailure(e); });
     return html`<b>${o.name}</b>`;
   };
   /* t404u: Wi-Fi spots in Canada (tools/osm-wifi.py, tools/build-wifi.js): OpenStreetMap places with internet access, by fee,
@@ -572,7 +572,7 @@
       if (!map.getLayer("cable-plan")) map.addLayer({ id: "cable-plan", type: "line", source: "w-cables", filter: [">", ["get", "y"], NOW], paint: {
         "line-color": "#ff6ad5", "line-width": cw, "line-opacity": 0.85, "line-dasharray": [2, 1.5] } }, K.before(map));
       K.vis(map, ["cable-line", "cable-plan"], L.isOn("cables"));
-    }).catch(() => {});
+    }).catch((e) => { keepFailure(e); });
   }
   var CSRC = ["TeleGeography Submarine Cable Map", "https://www.submarinecablemap.com/"];
   L.add({ id: "cables", name: "Submarine cables", icon: "\ud83e\uddf5", group: "Ocean", taps: ["cable-line", "cable-plan"], apply: cableApply,
@@ -674,7 +674,7 @@
         "line-color": ["match", ["get", "s"], "gas", "#ff9a3c", "oil", "#c0662b", "#e3c07a"],
         "line-width": ["interpolate", ["linear"], ["zoom"], 2, 0.8, 9, 2], "line-opacity": 0.9 } }, K.before(map));
       K.vis(map, PIPE_IDS, L.isOn("pipelines"));
-    }).catch(() => {});
+    }).catch((e) => { keepFailure(e); });
   }
   L.add({ id: "pipelines", name: "Undersea pipelines", icon: "\ud83d\udee2\ufe0f", group: "Ocean", taps: ["pipe-hit"], dflt: true, apply: pipeApply,
     tip: "Undersea oil and gas pipelines at every zoom, from OpenStreetMap (North Sea, Gulf of Mexico, Persian Gulf, Asia, Australia, Brazil, Nigeria)",

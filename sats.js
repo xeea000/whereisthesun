@@ -47,7 +47,7 @@
         return r.text();
       }).then((t) => {
         if (t.indexOf("\n1 ") < 0) throw new Error("bad tle");
-        c.then((ca) => { ca.put(u, new Response(t, { headers: { "x-at": String(Date.now()) } })); }).catch(() => {});
+        c.then((ca) => { ca.put(u, new Response(t, { headers: { "x-at": String(Date.now()) } })); }).catch((e) => { keepFailure(e); });
         return t;
       });
     };

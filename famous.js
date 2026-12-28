@@ -70,7 +70,7 @@
         var m = ["any", ["in", ["get", "i"], ["literal", ids]], ["in", ["get", "name"], ["literal", names]]];
         var set = (k, v) => { map.setPaintProperty(ly.id, k, ids.length || names.length ? ["case", m, 0, v == null ? 1 : v] : (v == null ? 1 : v)); };
         try { set("circle-opacity", o[0]); set("circle-stroke-opacity", o[1]); } catch (e) { keepFailure(e); }
-      }).catch(() => {});
+      }).catch((e) => { keepFailure(e); });
     });
   };
   var load = (ids) => {

@@ -42,7 +42,7 @@
         map.getSource("quakes").setData(K.fc(histFeats));
       }
       K.vis(map, ["quake-old"], L.isOn("quakes"));
-    }).catch(() => {});
+    }).catch((e) => { keepFailure(e); });
   };
   /* tap: quick facts at once, then the USGS name and event page, a 1-2 KB lookup */
   var card = (map, e, p, live) => {
@@ -57,7 +57,7 @@
       if (!f || !pop.isOpen()) return;
       pop.remove();
       K.show(map, e.lngLat, f.properties.title || "Earthquake", rows, ["USGS event page", f.properties.url]);
-    }).catch(() => {});
+    }).catch((e) => { keepFailure(e); });
   };
   var legend = () => {
     var keys = K.legKeys([["#ff5a36", "dot", "shallow, under 70 km"], ["#ffc93c", "dot", "70 to 300 km deep"], ["#5aa9ff", "dot", "deeper than 300 km"]]);

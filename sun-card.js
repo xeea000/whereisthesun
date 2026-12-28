@@ -153,7 +153,7 @@
     if (L.isOn("goldenhour")) timer = setInterval(() => { draw(); render(); }, 60000);
     if (L.isOn("goldenhour") && here && (on("sunset") || on("uv")) && !wx) {
       var g = ++gen;
-      fetchWx(here.lat, here.lng).then((d) => { if (g === gen) { wx = d; render(); } }).catch(() => {});
+      fetchWx(here.lat, here.lng).then((d) => { if (g === gen) { wx = d; render(); } }).catch((e) => { keepFailure(e); });
     }
     render();
   };

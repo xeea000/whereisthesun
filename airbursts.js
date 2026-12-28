@@ -274,7 +274,7 @@
       K.vis(map, [DOT, FILL, LINE], L.isOn("airbursts"));
       pushDots(map);
       mountYearUi();
-    }).catch(() => {});
+    }).catch((e) => { keepFailure(e); });
   }
   loadYearRange();
   L.add({

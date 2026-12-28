@@ -49,7 +49,6 @@
   function readJson(res) {
     return res.json();
   }
-  function noop() {}
   function isOn() {
     return on;
   }
@@ -69,7 +68,7 @@
     var q = "geometry=" + e.lngLat.lng + "," + e.lngLat.lat + "&geometryType=esriGeometryPoint&sr=4326&layers=all:5&tolerance=2" +
       "&mapExtent=" + [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()].join(",") +
       "&imageDisplay=" + c.clientWidth + "," + c.clientHeight + ",96&returnGeometry=false&f=json";
-    fetch(BASE + "/identify?" + q).then(readJson).then(showHit.bind(null, e.lngLat)).catch(noop);
+    fetch(BASE + "/identify?" + q).then(readJson).then(showHit.bind(null, e.lngLat)).catch((e) => { keepFailure(e); });
   }
   function isMarker(f) {
     return /^(beaches|craters)-/.test(f.layer.id);

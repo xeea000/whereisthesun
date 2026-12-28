@@ -537,7 +537,7 @@
         Promise.race([warmRace, warmCap]).then(() => {
           if (playSession !== session || !playAnimating) return;
           kickContinuousPrefetch();
-        }).catch(() => {});
+        }).catch((e) => { keepFailure(e); });
       } catch (eBoot) { keepFailure(eBoot); }
     }
   }
@@ -643,7 +643,7 @@ function sunnyStep13() {
         /* On-demand: warm cells under the view only while beach results are shown (opt78) */
         try {
           var qb = viewBbox();
-          ensureRegionsForBbox(qb.south, qb.north, qb.west, qb.east, true).catch(() => {});
+          ensureRegionsForBbox(qb.south, qb.north, qb.west, qb.east, true).catch((e) => { keepFailure(e); });
         } catch (eMove) { keepFailure(eMove); }
       }
       scheduleIdleGoesWarm();

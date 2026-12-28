@@ -124,7 +124,7 @@
       setVisible(false);
       return;
     }
-    load().then(applyLoaded).catch(noop);
+    load().then(applyLoaded).catch((e) => { keepFailure(e); });
   }
   function applyLoaded() {
     if (!isOn()) return;
@@ -134,7 +134,6 @@
     setVisible(KK ? KK.parentShow(true, OBS_KIDS) : true);
     refresh();
   }
-  function noop() {}
   var CAT_TEXT = { optical: "Optical", radio: "Radio astronomy", neutrino: "Neutrino detector",
     "gravitational-wave": "Gravitational-wave detector", "cosmic-ray": "Cosmic-ray detector" };
   var KIND_NO_CAT = { planetarium: 1, "dark-sky": 1, "observing-site": 1 };
@@ -198,7 +197,7 @@
       if (!f.layer || f.layer.id !== "obs-point") return prev ? prev(f, upd) : null;
       var c = CLS.find((x) => { return x[0] === f.properties.cat; }), hint = c ? c[1].split(" (")[0] : "Observatory";
       if (meta) window.SunnyPoints.detail(BASE, meta, f.properties.i, "opt96").then((d) => {
-        upd(html`<b>${d.name || hint}</b><br><small>${hint + (d.type && d.type !== hint ? " \u00b7 " + d.type : "")}</small>`); }).catch(() => {});
+        upd(html`<b>${d.name || hint}</b><br><small>${hint + (d.type && d.type !== hint ? " \u00b7 " + d.type : "")}</small>`); }).catch((e) => { keepFailure(e); });
       return html`<b>${hint}</b>`;
     };
     map.on("click", "obs-point", onClick);

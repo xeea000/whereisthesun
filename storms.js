@@ -37,7 +37,7 @@
           "line-width": ["interpolate", ["linear"], ["zoom"], 1, ["+", 0.4, ["*", 0.3, ["get", "c"]]], 6, ["+", 1, ["*", 0.8, ["get", "c"]]]] } },
         K.before(map));
       K.vis(map, ["storm-track"], L.isOn("stormtracks"));
-    }).catch(() => {});
+    }).catch((e) => { keepFailure(e); });
   };
   var legend = K.legKeys(CAT.map((c) => { return [c[0], "line", c[1]]; }).concat([["#90a4ae", "line", "weaker, before or after"]]));
   L.add({ id: "stormtracks", name: "Hurricane and typhoon tracks", icon: "\ud83c\udf00", group: "Weather", taps: ["storm-track"], dflt: true, apply: trackApply, legend: legend,

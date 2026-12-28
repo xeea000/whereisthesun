@@ -101,9 +101,9 @@
             built = ix.built;
             mem[id] = window.SunnyPoints.toFeatures(j, { r: id });
             if (curBand(map) === "raw") { shown = ""; draw(map, need); }
-          }).catch(() => {}).then(() => { delete loading[id]; });
+          }).catch((e) => { keepFailure(e); }).then(() => { delete loading[id]; });
         });
-      }).catch(() => {});
+      }).catch((e) => { keepFailure(e); });
     }
     function apply(map, on) {
       mapRef = map;

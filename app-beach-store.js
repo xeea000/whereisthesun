@@ -504,7 +504,7 @@ var BEACH_DB_IDB, BEACH_DB_STORE, BEACH_DB_VER, beachWorker, beachWorkerSeq, bea
           } else {
             mergeBeachRows(compact);
           }
-          idbPutRegionRows(id, compact).catch(() => {});
+          idbPutRegionRows(id, compact).catch((e) => { keepFailure(e); });
         } else if (!beachRegionsLoaded[id]) {
           beachRegionsLoaded[id] = true;
         }
@@ -606,7 +606,7 @@ var BEACH_DB_IDB, BEACH_DB_STORE, BEACH_DB_VER, beachWorker, beachWorkerSeq, bea
         }
         mergeBeachRows(rows);
         beachDbComplete = true;
-        idbPutBeachRowsLegacy(toCompactRows(beachDb)).catch(() => {});
+        idbPutBeachRowsLegacy(toCompactRows(beachDb)).catch((e) => { keepFailure(e); });
         return beachDb;
       });
     });

@@ -466,7 +466,7 @@
         var paintedD = paintOverview("drv", yearMin, yearMax);
         pushOvImage(map, OV_DRV_SRC, OV_DRV_LYR, paintedD.url);
       }
-    }).catch(() => {});
+    }).catch((e) => { keepFailure(e); });
   }
   function ensureOvIfl(map) {
     if (!map.getSource(OV_IFL_SRC)) {

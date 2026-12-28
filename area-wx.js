@@ -70,7 +70,7 @@
       let part = want.slice(i, i + MAX);
       var job = ask(part, 0);
       part.forEach((c) => { flying[key(c[0], c[1])] = job; });
-      job.catch(() => {}).then(() => { part.forEach((c) => { delete flying[key(c[0], c[1])]; }); });
+      job.catch((e) => { keepFailure(e); }).then(() => { part.forEach((c) => { delete flying[key(c[0], c[1])]; }); });
       wait.push(job);
     }
     var all = Promise.allSettled(wait);

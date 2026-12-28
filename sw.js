@@ -11,7 +11,7 @@
  *   vendor/lag-o-meter-1.7.0/sw-counter.js reads the worker's own timing entries and
  *   posts them to the page; the page itself reads 0 for every file this worker answers. */
 importScripts("vendor/lag-o-meter-1.7.0/sw-counter.js");
-var BUILD = "opt327"; /* deploy name, read by tools/write-version.js */
+var BUILD = "opt328"; /* deploy name, read by tools/write-version.js */
 self.SUNNY_BUILD = BUILD;
 var CACHE = "sunny-app-1";
 var STATIC = "sunny-static-1";
@@ -46,9 +46,9 @@ var PRECACHE = [
   "drag-kit.js?h=05df11144b",
   "plus-code.js?h=2de5aed8e0",
   "info-panel.js?h=3f350a52f4",
-  "area-wx.js?h=51e3a85d79",
+  "area-wx.js?h=4663c77dba",
   "beach-card.js?h=4e3c978ba5",
-  "beach-icons.js?h=29cd3ef217",
+  "beach-icons.js?h=f1fa22e5d8",
   "data-saver.js?h=2a797e9c4c",
   "label-tiers.js?h=70def62f31",
   "vector-base.js?h=d458ef0e18",
@@ -78,7 +78,7 @@ var PRECACHE = [
   "legend-stack.js?h=75dfdd2bb6",
   "existing-layers.js?h=7c895d6416",
   "advanced.js?h=8e42ae6ca1",
-  "offline.js?h=77ad5df209",
+  "offline.js?h=1a8e8da7f8",
   "beach-ref.js?h=fd9cb9431e",
   "wind-play-fade.js?h=e342e19b7e",
   "frame-tween.js?h=3c42f5e0ce",
@@ -91,73 +91,73 @@ var PRECACHE = [
   "app-play-buffers.js?h=f1bea4e12a",
   "app-play-blend.js?h=f583a405de",
   "app-cloud-frames.js?h=927d737a7d",
-  "app-beach-store.js?h=35fd28a93c",
-  "app-beach-fetch.js?h=b3e2140e4a",
-  "app-beach-search.js?h=b32d56a4bd",
+  "app-beach-store.js?h=d4c8a1335c",
+  "app-beach-fetch.js?h=78b7825928",
+  "app-beach-search.js?h=0fb13e8958",
   "app-wind-data.js?h=4b7b8645d4",
   "app-wind-draw.js?h=579dc25b97",
   "app-radar.js?h=fa8b7ef7e9",
   "geo-ask.js?h=28e9398edc",
-  "app-play-clock.js?h=6b7d2f0884",
-  "app-scrub.js?h=f36cf683a0",
+  "app-play-clock.js?h=4a50420745",
+  "app-scrub.js?h=1b43c76d5f",
   "app.js?h=e6283bf6b0",
-  "update-banner.js?h=ade7e760b6",
+  "update-banner.js?h=56b1c10178",
   "settings-panel.js?h=0e2b6b8551",
-  "lagmeter.js?h=f600a479aa",
-  "craters.js?h=d9d3af21c4",
+  "lagmeter.js?h=0fecc1e82e",
+  "craters.js?h=131983ec1c",
   "sky-glow.js?h=b15e77665e",
-  "observatories.js?h=1354a515e4",
-  "crown-land.js?h=ce510f9c1e",
+  "observatories.js?h=23a55a28c0",
+  "crown-land.js?h=9244d61955",
   "vendor/satellite-5.0.0.min.js?h=272c249d24",
-  "famous.js?h=d80ae3f590",
+  "famous.js?h=5f49bae96d",
   "flight-time.js?h=c7c25ea9d1",
   "aurora-dev.js?h=e819e98e39",
   "aurora-top.js?h=d5ed39088c",
-  "sky-layers.js?h=7fcf6fba10",
+  "sky-layers.js?h=ea00adc864",
   "smoke-aq.js?h=b23afcb007",
-  "earth-layers.js?h=6b6912adf9",
-  "forest-loss.js?h=4b41590223",
-  "oil-spills.js?h=c1b9335df6",
-  "airbursts.js?h=c26e94b9fe",
-  "nuclear.js?h=c1aa85d39c",
-  "spacecraft.js?h=4560cf0fe5",
-  "ocean-garbage.js?h=11e626c6a6",
-  "plates.js?h=be2f7ce2bc",
-  "quakes.js?h=d65058fc47",
-  "volcanoes.js?h=07916faad9",
-  "storms.js?h=82753cb0c6",
-  "tornadoes.js?h=61f423390e",
+  "earth-layers.js?h=57896d2bc6",
+  "forest-loss.js?h=2b384f8b14",
+  "oil-spills.js?h=0110c0956c",
+  "airbursts.js?h=4a84a9c3a7",
+  "nuclear.js?h=30211092ff",
+  "spacecraft.js?h=643b669bf8",
+  "ocean-garbage.js?h=15b080c551",
+  "plates.js?h=55c3f2fde5",
+  "quakes.js?h=66e7ddd5d9",
+  "volcanoes.js?h=1f0965e74b",
+  "storms.js?h=ff88957646",
+  "tornadoes.js?h=59b71b3069",
   "golden-hour.js?h=71969c4dfc",
-  "sun-card.js?h=9102ce553f",
-  "sun-hours.js?h=5f0fadc187",
+  "sun-card.js?h=5b274117e5",
+  "sun-hours.js?h=9ccb219c5f",
   "coord-grid.js?h=867f8c6557",
   "currents.js?h=2adff74145",
   "water-temp.js?h=364e7b795c",
   "waves.js?h=55ce2aa21e",
-  "ships.js?h=e051b3e9cf",
-  "ca-cell.js?h=e2f008a6f4",
+  "ships.js?h=d6cb0755e5",
+  "ca-cell.js?h=afab02566e",
   "fire-lookout.js?h=6a9942e596",
   "ca-cover.js?h=435e20978d",
   "badge-kit.js?h=ef74227126",
   "canada-static.js?h=cc05dcd59d",
-  "world-layers.js?h=36195a08b1",
+  "world-layers.js?h=b6821776e8",
   "smell-layers.js?h=1de43715fa",
-  "land-value.js?h=38612f2982",
+  "land-value.js?h=ba5521f86d",
   "civic-layers.js?h=e7fe0e3e68",
   "game-studios.js?h=e676d3a6d0",
   "reef-layers.js?h=2e768ea3d4",
   "space-layers.js?h=c32111dbf5",
   "maritime-layers.js?h=945087f726",
-  "places-layers.js?h=58dff166cb",
-  "trails.js?h=e2491eb2c2",
-  "outdoor-layers.js?h=c7baf5bd33",
-  "mtg-stores.js?h=6c3478169b",
+  "places-layers.js?h=cea41cece1",
+  "trails.js?h=d0648f1a19",
+  "outdoor-layers.js?h=41260507f6",
+  "mtg-stores.js?h=8f82816055",
   "parks-ca.js?h=dcaceca729",
-  "sky-card.js?h=f16937f202",
-  "sats.js?h=cf43b1401c",
+  "sky-card.js?h=d4cdc4cd4a",
+  "sats.js?h=3ad09b586a",
   "sky-draw.js?h=378e548a13",
-  "dark-spot.js?h=91ba6ba35e",
-  "hover-tips.js?h=3cb8074fa0",
+  "dark-spot.js?h=d1308c2ecf",
+  "hover-tips.js?h=9bd7985dad",
   "manifest.webmanifest?h=3122f023bd",
   "icon-192.png?h=737599b667",
   "icon-512.png?h=52a83ea426"
@@ -238,7 +238,7 @@ function trim(name, max) {
     }
     return cache.keys().then(dropExtra);
   }
-  return caches.open(name).then(trimKeys).catch(noop);
+  return caches.open(name).then(trimKeys).catch((e) => { keepFailure(e); });
 }
 var trimState = {};
 function trimDue(name) {
@@ -258,7 +258,7 @@ function putIn(name, max, req, res) {
   function capped() {
     return trimDue(name) ? trim(name, max) : null;
   }
-  return openCache(name).then(store).then(capped).catch(noop);
+  return openCache(name).then(store).then(capped).catch((e) => { keepFailure(e); });
 }
 /* opt244: hand the response over at once; the cache write finishes in the background under the fetch event */
 function later(ev, p) {
@@ -337,7 +337,7 @@ function ageOutFrames() {
     }
     return cache.keys().then(eachFrame);
   }
-  return caches.open(FRAMES).then(sweep).catch(noop);
+  return caches.open(FRAMES).then(sweep).catch((e) => { keepFailure(e); });
 }
 /* opt109: data-hashes.json (tools/data-hashes.js) maps each data file to its content hash; one copy per build. */
 var hashes = null;
@@ -360,7 +360,7 @@ function dataFirst(req, rel, h) {
   return caches.open(DATA).then((c) => {
     return c.match(key).then((hit) => {
       /* opt174: fetch under the content hash, so the network copy always matches data-hashes.json */
-      return hit || fetch(key).then((res) => { if (res.ok) c.put(key, res.clone()).catch(noop); return res; });
+      return hit || fetch(key).then((res) => { if (res.ok) c.put(key, res.clone()).catch((e) => { keepFailure(e); }); return res; });
     });
   });
 }

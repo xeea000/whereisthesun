@@ -51,7 +51,7 @@
       if (!v || !pp.isOpen()) return;
       pp.setHTML(K.card((v.name || "Ship " + p.m), [typeName(v.shipType), move, v.destination ? "Heading for " + (v.destination) : "",
         "Position at " + seen, "MMSI " + p.m], SRC));
-    }).catch(() => {});
+    }).catch((e) => { keepFailure(e); });
   };
   L.add({ id: "ships", name: "Ships (live, Finnish waters)", icon: "\ud83d\udea2", group: "Ocean", taps: [ID], apply: apply,
     tip: "Live ship positions from AIS, Finnish waters and the nearby Baltic only (Digitraffic, free). No free keyless feed covers Canada " +

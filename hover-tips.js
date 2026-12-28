@@ -38,11 +38,11 @@
         var q = x.properties || {}; return q.name || q.n || (lf ? lf(q).catch(() => "") : ""); }))).then((ns) => {
         ns = ns.filter(Boolean);
         if (ns.length) upd(html`<b>${ns.flatMap((n, i) => i ? [html`<br>`, n] : [n])}</b><br><small>${cp.point_count + " places \u00b7 tap cluster"}</small>`);
-      }).catch(() => {});
+      }).catch((e) => { keepFailure(e); });
     }
     var reg = window.SunnyHoverName && window.SunnyHoverName[f.layer.id];
     if (reg) { /* async name from the layer's detail file; the hint shows until it arrives */
-      reg(f).then((r) => { if (r) upd(html`<b>${r[0]}</b><br><small>${r[1]}</small>`); }).catch(() => {});
+      reg(f).then((r) => { if (r) upd(html`<b>${r[0]}</b><br><small>${r[1]}</small>`); }).catch((e) => { keepFailure(e); });
       return html`<b>${(window.SunnyLayers && window.SunnyLayers.nameOf && window.SunnyLayers.nameOf(f.layer.id)) || nice(f.layer.id)}</b>`;
     }
     var own = OWN[f.layer.id] && OWN[f.layer.id](f.properties || {});

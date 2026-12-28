@@ -138,7 +138,7 @@
         if (K.uncapped) K.uncapped(map, ["ev-ring"]);
         map.on("moveend", () => { if (L.isOn("ev")) ringSoon(); });
         setTimeout(ringVis, 0);
-      }).catch(() => {});
+      }).catch((e) => { keepFailure(e); });
     } });
   /* range controls in the EV row: a switch and a km slider for Superchargers, and the same for every other charger */
   function evUi() {

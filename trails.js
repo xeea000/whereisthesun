@@ -178,7 +178,7 @@
           setData(map, feats, "lines:" + pairs.map((pk) => { return pk[0].id + "/" + pk[1]; }).join(","));
         });
       });
-    }).catch(() => {});
+    }).catch((e) => { keepFailure(e); });
   }
   function apply(map, on) {
     mapRef = map;

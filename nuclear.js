@@ -241,7 +241,7 @@
       ensure(map);
       K.vis(map, [DOT, FILL, LINE], L.isOn("nuclear"));
       mountYearUi();
-    }).catch(() => {});
+    }).catch((e) => { keepFailure(e); });
   }
   loadYearRange();
   L.add({

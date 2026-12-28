@@ -38,7 +38,7 @@
           "text-allow-overlap": true, "symbol-placement": "point" },
         paint: { "text-color": "#ffd34d", "text-halo-color": "#000", "text-halo-width": 1 } });
       K.vis(map, IDS, L.isOn("tornadoes"));
-    }).catch(() => {});
+    }).catch((e) => { keepFailure(e); });
   };
   var title = (r) => {
     var d = new Date(Date.UTC(r[1], r[2] - 1, r[3])).toLocaleDateString([], { dateStyle: "medium", timeZone: "UTC" });

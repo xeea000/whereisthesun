@@ -36,7 +36,7 @@
           ["interpolate", ["linear"], ["zoom"], 1, ["+", 2, ["*", 0.5, ["max", 0, ["get", "vei"]]]], 8, ["+", 4, ["*", 1.2, ["max", 0, ["get", "vei"]]]]]),
         "circle-stroke-color": ["case", [">", ["get", "rc"], 0], "#fff", "#2b1200"], "circle-stroke-width": ["case", [">", ["get", "rc"], 0], 2, 1] } });
       K.vis(map, ["volc-dot"], L.isOn("volcanoes"));
-    }).catch(() => {});
+    }).catch((e) => { keepFailure(e); });
   };
   var dueApply = (map, on) => {
     K.vis(map, ["volc-due"], on);
@@ -49,7 +49,7 @@
           "circle-stroke-width": 2, "circle-stroke-color": ["step", ["get", "due"], "#ffe066", 2, "#ff9f1c", 5, "#e63946"] } },
         map.getLayer("volc-dot") ? "volc-dot" : undefined);
       K.vis(map, ["volc-due"], L.isOn("volcdue"));
-    }).catch(() => {});
+    }).catch((e) => { keepFailure(e); });
   };
   var card = (map, e) => {
     var p = e.features[0].properties, yr = (y) => { return y < 0 ? -y + " BCE" : String(y); };

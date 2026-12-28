@@ -119,7 +119,7 @@
     var want = on();
     if (need()) {
       try { add(); } catch (e) { setTimeout(apply, 2000); return; } /* style not ready yet */
-      if (!man) K.loadJson(BASE + "manifest.json?v=" + Date.now().toString().slice(0, 6)).then((m) => { man = m; sync(); }).catch(() => {});
+      if (!man) K.loadJson(BASE + "manifest.json?v=" + Date.now().toString().slice(0, 6)).then((m) => { man = m; sync(); }).catch((e) => { keepFailure(e); });
       else sync();
     }
     K.vis(map, ["ca-cell-dot"], want);

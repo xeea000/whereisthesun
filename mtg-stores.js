@@ -157,7 +157,7 @@
     if (!on) { filterSet = ""; closeSchedule(); return; }
     ensure(map);
     K.vis(map, [DOT, STAR], K.kids.parentShow(L.isOn("mtg"), KIDS));
-    loadAll().then(() => { redraw(map); mountScheduleBtn(); }).catch(() => {});
+    loadAll().then(() => { redraw(map); mountScheduleBtn(); }).catch((e) => { keepFailure(e); });
   }
   function chip(text, cls) {
     return html`<span class="mtg-chip${cls ? " " + cls : ""}">${text}</span>`;

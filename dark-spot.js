@@ -100,7 +100,7 @@
     here = { lat: c.lat, lng: c.lng }; spot = null;
     var r = ++run;
     redo();
-    find(c.lat, c.lng).then((s) => { if (r === run) { spot = s || "none"; redo(); } }).catch(() => {});
+    find(c.lat, c.lng).then((s) => { if (r === run) { spot = s || "none"; redo(); } }).catch((e) => { keepFailure(e); });
   };
   window.SunnyDarkSpot = { lines: lines, refresh: moved };
   L.add({ id: "darkspot-attach", group: "none", taps: ["dark-spot"], attach: (m) => {

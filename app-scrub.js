@@ -115,7 +115,7 @@ function sunnyStep14() {
       fetchGoesDomain(lonBoot).then((d) => {
         var last = d ? goesDomainLatestMs(lonBoot) : NaN;
         if (isFinite(last)) applyGoesLatestToTimeline(toGoesIso(last));
-      }).catch(() => {});
+      }).catch((e) => { keepFailure(e); });
     }
     applyBaseMap();
     if (overlayVisible()) {
@@ -534,7 +534,7 @@ function sunnyStep14() {
       try {
         navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then((reg) => {
           try { reg.update(); } catch (eUp) { keepFailure(eUp); }
-        }).catch(() => {});
+        }).catch((e) => { keepFailure(e); });
       } catch (eSw) { keepFailure(eSw); }
     }
   } catch (eSw) { keepFailure(eSw); }

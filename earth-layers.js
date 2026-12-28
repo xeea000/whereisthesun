@@ -62,7 +62,7 @@
       K.show(map, e.lngLat, "Fire perimeter", ["Burned area mapped from satellite hotspots", "First seen " + (d(t0)), "Last seen " + (d(t1)) + (ago > 0 ? " (" + ago + " days ago)" : " (today)"),
         "Burned for about " + days + " day" + (days === 1 ? "" : "s"), p.area != null ? "Area " + Math.round(p.area).toLocaleString() + " ha" : "",
         p.hcount ? (p.hcount) + " hotspots" : ""], ["CWFIS fire M3 perimeters, NRCan", "https://cwfis.cfs.nrcan.gc.ca/interactive-map"]);
-    }).catch(() => {});
+    }).catch((e) => { keepFailure(e); });
   }
   var hotOn = (on) => { return K.kids.layerOn(on, "fires-hot", true); };
   function fireApply(map, on) {
@@ -85,7 +85,7 @@
           "circle-stroke-color": "#3a0a00", "circle-stroke-width": 0.6 } }, K.before(map));
       }
       K.vis(map, ["fire-dot", "fire-perim"], hotOn(L.isOn("fires")));
-    }).catch(() => {});
+    }).catch((e) => { keepFailure(e); });
   }
   var smokeLeg = () => {
     var S = window.SunnySmoke;
@@ -148,7 +148,7 @@
         map.getSource("meteorites").setData(K.fc(metFeats));
       }
       K.vis(map, ["meteor-dot"], L.isOn("meteorites"));
-    }).catch(() => {});
+    }).catch((e) => { keepFailure(e); });
   }
   function mass(g) {
     if (g == null) return "";
@@ -212,7 +212,7 @@
           var b = j.success && j.success.data && j.success.data.burwell && j.success.data.burwell[0];
           if (!b) return;
           K.show(map, e.lngLat, b.name || "Bedrock", [b.lith ? "Rock: " + (b.lith) : lines[0], age(p), b.descrip ? (b.descrip).slice(0, 200) : ""], ["Macrostrat map unit (CC BY 4.0)", mlink]);
-        }).catch(() => {});
+        }).catch((e) => { keepFailure(e); });
       });
       geoApply(map, on);
     } });
@@ -262,7 +262,7 @@
       if (!map.getLayer("craton-line")) map.addLayer({ id: "craton-line", type: "line", source: "cratons", paint: {
         "line-color": ["match", ["get", "w"], 1, "#c98bdb", "#f0047f"], "line-width": 1, "line-opacity": 0.8 } }, K.before(map));
       K.vis(map, ["craton-fill", "craton-line"], L.isOn("cratons"));
-    }).catch(() => {});
+    }).catch((e) => { keepFailure(e); });
   }
   L.add({ id: "cratons", name: "Cratons", icon: "\ud83e\udea8", group: "Earth", taps: ["craton-fill"], dflt: true,
     tip: "The oldest cores of the continents, with Archean basement older than 2.5 billion years (Hasterok et al. 2022)",

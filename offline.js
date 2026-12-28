@@ -118,7 +118,7 @@
       return Promise.all(s.urls.filter((u) => {
         return !(keepShared && (u.indexOf("data/packs/") < 0 || u.indexOf("index.json") >= 0));
       }).map((u) => { return cache.delete(u); }));
-    }).catch(() => {}).then(() => {
+    }).catch((e) => { keepFailure(e); }).then(() => {
       setSaved(r.id, null);
       render(ix);
     });
@@ -160,7 +160,7 @@
       setTimeout(start, 800);
       return;
     }
-    fetch("data/packs/index.json").then((r) => { return r.json(); }).then(build).catch(() => {});
+    fetch("data/packs/index.json").then((r) => { return r.json(); }).then(build).catch((e) => { keepFailure(e); });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();

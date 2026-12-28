@@ -216,7 +216,7 @@
       K.vis(map, [LYR], L.isOn("oilspills"));
       pushData(map);
       mountYearUi();
-    }).catch(() => {});
+    }).catch((e) => { keepFailure(e); });
   }
   loadYearRange();
   L.add({

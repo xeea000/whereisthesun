@@ -349,7 +349,7 @@
     if (K.kids.isOn("oceangarbage-beach", true)) {
       tasks.push(fetchBeach().then((feats) => { ensureBeach(map, feats); }));
     }
-    if (tasks.length) Promise.all(tasks).catch(() => {});
+    if (tasks.length) Promise.all(tasks).catch((e) => { keepFailure(e); });
   }
   function densText(d) {
     if (!(d > 0)) return null;

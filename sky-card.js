@@ -195,7 +195,7 @@
       var darkTxt = lum == null ? "" : lum < 15 ? "dark sky" : lum < 60 ? "some light pollution" : "bright city sky";
       score = { v: Math.round(10 * clear * moon * dark), cloud: Math.round(cloud), moon: moonTxt, dark: darkTxt, at: start };
       render();
-    }).catch(() => {});
+    }).catch((e) => { keepFailure(e); });
   }
   function scoreLines() {
     if (!score) return ["\u2b50 Night-sky score: working\u2026"];

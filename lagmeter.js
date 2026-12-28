@@ -16,7 +16,7 @@ function noop() {}
 /* Reads version.json once past every cache and hands the request to the meter. */
 function check() {
   if (document.hidden) return;
-  meter.connection.track(fetch("version.json?lag=" + Date.now(), { cache: "no-store" })).catch(noop);
+  meter.connection.track(fetch("version.json?lag=" + Date.now(), { cache: "no-store" })).catch((e) => { keepFailure(e); });
 }
 /* The meter's own settings in Settings: Show Lag-O-Meter, High visibility, Scale and Pin side, from the shared meter. */
 var box = document.getElementById("lag-controls");
@@ -34,6 +34,6 @@ function showBuild(v) {
 function readJson(r) {
   return r.ok ? r.json() : null;
 }
-fetch("version.json?b=" + Date.now(), { cache: "no-store" }).then(readJson).then(showBuild).catch(noop);
+fetch("version.json?b=" + Date.now(), { cache: "no-store" }).then(readJson).then(showBuild).catch((e) => { keepFailure(e); });
 check();
 setInterval(check, CHECK_MS);

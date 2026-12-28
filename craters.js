@@ -106,14 +106,13 @@
       setVisible(false);
       return;
     }
-    load().then(applyLoaded).catch(noop);
+    load().then(applyLoaded).catch((e) => { keepFailure(e); });
   }
   function applyLoaded() {
     if (!isOn()) return;
     try { addLayers(); } catch (eA) { return; }
     setVisible(true);
   }
-  function noop() {}
   function onClick(e) {
     var f = e.features && e.features[0];
     if (!f) return;

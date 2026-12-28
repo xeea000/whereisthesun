@@ -116,7 +116,7 @@
       lastD = d; mapRef = map;
       try { aurPush(map, aurImage(d)); aurTop(map); } catch (e) { keepFailure(e); }
       K.vis(map, AUR_IDS, L.isOn("aurora"));
-    }).catch(() => {});
+    }).catch((e) => { keepFailure(e); });
   }
   L.add({ id: "aurora", name: "Aurora forecast", icon: "\ud83d\udfe2", group: "Sky & Space", taps: AUR_IDS,
     legend: K.legRamp("#00ff5a,#ffff00,#ff1e00,#ff00dc", "low", "chance overhead", "high"),
@@ -163,7 +163,7 @@
       if (!map.getLayer("eclipse-line")) map.addLayer({ id: "eclipse-line", type: "line", source: "eclipses", filter: ["==", ["geometry-type"], "Polygon"], paint: { "line-color": col, "line-width": 0.8, "line-opacity": 0.7 } }, K.before(map));
       if (!map.getLayer("eclipse-centre")) map.addLayer({ id: "eclipse-centre", type: "line", source: "eclipses", filter: ["==", ["geometry-type"], "LineString"], paint: { "line-color": col, "line-width": 1.4, "line-dasharray": [2, 2] } }, K.before(map));
       K.vis(map, ECL_IDS, L.isOn("eclipses"));
-    }).catch(() => {});
+    }).catch((e) => { keepFailure(e); });
   }
   L.add({ id: "eclipses", name: "Eclipse paths", icon: "\ud83c\udf11", group: "Sky & Space", taps: ["eclipse-fill"],
     tip: "Where upcoming total, annular and hybrid solar eclipses are central (NASA)",
