@@ -139,7 +139,7 @@
       <input class="hi-year-lo" type="range" min="0" max="${OPA.length - 1}" step="1" value="${opa}" aria-label="Land value opacity"></div>
       <span class="hi-year-range-val">${Math.round(OPA[opa] * 100)}%</span>`;
     host.appendChild(box);
-    box.querySelector("input").addEventListener("input", (e) => { setOpa(+e.target.value); });
+    mustFind(box, "input").addEventListener("input", (e) => { setOpa(+e.target.value); });
   };
   /* nearest strong smell source (Stinky map types with strength 4 or 5) from the Stinky map's own points file */
   var STRONG = { landfill: "Landfill or dump", manure: "Pig barn, feedlot or manure store", pulp: "Pulp or paper mill", meat: "Slaughterhouse, rendering, fish plant or tannery" };

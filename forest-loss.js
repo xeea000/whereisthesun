@@ -548,8 +548,8 @@
       <div class="forest-year-hint"></div>`;
     host.appendChild(box);
     var onSlide = () => {
-      var loEl = box.querySelector(".forest-year-lo");
-      var hiEl = box.querySelector(".forest-year-hi");
+      var loEl = mustFind(box, ".forest-year-lo");
+      var hiEl = mustFind(box, ".forest-year-hi");
       var lo = +loEl.value, hi = +hiEl.value;
       if (lo > hi) {
         if (document.activeElement === loEl) hi = lo;
@@ -557,8 +557,8 @@
       }
       setYearRange(lo, hi);
     };
-    box.querySelector(".forest-year-lo").addEventListener("input", onSlide);
-    box.querySelector(".forest-year-hi").addEventListener("input", onSlide);
+    mustFind(box, ".forest-year-lo").addEventListener("input", onSlide);
+    mustFind(box, ".forest-year-hi").addEventListener("input", onSlide);
     syncYearUi();
   }
   function isLive(map) {

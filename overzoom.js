@@ -30,7 +30,7 @@
     r.innerHTML = '<label class="ov switch"><input id="toggle-maxdetail" type="checkbox"><span class="knob" aria-hidden="true"></span>Max detail notice</label>' +
       '<div class="set-hint">Says when zooming further shows no more detail.</div>';
     pop.insertBefore(r, btn);
-    var g = r.querySelector("input");
+    var g = mustFind(r, "input");
     g.checked = on();
     g.addEventListener("change", () => { try { localStorage.setItem("sunny-maxdetail", g.checked ? "1" : "0"); } catch (e) {} show(); });
   };

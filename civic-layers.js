@@ -80,7 +80,7 @@
       aria-label="Population density opacity"></div>
       <span class="hi-year-range-val">${Math.round(OPA[opa] * 100)}%</span>`;
     host.appendChild(box);
-    box.querySelector("input").addEventListener("input", (e) => { setOpa(+e.target.value); });
+    mustFind(box, "input").addEventListener("input", (e) => { setOpa(+e.target.value); });
   }
   function absUrl(u) {
     try { return new URL(u, window.location.href).href; } catch (e) { return u; }

@@ -87,7 +87,7 @@
     r.innerHTML = '<label class="ov switch"><input id="toggle-famous" type="checkbox"><span class="knob" aria-hidden="true"></span>Famous</label>' +
       '<div class="set-hint">A gold star replaces the dot of well-known places in the layers that are on.</div>';
     pop.insertBefore(r, btn);
-    var g = r.querySelector("input");
+    var g = mustFind(r, "input");
     g.checked = on();
     g.addEventListener("change", () => { try { localStorage.setItem("sunny-famous", g.checked ? "1" : "0"); } catch (e) {} draw(); });
   };

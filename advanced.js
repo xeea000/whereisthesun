@@ -22,7 +22,7 @@
     var build = document.getElementById("set-build");
     pop.insertBefore(btn, build); pop.insertBefore(adv, build);
     if (lag) adv.appendChild(lag);
-    var f = adv.querySelector("#toggle-fps");
+    var f = mustFind(adv, "#toggle-fps");
     f.checked = get("sunny-fps", "1") === "1"; fps(f.checked);
     f.addEventListener("change", () => { put("sunny-fps", f.checked ? "1" : "0"); fps(f.checked); });
     /* Dev (aurora-dev.js) adds itself after the Lag-O-Meter group, so it lands in here too; catch it if it came first */
@@ -39,7 +39,7 @@
     gr.innerHTML = '<label class="ov switch"><input id="toggle-group" type="checkbox"><span class="knob" aria-hidden="true"></span>Group nearby markers</label>' +
       '<div class="set-hint">Off shows every marker at every zoom. Uses more data.</div>';
     pop.insertBefore(gr, btn);
-    var g = gr.querySelector("input");
+    var g = mustFind(gr, "input");
     g.checked = get("sunny-group", "1") === "1";
     g.addEventListener("change", () => { put("sunny-group", g.checked ? "1" : "0"); location.reload(); });
   }

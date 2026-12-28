@@ -150,7 +150,7 @@
       box.innerHTML = html`<label class="lp-kid" style="flex:0 0 auto;margin:0 6px 0 0"><input type="checkbox" ?checked="${EV_ON[k]}"> ${x[1]}</label>
         <div class="hi-year-range-track"><div class="hi-year-range-fill"></div><input class="hi-year-lo" type="range" min="50" max="1000" step="25" value="${EV_R[k]}" aria-label="${x[1]} in km"></div><span class="hi-year-range-val">${EV_R[k]} km</span>`;
       host.appendChild(box);
-      var cb = box.querySelector("input[type=checkbox]"), sl = box.querySelector("input[type=range]"), val = box.querySelector(".hi-year-range-val");
+      var cb = mustFind(box, "input[type=checkbox]"), sl = mustFind(box, "input[type=range]"), val = mustFind(box, ".hi-year-range-val");
       cb.addEventListener("change", () => {
         EV_ON[k] = cb.checked;
         try { localStorage.setItem("sunny-ev-ring-" + k, cb.checked ? "1" : "0"); } catch (e) {}

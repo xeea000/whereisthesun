@@ -35,8 +35,8 @@
       '<span class="update-banner-text">Update ready</span>' +
       '<button type="button" class="update-banner-go">UPDATE</button>' +
       '<button type="button" class="update-banner-close" aria-label="Dismiss">\u00d7</button>';
-    el.querySelector(".update-banner-go").addEventListener("click", applyUpdate);
-    el.querySelector(".update-banner-close").addEventListener("click", onDismiss);
+    mustFind(el, ".update-banner-go").addEventListener("click", applyUpdate);
+    mustFind(el, ".update-banner-close").addEventListener("click", onDismiss);
     document.body.appendChild(el);
     return el;
   }

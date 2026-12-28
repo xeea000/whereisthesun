@@ -382,8 +382,8 @@
       Html.dress(box);
       wrap.appendChild(box);
       var onSlide = () => {
-        var loEl = box.querySelector(".mtg-busy-lo");
-        var hiEl = box.querySelector(".mtg-busy-hi");
+        var loEl = mustFind(box, ".mtg-busy-lo");
+        var hiEl = mustFind(box, ".mtg-busy-hi");
         var lo = +loEl.value, hi = +hiEl.value;
         if (lo > hi) {
           if (document.activeElement === loEl) hi = lo;
@@ -391,8 +391,8 @@
         }
         setBusyRange(lo, hi);
       };
-      box.querySelector(".mtg-busy-lo").addEventListener("input", onSlide);
-      box.querySelector(".mtg-busy-hi").addEventListener("input", onSlide);
+      mustFind(box, ".mtg-busy-lo").addEventListener("input", onSlide);
+      mustFind(box, ".mtg-busy-hi").addEventListener("input", onSlide);
       syncBusyRangeUi();
     }
   }
@@ -418,7 +418,7 @@
       '<div class="mtg-sched-filt"></div><div class="mtg-sched-list"></div>' +
       '<div class="mtg-sched-foot">Tap a set to show only stores running that prerelease. Art from Wizards product pages; dates from Scryfall + locator.</div>';
     document.body.appendChild(panelEl);
-    panelEl.querySelector(".mtg-sched-x").addEventListener("click", closeSchedule);
+    mustFind(panelEl, ".mtg-sched-x").addEventListener("click", closeSchedule);
   }
   function setFilter(code) {
     filterSet = code || "";
@@ -442,12 +442,12 @@
     bar.hidden = false;
     bar.innerHTML = html`<span>Showing: <b>${set ? set.name : filterSet}</b> prerelease</span>
       <button type="button" class="mtg-clear">Clear</button>`;
-    bar.querySelector(".mtg-clear").onclick = () => { setFilter(""); };
+    mustFind(bar, ".mtg-clear").onclick = () => { setFilter(""); };
   }
   function renderSchedule() {
     if (!panelEl || !setCat) return;
-    var list = panelEl.querySelector(".mtg-sched-list");
-    var filt = panelEl.querySelector(".mtg-sched-filt");
+    var list = mustFind(panelEl, ".mtg-sched-list");
+    var filt = mustFind(panelEl, ".mtg-sched-filt");
     filt.innerHTML = filterSet
       ? '<button type="button" class="mtg-clear">Clear filter</button>'
       : '<span class="mtg-muted">Upcoming &amp; recent sets</span>';

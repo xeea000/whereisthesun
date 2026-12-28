@@ -105,7 +105,7 @@
       '<input class="hi-year-lo" type="range" min="0" max="4" step="1" aria-label="Minimum concentration class"></div>' +
       '<span class="hi-year-range-val"></span>';
     host.appendChild(box);
-    box.querySelector(".hi-year-lo").addEventListener("input", (e) => { setMinClass(+e.target.value); });
+    mustFind(box, ".hi-year-lo").addEventListener("input", (e) => { setMinClass(+e.target.value); });
     syncClassUi();
   }
   function classFilter() {

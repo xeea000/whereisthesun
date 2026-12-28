@@ -133,7 +133,7 @@
       <input class="hi-year-lo" type="range" min="0.5" max="2.5" step="0.1" value="${blur}" aria-label="Coverage blur"></div>
       <span class="hi-year-range-val">${blur.toFixed(1)}x</span>`;
     host.appendChild(box);
-    box.querySelector("input").addEventListener("input", (e) => { setBlur(e.target.value); });
+    mustFind(box, "input").addEventListener("input", (e) => { setBlur(e.target.value); });
   }
   document.addEventListener("sunny-layers-ready", mountUi);
   setTimeout(mountUi, 400);

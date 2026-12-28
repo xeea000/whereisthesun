@@ -78,7 +78,7 @@
       for (var d = 0; d < (r.files[k].shards || 0); d++) urls.push(b + ".d" + d + ".json?h=" + ix.built);
     });
     (ix.shared || []).forEach((s) => { urls.push(s.url); });
-    var prog = row.querySelector(".off-prog");
+    var prog = mustFind(row, ".off-prog");
     var go = withMap ? tileTemplate().then((t) => {
       urls.push("https://tiles.openfreemap.org/planet");
       plan.tiles.forEach((p) => { urls.push(t.replace("{z}", p[0]).replace("{x}", p[1]).replace("{y}", p[2])); });
@@ -124,9 +124,9 @@
     });
   }
   function render(ix) {
-    var list = box.querySelector(".off-list");
+    var list = mustFind(box, ".off-list");
     list.textContent = "";
-    var withMap = box.querySelector(".off-map input").checked;
+    var withMap = mustFind(box, ".off-map input").checked;
     ix.regions.forEach((r) => {
       var s = savedInfo(r.id);
       var row = el("div", "off-row");
@@ -151,7 +151,7 @@
       <label class="off-map"><input type="checkbox"> Also save the map (OpenFreeMap vector map, zoomed-out levels)</label>
       <div class="off-list"></div><p class="off-tip">Map data \u00a9 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>,
       <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a>. Built ${ix.built}.</p>`;
-    box.querySelector(".off-map input").addEventListener("change", () => { render(ix); });
+    mustFind(box, ".off-map input").addEventListener("change", () => { render(ix); });
     panel.insertBefore(box, document.getElementById("lp-tab"));
     render(ix);
   }

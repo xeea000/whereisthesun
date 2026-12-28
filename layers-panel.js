@@ -25,15 +25,15 @@
     box.innerHTML = html`<b>${d.name}</b><small>Type the password to show this layer.</small><input type="password" autocomplete="off" aria-label="Password">
       <span class="lp-lock-err" hidden>Wrong password</span><span class="lp-lock-btns"><button type="button" class="lp-lock-no">Cancel</button><button type="submit">Unlock</button></span>`;
     bg.appendChild(box); document.body.appendChild(bg);
-    var inp = box.querySelector("input"), close = (ok) => { bg.remove(); done(ok); };
-    box.querySelector(".lp-lock-no").addEventListener("click", () => { close(false); });
+    var inp = mustFind(box, "input"), close = (ok) => { bg.remove(); done(ok); };
+    mustFind(box, ".lp-lock-no").addEventListener("click", () => { close(false); });
     bg.addEventListener("click", (ev) => { if (ev.target === bg) close(false); });
     box.addEventListener("submit", (ev) => {
       ev.preventDefault();
       if (inp.value.trim().toLowerCase() === String(d.lock).toLowerCase()) {
         try { localStorage.setItem("sunny-unlock-" + d.id, "1"); } catch (e) {}
         close(true);
-      } else { box.querySelector(".lp-lock-err").hidden = false; inp.value = ""; inp.focus(); }
+      } else { mustFind(box, ".lp-lock-err").hidden = false; inp.value = ""; inp.focus(); }
     });
     setTimeout(() => { inp.focus(); }, 30);
   }
@@ -288,7 +288,7 @@
     return box;
   }
   function build() {
-    var body = panel.querySelector(".lp-body");
+    var body = mustFind(panel, ".lp-body");
     body.textContent = "";
     rows = {};
     var where = (d) => { return (PLACE[d.id] || d.group || "").split("/"); };
@@ -344,8 +344,8 @@
     msRow.innerHTML = '<span class="lp-msize-h">Marker size</span>' +
       '<input type="range" min="0.5" max="3" step="0.25" aria-label="Marker size">' +
       '<span class="lp-msize-v">1\u00d7</span>';
-    var msInp = msRow.querySelector("input");
-    var msLab = msRow.querySelector(".lp-msize-v");
+    var msInp = mustFind(msRow, "input");
+    var msLab = mustFind(msRow, ".lp-msize-v");
     var syncMs = (v) => {
       msInp.value = String(v);
       msLab.textContent = v + "\u00d7";
@@ -362,8 +362,8 @@
     brRow.innerHTML = '<span class="lp-msize-h">Map brightness</span>' +
       '<input type="range" min="0.3" max="1.2" step="0.05" aria-label="Map brightness">' +
       '<span class="lp-msize-v">1.0</span>';
-    var brInp = brRow.querySelector("input");
-    var brLab = brRow.querySelector(".lp-msize-v");
+    var brInp = mustFind(brRow, "input");
+    var brLab = mustFind(brRow, ".lp-msize-v");
     var syncBr = (v) => {
       brInp.value = String(v);
       brLab.textContent = (Math.round(+v * 100) / 100).toFixed(2);
@@ -378,7 +378,7 @@
     /* opt225: Relative sizing under Marker size / brightness (sticky; do not replace msRow/brRow) */
     var relRow = el("label", "lp-relsize");
     relRow.innerHTML = '<input type="checkbox" aria-label="Relative sizing"> <span>Relative sizing</span>';
-    var relInp = relRow.querySelector("input");
+    var relInp = mustFind(relRow, "input");
     var MAG = window.SunnyKit && window.SunnyKit.magnitude;
     if (MAG) {
       relInp.checked = !!MAG.getRelative();

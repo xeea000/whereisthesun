@@ -256,7 +256,7 @@
     var l = document.createElement("label");
     l.className = cls;
     l.innerHTML = '<input type="checkbox"> Detailed beach icons';
-    var cb = l.querySelector("input");
+    var cb = mustFind(l, "input");
     cb.checked = mode !== "simple";
     cb.addEventListener("change", () => {
       setMode(cb.checked ? "advanced" : "simple");
@@ -271,8 +271,8 @@
     wrap.innerHTML = '<span class="lp-bscale-h">Beach icon size</span>' +
       '<input type="range" min="0.5" max="3" step="0.25" aria-label="Beach icon size">' +
       '<span class="lp-bscale-v">1\u00d7</span>';
-    var inp = wrap.querySelector("input");
-    var lab = wrap.querySelector(".lp-bscale-v");
+    var inp = mustFind(wrap, "input");
+    var lab = mustFind(wrap, ".lp-bscale-v");
     inp.value = String(scale);
     lab.textContent = scale + "\u00d7";
     inp.addEventListener("input", () => { setScale(inp.value); });

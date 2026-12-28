@@ -75,8 +75,8 @@
       <div class="hi-year-hint">Documented reentries &amp; breakups. Rings = approximate published debris/recovery scales.</div>`;
     host.appendChild(box);
     var onSlide = () => {
-      var loEl = box.querySelector(".hi-year-lo");
-      var hiEl = box.querySelector(".hi-year-hi");
+      var loEl = mustFind(box, ".hi-year-lo");
+      var hiEl = mustFind(box, ".hi-year-hi");
       var lo = +loEl.value, hi = +hiEl.value;
       if (lo > hi) {
         if (document.activeElement === loEl) hi = lo;
@@ -84,8 +84,8 @@
       }
       setYearRange(lo, hi);
     };
-    box.querySelector(".hi-year-lo").addEventListener("input", onSlide);
-    box.querySelector(".hi-year-hi").addEventListener("input", onSlide);
+    mustFind(box, ".hi-year-lo").addEventListener("input", onSlide);
+    mustFind(box, ".hi-year-hi").addEventListener("input", onSlide);
     syncYearUi();
   }
   function circleRing(lon, lat, radiusKm) {

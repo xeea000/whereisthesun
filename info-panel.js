@@ -70,7 +70,7 @@
     if (!pop || document.getElementById("toggle-tap-pin")) return;
     var row = el("div", "set-row");
     row.innerHTML = html`<label class="sun-opt"><input id="toggle-tap-pin" type="checkbox"> Pin where I tap</label>`;
-    var cb = row.querySelector("input");
+    var cb = mustFind(row, "input");
     cb.checked = pinOn;
     cb.addEventListener("change", () => {
       pinOn = cb.checked;
@@ -132,15 +132,15 @@
       <button type="button" class="pk-more">More \u203a</button><button type="button" class="pk-x" aria-label="Close">\u00d7</button></div>`;
     var ring = tmp.querySelector(".bx-ring"), h2 = tmp.querySelector("h2");
     peek.classList.toggle("pk-tall", !!ring);
-    var pkBody = peek.querySelector(".pk-body");
+    var pkBody = mustFind(peek, ".pk-body");
     if (ring) { pkBody.textContent = ""; if (h2) pkBody.appendChild(h2); pkBody.appendChild(ring); }
     else while (tmp.firstChild) pkBody.appendChild(tmp.firstChild);
     pkBody.insertBefore(frag(coordHtml()), pkBody.firstChild);
-    if (src) peek.querySelector(".pk-src").appendChild(src);
-    if (live.length > 1) peek.querySelector(".pk-more").textContent = "More (+" + (live.length - 1) + ") \u203a";
+    if (src) mustFind(peek, ".pk-src").appendChild(src);
+    if (live.length > 1) mustFind(peek, ".pk-more").textContent = "More (+" + (live.length - 1) + ") \u203a";
     peek.querySelectorAll("a:not([href^=\"tel:\"])").forEach((a) => { a.target = "_blank"; a.rel = "noopener noreferrer"; });
-    peek.querySelector(".pk-more").addEventListener("click", () => { setOpen(true); });
-    var px = peek.querySelector(".pk-x");
+    mustFind(peek, ".pk-more").addEventListener("click", () => { setOpen(true); });
+    var px = mustFind(peek, ".pk-x");
     px.addEventListener("pointerdown", (e) => { e.stopPropagation(); });
     px.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); cards.slice().forEach((c) => { c.p.remove(); }); });
     peek.hidden = false;
