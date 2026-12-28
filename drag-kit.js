@@ -12,9 +12,10 @@
 (() => {
   "use strict";
   var MOVE = 6, PAD = 6;
-  var SS = window.sessionStorage;
-  var get = (k) => { try { return JSON.parse(SS.getItem("sunny-drag-" + k) || "null"); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError", "SyntaxError"]); return null; } };
-  var put = (k, v) => { try { SS.setItem("sunny-drag-" + k, JSON.stringify(v)); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); } };
+  var SS = null;
+  try { SS = window.sessionStorage; } catch (eSS) { keepFailure(eSS, ["SecurityError"]); }
+  var get = (k) => { try { return JSON.parse((SS ? SS.getItem("sunny-drag-" + k) : null) || "null"); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError", "SyntaxError"]); return null; } };
+  var put = (k, v) => { try { if (SS) SS.setItem("sunny-drag-" + k, JSON.stringify(v)); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); } };
   var view = () => {
     var v = window.visualViewport;
     return v ? { x: v.offsetLeft, y: v.offsetTop, w: v.width, h: v.height } : { x: 0, y: 0, w: window.innerWidth, h: window.innerHeight };
@@ -179,13 +180,14 @@
     });
   }
   /* tab nudge: plain state + one self-rescheduling timer, only while a panel is open and the page visible */
-  var LS = window.localStorage;
-  var learned = (() => { try { return LS.getItem(LEARN) === "1"; } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); return false; } })();
+  var LS = null;
+  try { LS = window.localStorage; } catch (eLS) { keepFailure(eLS, ["SecurityError"]); }
+  var learned = (() => { try { return !!LS && LS.getItem(LEARN) === "1"; } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); return false; } })();
   var nz = { lastNudge: -Infinity, seen: {}, busy: {}, timer: 0 };
   function learn() {
     learned = true; clearTimeout(nz.timer); nz.timer = 0;
     document.querySelectorAll(".sk-nudge").forEach((t) => { t.classList.remove("sk-nudge"); });
-    try { LS.setItem(LEARN, "1"); } catch (e) { keepFailure(e); }
+    try { if (LS) LS.setItem(LEARN, "1"); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
   }
   if (!learned && ["lp", "ip"].some((k) => { var v = get(k); return v && v.w; })) learn(); /* a saved width means they already did it */
   var reduced = () => { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); };
@@ -234,6 +236,6 @@
   window.SunnyDrag = { placeCard: placeCard, grips: grips,
     nudge: { due: (t) => { var x = due(t); return x ? x.id : null; }, tick: tick, engaged: engaged, learned: () => learned, learn: learn,
       timerLive: () => !!nz.timer, schedule: schedule, state: nz }, hasCardPos: () => !!cardPos, applyPanels: applyAll,
-    reset: () => { cardPos = null; ["card", "lp", "ip"].forEach((k) => { try { SS.removeItem("sunny-drag-" + k); } catch (e) { keepFailure(e); } });
+    reset: () => { cardPos = null; ["card", "lp", "ip"].forEach((k) => { try { if (SS) SS.removeItem("sunny-drag-" + k); } catch (e) { keepFailure(e, ["SecurityError"]); } });
       document.querySelectorAll(".lp-panel, .ip-panel").forEach((p) => { p.style.width = p.style.maxWidth = p.style.top = p.style.bottom = ""; }); } };
 })();

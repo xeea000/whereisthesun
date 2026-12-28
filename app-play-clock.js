@@ -268,7 +268,7 @@
           map.jumpTo({ center: [Number(ov.lon), Number(ov.lat)], zoom: Number(ov.zoom) });
         }
       }
-    } catch (e4) { keepFailure(e4); }
+    } catch (e4) { keepFailure(e4, ["QuotaExceededError", "SecurityError", "SyntaxError"]); }
   }
   function saveLastLocate(lat, lon) {
     try {

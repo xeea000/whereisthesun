@@ -521,7 +521,7 @@ function sunnyStep01() {
         cloudOpacity = opN / 100;
       }
     }
-  } catch (eOp) { keepFailure(eOp); }
+  } catch (eOp) { keepFailure(eOp, ["QuotaExceededError", "SecurityError"]); }
   try {
     savedLabels = localStorage.getItem(LABELS_KEY);
     if (toggleMap && (savedLabels === "1" || savedLabels === "0")) {
@@ -551,7 +551,7 @@ function sunnyStep01() {
     } else if (savedNone === "0") {
       overlayNone = false;
     }
-  } catch (eRadar) { keepFailure(eRadar); }
+  } catch (eRadar) { keepFailure(eRadar, ["QuotaExceededError", "SecurityError"]); }
   windOn = false; /* opt53: default off -- light boot */
   try {
     savedWind = localStorage.getItem(WIND_KEY);
@@ -634,7 +634,7 @@ function sunnyStep01() {
         bootZoom = Number(ov.zoom);
       }
     }
-  } catch (eViewBoot) { keepFailure(eViewBoot); }
+  } catch (eViewBoot) { keepFailure(eViewBoot, ["QuotaExceededError", "SecurityError", "SyntaxError"]); }
   var B = (u) => { return window.SunnyBaseUrl ? window.SunnyBaseUrl(u) : u; };
   map = new maplibregl.Map({
     container: "map",

@@ -533,6 +533,7 @@ function sunnyStep14() {
     if (typeof navigator !== "undefined" && navigator.serviceWorker) {
       try {
         navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then((reg) => {
+          if (!reg) return;
           try { reg.update(); } catch (eUp) { keepFailure(eUp); }
         }).catch((e) => { keepFailure(e); });
       } catch (eSw) { keepFailure(eSw); }

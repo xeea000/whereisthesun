@@ -17,7 +17,8 @@
   /* opt98: a red map pin marks the tapped spot while its card is open; the card shows the same pin and coordinates. */
   var PIN = html`<svg class="tp-svg" viewBox="0 0 24 34" aria-hidden="true"><path d="M12 1C6 1 1.5 5.5 1.5 11.3 1.5 19 12 33 12 33S22.5 19 22.5 11.3C22.5 5.5 18 1 12 1z" fill="#ea4335" stroke="#a50e0e" stroke-width="1.2"/><circle cx="12" cy="11.5" r="4" fill="#7a0b0b"/></svg>`;
   var PIN_KEY = "sunny-tap-pin";
-  var pinOn = localStorage.getItem(PIN_KEY) !== "0";
+  var pinOn = true;
+  try { pinOn = localStorage.getItem(PIN_KEY) !== "0"; } catch (ePin) { keepFailure(ePin, ["SecurityError"]); }
   var pin = null;
   function where() {
     var c = cards.filter((x) => { return x.html && (x.p._sLL || x.p._lngLat); })[0];

@@ -18,7 +18,7 @@
     ids.forEach((id) => {
       var l = map.getLayer(id);
       shape = shapeOf(l.type);
-      KEYS.filter((k) => { return k.indexOf(l.type === "symbol" ? "icon" : l.type + "-") === 0; }).forEach((k) => {
+      KEYS.filter((k) => { return k.split("-")[0] === (l.type === "symbol" ? "icon" : l.type) && (l.type !== "fill" || k === "fill-color"); }).forEach((k) => {
         try { var v = map.getPaintProperty(id, k); if (v) colours(v, cs); } catch (e) { keepFailure(e); }
       });
     });

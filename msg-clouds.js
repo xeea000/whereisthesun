@@ -45,11 +45,11 @@
     var before = beforeId(map);
     if (!map.getSource(ID)) {
       slot = t;
-      map.addSource(ID, K.overzoom({ type: "raster", tiles: [url(t)], bounds: BOUNDS, tileSize: 256, attribution: "Meteosat clouds: EUMETSAT EUMETView" }, 6));
+      map.addSource(ID, window.SunnyKit.overzoom({ type: "raster", tiles: [url(t)], bounds: BOUNDS, tileSize: 256, attribution: "Meteosat clouds: EUMETSAT EUMETView" }, 6));
     } else if (t !== slot && Date.now() - Date.parse(slot) > 3600000 /* each slot lags 30 min; refresh hourly */) {
       slot = t; var s = map.getSource(ID); if (s.setTiles) s.setTiles([url(t)]);
     }
-    if (!map.getLayer(ID)) { map.addLayer({ id: ID, type: "raster", source: ID, paint: { "raster-fade-duration": 300 } }, before); K.uncapped(map, [ID]); }
+    if (!map.getLayer(ID)) { map.addLayer({ id: ID, type: "raster", source: ID, paint: { "raster-fade-duration": 300 } }, before); window.SunnyKit.uncapped(map, [ID]); }
     else if (!below(map)) { try { map.moveLayer(ID, before); } catch (e) { keepFailure(e); } }
     if (map.getLayoutProperty(ID, "visibility") !== paint.vis) map.setLayoutProperty(ID, "visibility", paint.vis);
     if (JSON.stringify(map.getPaintProperty(ID, "raster-opacity")) !== JSON.stringify(paint.op)) map.setPaintProperty(ID, "raster-opacity", paint.op);

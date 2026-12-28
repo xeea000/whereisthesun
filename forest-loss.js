@@ -373,6 +373,7 @@
   function packUrl(mode) {
     return PROTO_PACK + "://v/{z}/{x}/{y}?mode=" + mode + "&y0=" + yearMin + "&y1=" + yearMax;
   }
+  var protoReady = false;
   function ensureProtocol() {
     if (protoReady || !maplibregl.addProtocol) return;
     maplibregl.addProtocol(PROTO_PACK, (req, abort) => {
