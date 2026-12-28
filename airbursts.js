@@ -24,7 +24,7 @@
     hi = Math.max(Y0, Math.min(Y1, hi | 0));
     if (lo > hi) { var t = lo; lo = hi; hi = t; }
     yearMin = lo; yearMax = hi;
-    try { localStorage.setItem("sunny-air-year", yearMin + "," + yearMax); } catch (e) {}
+    try { localStorage.setItem("sunny-air-year", yearMin + "," + yearMax); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
     syncYearUi();
     if (!silent && pMap && pMap.getLayer(DOT)) {
       pMap.setFilter(DOT, ["all", ["==", ["geometry-type"], "Point"], yearFilter()]);
@@ -38,7 +38,7 @@
         var p = v.split(",");
         if (p.length === 2) setYearRange(+p[0], +p[1], true);
       }
-    } catch (e) {}
+    } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
   }
   function syncYearUi() {
     var box = document.querySelector(".air-year-range");

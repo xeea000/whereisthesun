@@ -34,7 +34,7 @@
     var l = txt.split(/\r?\n/).map((s) => { return s.trimEnd(); }).filter(Boolean), out = [];
     for (var i = 0; i + 2 < l.length; i += 3) {
       if (!l[i + 2] || l[i + 1][0] !== "1" || l[i + 2][0] !== "2") continue;
-      try { out.push({ name: l[i].trim(), id: +l[i + 1].slice(2, 7), rec: window.satellite.twoline2satrec(l[i + 1], l[i + 2]) }); } catch (e) {}
+      try { out.push({ name: l[i].trim(), id: +l[i + 1].slice(2, 7), rec: window.satellite.twoline2satrec(l[i + 1], l[i + 2]) }); } catch (e) { keepFailure(e); }
     }
     return out;
   }
@@ -168,7 +168,7 @@
       }
       /* opt220: no subset group on -> hide shared layers */
       K.vis(map, ["sat-trk", "sat-dot", "sat-star"], GROUPS.some((g) => { return gOn(g); }));
-    } catch (e) {}
+    } catch (e) { keepFailure(e); }
   }
   /* a white star drawn once as an SDF icon, so its colour follows the brightness ramp */
   function starImg() {

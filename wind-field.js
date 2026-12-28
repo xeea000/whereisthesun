@@ -58,7 +58,7 @@
     }
   }
   function toStore(k, t) {
-    try { localStorage.setItem(STORE + k, JSON.stringify(t)); } catch (eW) {}
+    try { localStorage.setItem(STORE + k, JSON.stringify(t)); } catch (eW) { keepFailure(eW, ["QuotaExceededError", "SecurityError"]); }
   }
   function readJson(res) {
     if (!res.ok) throw new Error("wind " + res.status);

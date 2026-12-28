@@ -180,7 +180,7 @@
     if (!map._sunnySpots) { map._sunnySpots = true; map.on("moveend", () => { syncSpots(map); }); }
     ORDER.forEach((t, i) => {
       if (map.getLayer(ids[i])) return;
-      try { map.addLayer(spec(t, vis || "none"), before && map.getLayer(before) ? before : undefined); } catch (e) {}
+      try { map.addLayer(spec(t, vis || "none"), before && map.getLayer(before) ? before : undefined); } catch (e) { keepFailure(e); }
     });
     hook();
   }
@@ -190,19 +190,19 @@
     ORDER.forEach((t, i) => {
       if (!map.getLayer(ids[i])) return;
       var p = paintOf(t);
-      Object.keys(p).forEach((k) => { try { map.setPaintProperty(ids[i], k, p[k]); } catch (e) {} });
+      Object.keys(p).forEach((k) => { try { map.setPaintProperty(ids[i], k, p[k]); } catch (e) { keepFailure(e); } });
     });
     var r = pal();
     if (map.getLayer("ov-road-name")) {
       try {
         map.setPaintProperty("ov-road-name", "text-color", colourOf("street", mode));
         map.setPaintProperty("ov-road-name", "text-halo-color", r.halo);
-      } catch (e) {}
+      } catch (e) { keepFailure(e); }
     }
-    if (map.getLayer("ov-road")) try { map.setPaintProperty("ov-road", "line-color", r.roadLine); } catch (e) {}
+    if (map.getLayer("ov-road")) try { map.setPaintProperty("ov-road", "line-color", r.roadLine); } catch (e) { keepFailure(e); }
     var dim = VECTOR[mode] ? ROAD_DIM : 1;
     ["ov-road", "ov-road-casing"].forEach((id) => {
-      if (map.getLayer(id)) try { map.setPaintProperty(id, "line-opacity", dim); } catch (e) {}
+      if (map.getLayer(id)) try { map.setPaintProperty(id, "line-opacity", dim); } catch (e) { keepFailure(e); }
     });
   }
   function theme(map, m) {

@@ -29,7 +29,7 @@ var swGateOpen, swGateUrl, cloudTweenSource;
       }
       img.onload = () => { finish(true); };
       img.onerror = () => { finish(false); };
-      try { img.crossOrigin = "anonymous"; } catch (e1) {}
+      try { img.crossOrigin = "anonymous"; } catch (e1) { keepFailure(e1); }
       img.src = url;
       setTimeout(() => {
         if (!settled) finish(img.naturalWidth > 0);
@@ -74,9 +74,9 @@ var swGateOpen, swGateUrl, cloudTweenSource;
         if (!rec || !rec.ok) return;
         try {
           if (playAnimating || playCanvasSession) paintContinuousClouds();
-        } catch (eP) {}
+        } catch (eP) { keepFailure(eP); }
       });
-    } catch (eKick) {}
+    } catch (eKick) { keepFailure(eKick); }
   }
   function ensurePlayLayer() {
     var layer = document.getElementById("cloud-play-layer");
@@ -93,7 +93,7 @@ var swGateOpen, swGateUrl, cloudTweenSource;
         layer.style.zIndex = "2";
         layer.style.pointerEvents = "none";
       }
-    } catch (ePl) {}
+    } catch (ePl) { keepFailure(ePl); }
     ensureMotionCanvas(layer);
     return layer;
   }
@@ -122,14 +122,14 @@ var swGateOpen, swGateUrl, cloudTweenSource;
       for (i = 0; i < idsHide.length; i++) {
         id = idsHide[i];
         if (!m.getLayer(id)) continue;
-        try { m.setLayoutProperty(id, "visibility", "none"); } catch (eV) {}
+        try { m.setLayoutProperty(id, "visibility", "none"); } catch (eV) { keepFailure(eV); }
         if (id === GIBS_LAYER) applyCloudPaint(GIBS_LAYER, 0);
       }
       return;
     }
     /* opt26/opt27: only restore GIBS here -- never force-show iem (hires via applyHires) */
     if (m.getLayer(GIBS_LAYER)) {
-      try { m.setLayoutProperty(GIBS_LAYER, "visibility", "visible"); } catch (eG) {}
+      try { m.setLayoutProperty(GIBS_LAYER, "visibility", "visible"); } catch (eG) { keepFailure(eG); }
       applyCloudPaint(GIBS_LAYER, gibsEffectiveOpacity());
     }
     /* msg-clouds.js mirrors gibs on its timer; show it again when clouds are on */
@@ -137,7 +137,7 @@ var swGateOpen, swGateUrl, cloudTweenSource;
       try {
         var vis = m.getLayoutProperty(GIBS_LAYER, "visibility") || "visible";
         m.setLayoutProperty("msg-clouds", "visibility", vis);
-      } catch (eM) {}
+      } catch (eM) { keepFailure(eM); }
     }
   }
   function showPlayOverlay() {
@@ -155,10 +155,10 @@ var swGateOpen, swGateUrl, cloudTweenSource;
     if (!layer) return;
     layer.classList.remove("is-active");
     layer.classList.remove("is-map-locked");
-    try { layer.style.opacity = ""; } catch (eOpReset) {}
+    try { layer.style.opacity = ""; } catch (eOpReset) { keepFailure(eOpReset); }
     layer.hidden = true;
     layer.setAttribute("aria-hidden", "true");
-    try { hideMotionCanvas(); } catch (eHM) {}
+    try { hideMotionCanvas(); } catch (eHM) { keepFailure(eHM); }
     var imgs = layer.querySelectorAll("img");
     var i;
     for (i = 0; i < imgs.length; i++) {
@@ -177,7 +177,7 @@ var swGateOpen, swGateUrl, cloudTweenSource;
         setStatus("");
         cachingFramesHint = false;
       }
-    } catch (eSt) {}
+    } catch (eSt) { keepFailure(eSt); }
   }
   function clearPlayFrameHints() {
     if (blendingHintTimer) {
@@ -246,7 +246,7 @@ var swGateOpen, swGateUrl, cloudTweenSource;
       }, before);
     } else {
       applyCloudPaint(GIBS_LAYER, gibsEffectiveOpacity());
-      try { m.moveLayer(GIBS_LAYER, before); } catch (eOrd) {}
+      try { m.moveLayer(GIBS_LAYER, before); } catch (eOrd) { keepFailure(eOrd); }
     }
     lastGibsUrl = url;
     lastGibsHostLayer = gibsHostLayerKey(url);
@@ -301,12 +301,12 @@ var swGateOpen, swGateUrl, cloudTweenSource;
           applyCloudPaint(GIBS_LAYER, gibsEffectiveOpacity());
           return true;
         }
-      } catch (eCur) {}
+      } catch (eCur) { keepFailure(eCur); }
       /* NEVER clearTiles on the visible source -- accept brief stale tiles. */
       src.setTiles([url]);
       lastGibsUrl = url;
       applyCloudPaint(GIBS_LAYER, gibsEffectiveOpacity());
-      try { m.triggerRepaint(); } catch (eRep) {}
+      try { m.triggerRepaint(); } catch (eRep) { keepFailure(eRep); }
       return true;
     }
     try {
@@ -334,7 +334,7 @@ var swGateOpen, swGateUrl, cloudTweenSource;
     if (!m || tabHidden) return Promise.resolve(false);
     /* opt203: Clouds off -- keep prior source if any, but do not fetch GIBS tiles */
     if (overlayNone) {
-      try { setMapLibreCloudsHidden(true); } catch (eHide) {}
+      try { setMapLibreCloudsHidden(true); } catch (eHide) { keepFailure(eHide); }
       return Promise.resolve(true);
     }
     if (!cloudSourcesReady || !m.getSource(GIBS_SRC)) {
@@ -351,7 +351,7 @@ var swGateOpen, swGateUrl, cloudTweenSource;
     try {
       m.setPaintProperty(GIBS_LAYER, "raster-fade-duration", HI_RES_FADE_MS);
       m.setPaintProperty(GIBS_LAYER, "raster-opacity", overlayNone ? 0 : targetOp);
-    } catch (eFd) {}
+    } catch (eFd) { keepFailure(eFd); }
     setStaticGibsTiles(url);
     restackCloudRasters();
     return Promise.resolve(true);
@@ -371,9 +371,9 @@ var swGateOpen, swGateUrl, cloudTweenSource;
         playCorsOk = !!ok;
         if (!ok) {
           playUseOpenMeteo = true;
-          try { console.warn("GIBS WMS image load failed; Play falls back to Open-Meteo cloud grid.", (note == null ? "" : note)); } catch (eW) {}
+          try { console.warn("GIBS WMS image load failed; Play falls back to Open-Meteo cloud grid.", (note == null ? "" : note)); } catch (eW) { keepFailure(eW); }
         } else {
-          try { console.info("GIBS WMS Play frames OK (opt8 smooth image overlay)"); } catch (eI) {}
+          try { console.info("GIBS WMS Play frames OK (opt8 smooth image overlay)"); } catch (eI) { keepFailure(eI); }
         }
         resolve(playCorsOk);
       }
@@ -383,7 +383,7 @@ var swGateOpen, swGateUrl, cloudTweenSource;
         var img2 = new Image();
         img2.onload = () => { finish(true); };
         img2.onerror = () => { finish(false, "onerror"); };
-        try { img2.crossOrigin = "anonymous"; } catch (eC) {}
+        try { img2.crossOrigin = "anonymous"; } catch (eC) { keepFailure(eC); }
         img2.src = url + "&_corsprobe2=" + Date.now();
       };
       img.src = url + "&_corsprobe=" + Date.now();
@@ -431,7 +431,7 @@ var swGateOpen, swGateUrl, cloudTweenSource;
         }
         finish(false);
       };
-      try { img.crossOrigin = "anonymous"; } catch (e1) {}
+      try { img.crossOrigin = "anonymous"; } catch (e1) { keepFailure(e1); }
       if (window.SunnyLightClouds.handles(url)) {
         /* opt88 Light clouds: draw this frame from Open-Meteo cloud cover instead */
         window.SunnyLightClouds.frameUrl(url).then((du) => {
@@ -449,21 +449,21 @@ var swGateOpen, swGateUrl, cloudTweenSource;
   }
   function cancelPlayFadeRafOnly() {
     if (playFadeRaf) {
-      try { cancelAnimationFrame(playFadeRaf); } catch (eC) {}
+      try { cancelAnimationFrame(playFadeRaf); } catch (eC) { keepFailure(eC); }
       playFadeRaf = 0;
     }
     playMotionActive = false;
-    try { clearPlayFrameHints(); } catch (eHint) {}
+    try { clearPlayFrameHints(); } catch (eHint) { keepFailure(eHint); }
     /* opt37: drop leftover blur if a fade was aborted (hoisted clearPlayBufFilter) */
     try {
       clearPlayBufFilter(playBufEl("a"));
       clearPlayBufFilter(playBufEl("b"));
-    } catch (eClr) {}
+    } catch (eClr) { keepFailure(eClr); }
   }
   function cancelPlayFade() {
     /* Hard cancel -- hides canvas (exit/gesture/scrub). */
     cancelPlayFadeRafOnly();
-    try { hideMotionCanvas(); } catch (eMot) {}
+    try { hideMotionCanvas(); } catch (eMot) { keepFailure(eMot); }
     playCanvasSession = false;
   }
   function cancelPlayFadeKeepCanvas() {
@@ -472,7 +472,7 @@ var swGateOpen, swGateUrl, cloudTweenSource;
   }
   function clearPlayBufFilter(el) {
     if (!el || !el.style) return;
-    try { el.style.filter = ""; } catch (eF) {}
+    try { el.style.filter = ""; } catch (eF) { keepFailure(eF); }
   }
   /* --- opt41/opt42 motion lerp (optical flow warp + pixel blend) --- */
   /* opt59: size Play canvases to the element's CSS box x DPR (sane cap) -- never flow res */
@@ -501,7 +501,7 @@ var swGateOpen, swGateUrl, cloudTweenSource;
     var c = document.querySelector("#cloud-play-layer .cloud-play-motion");
     if (c) {
       c.classList.remove("is-on");
-      try { c.style.opacity = "0"; } catch (eH) {}
+      try { c.style.opacity = "0"; } catch (eH) { keepFailure(eH); }
     }
     setPlayMotionAttr(false);
     playCanvasSession = false;
@@ -517,7 +517,7 @@ var swGateOpen, swGateUrl, cloudTweenSource;
       try { ctx = c.getContext("2d"); } catch (e2) { ctx = null; }
     }
     if (ctx) {
-      try { ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; } catch (eS) {}
+      try { ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; } catch (eS) { keepFailure(eS); }
     }
     return ctx;
   }
@@ -543,7 +543,7 @@ var swGateOpen, swGateUrl, cloudTweenSource;
           var hiMeta = gibsWmsHiResMeta(iso, sunnyApp_origin ? sunnyApp_origin.lon : null);
           var hiRec = playHiResLruGet(hiMeta.key);
           if (hiRec && hiRec.ok && hiRec.url) rec = hiRec;
-        } catch (eHiSettle) {}
+        } catch (eHiSettle) { keepFailure(eHiSettle); }
         if (rec && rec.url && front) {
           if (front.src !== rec.url) front.src = rec.url;
           front.style.opacity = String(targetOp);
@@ -565,7 +565,7 @@ var swGateOpen, swGateUrl, cloudTweenSource;
         other.classList.remove("is-front");
         other.classList.remove("is-incoming");
       }
-    } catch (eSet) {}
+    } catch (eSet) { keepFailure(eSet); }
     hideMotionCanvas();
   }
   /* opt60: shared engine glue. */
@@ -613,7 +613,7 @@ var swGateOpen, swGateUrl, cloudTweenSource;
           steer: steerState.last ? { u: steerState.last.u, v: steerState.last.v, at: steerState.key, err: steerState.err } : { err: steerState.err }
         };
       };
-    } catch (eD) {}
+    } catch (eD) { keepFailure(eD); }
   }
 function sunnyStep04() {
   /* opt78: on a first visit, satellite tiles wait (max 1.5 s) until the service worker
@@ -642,7 +642,7 @@ function sunnyStep04() {
     },
     kick: (i) => {
       kickLoadCloudIndex(i);
-      try { kickLoadHiResIndex(i); } catch (eK) {}
+      try { kickLoadHiResIndex(i); } catch (eK) { keepFailure(eK); }
     },
     pairKey: (i0, i1) => {
       var a = cachedPlayRec(i0), b = cachedPlayRec(i1);

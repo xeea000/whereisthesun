@@ -61,7 +61,7 @@ var radarTweenSource;
     function viewDone() {
       rec.loaded++;
       rec.done = true;
-      try { if (radarCanvasOn || playAnimating) paintContinuousRadar(); } catch (eP) {}
+      try { if (radarCanvasOn || playAnimating) paintContinuousRadar(); } catch (eP) { keepFailure(eP); }
     }
     function onViewError() {
       rec.failed++;
@@ -72,7 +72,7 @@ var radarTweenSource;
       var img = new Image();
       img.crossOrigin = "anonymous";
       img.onload = () => {
-        try { ctx.drawImage(img, 0, 0, cw, ch); if (window.SunnyRadarKey) window.SunnyRadarKey.keyCanvas(ctx, cw, ch); } catch (eD) {}
+        try { ctx.drawImage(img, 0, 0, cw, ch); if (window.SunnyRadarKey) window.SunnyRadarKey.keyCanvas(ctx, cw, ch); } catch (eD) { keepFailure(eD); }
         viewDone();
       };
       img.onerror = onViewError;
@@ -83,7 +83,7 @@ var radarTweenSource;
     if (!off) onPage();
     else {
       off.then((bmp) => {
-        try { ctx.drawImage(bmp, 0, 0); } catch (eD) {}
+        try { ctx.drawImage(bmp, 0, 0); } catch (eD) { keepFailure(eD); }
         if (bmp.close) bmp.close();
         viewDone();
       }, onPage);
@@ -145,7 +145,7 @@ var radarTweenSource;
     if (el.style.display !== "block") el.style.display = "block";
     if (!radarCanvasOn) {
       radarCanvasOn = true;
-      try { if (map.getLayer(RADAR_LAYER)) map.setLayoutProperty(RADAR_LAYER, "visibility", "none"); } catch (eV) {}
+      try { if (map.getLayer(RADAR_LAYER)) map.setLayoutProperty(RADAR_LAYER, "visibility", "none"); } catch (eV) { keepFailure(eV); }
     }
   }
   function hideRadarCanvas(restore) {
@@ -154,8 +154,8 @@ var radarTweenSource;
     if (!radarCanvasOn) return;
     radarCanvasOn = false;
     if (restore && radarOn() && radarPast.length && radarHost) {
-      try { applyRadarFrameAt(clampRadarIndex(Math.floor(playheadFrac + 1e-9)), { blend: false }); } catch (eA) {}
-      try { if (map.getLayer(RADAR_LAYER)) map.setLayoutProperty(RADAR_LAYER, "visibility", "visible"); } catch (eV) {}
+      try { applyRadarFrameAt(clampRadarIndex(Math.floor(playheadFrac + 1e-9)), { blend: false }); } catch (eA) { keepFailure(eA); }
+      try { if (map.getLayer(RADAR_LAYER)) map.setLayoutProperty(RADAR_LAYER, "visibility", "visible"); } catch (eV) { keepFailure(eV); }
     }
   }
   /* continuous radar playhead -> shared engine; false = caller falls back to MapLibre step */
@@ -238,7 +238,7 @@ var radarTweenSource;
       if (!(opts == null ? undefined : opts.quiet) && statusEl && radarOn()) {
         try {
           statusEl.textContent = "Radar unavailable right now.";
-        } catch (eSt) {}
+        } catch (eSt) { keepFailure(eSt); }
       }
       return false;
     }
@@ -253,7 +253,7 @@ var radarTweenSource;
     try {
       var vis = map.getLayoutProperty(layerId, "visibility");
       if (vis === "none") return 0;
-    } catch (eVis) {}
+    } catch (eVis) { keepFailure(eVis); }
     try {
       var v = Number(map.getPaintProperty(layerId, "raster-opacity"));
       return isFinite(v) ? v : 0;
@@ -263,7 +263,7 @@ var radarTweenSource;
   }
   function setLayerRasterOpacity(layerId, op) {
     if (!map || !map.getLayer(layerId)) return;
-    try { map.setPaintProperty(layerId, "raster-opacity", op); } catch (eSet) {}
+    try { map.setPaintProperty(layerId, "raster-opacity", op); } catch (eSet) { keepFailure(eSet); }
   }
   function playOverlayIsVisible() {
     var layer = document.getElementById("cloud-play-layer");
@@ -282,13 +282,13 @@ var radarTweenSource;
   function setPlayOverlayFade(op) {
     var layer = document.getElementById("cloud-play-layer");
     if (!layer) return;
-    try { layer.style.opacity = String(op); } catch (eFade) {}
+    try { layer.style.opacity = String(op); } catch (eFade) { keepFailure(eFade); }
   }
   function cancelOverlayXfade() {
     overlayXfadeGen += 1;
     overlayXfadeActive = false;
     if (overlayXfadeRaf) {
-      try { cancelAnimationFrame(overlayXfadeRaf); } catch (eC) {}
+      try { cancelAnimationFrame(overlayXfadeRaf); } catch (eC) { keepFailure(eC); }
       overlayXfadeRaf = 0;
     }
   }
@@ -300,10 +300,10 @@ var radarTweenSource;
     cancelPlayRaf();
     if (playTimer) { clearTimeout(playTimer); playTimer = null; }
     setPlayButtonPlaying(false);
-    try { cancelPlayFadeRafOnly(); } catch (eCf) {}
-    try { settleMotionToFront(); } catch (eSm) {}
-    try { cancelPlayTimelineWarm(); } catch (eTw) {}
-    try { forceClearPlayGesture("overlay-xfade"); } catch (eFg) {}
+    try { cancelPlayFadeRafOnly(); } catch (eCf) { keepFailure(eCf); }
+    try { settleMotionToFront(); } catch (eSm) { keepFailure(eSm); }
+    try { cancelPlayTimelineWarm(); } catch (eTw) { keepFailure(eTw); }
+    try { forceClearPlayGesture("overlay-xfade"); } catch (eFg) { keepFailure(eFg); }
     playMode = false;
     playHoldStaticUntilFirst = false;
   }
@@ -338,9 +338,9 @@ var radarTweenSource;
     var m = cloudTargetMap();
     if (!m) return;
     if (m.getLayer(GIBS_LAYER)) {
-      try { m.setLayoutProperty(GIBS_LAYER, "visibility", "visible"); } catch (eG) {}
-      try { m.setPaintProperty(GIBS_LAYER, "raster-opacity", startOp); } catch (eOp) {}
-      try { m.setPaintProperty(GIBS_LAYER, "raster-fade-duration", OVERLAY_XFADE_MS); } catch (eFd) {}
+      try { m.setLayoutProperty(GIBS_LAYER, "visibility", "visible"); } catch (eG) { keepFailure(eG); }
+      try { m.setPaintProperty(GIBS_LAYER, "raster-opacity", startOp); } catch (eOp) { keepFailure(eOp); }
+      try { m.setPaintProperty(GIBS_LAYER, "raster-fade-duration", OVERLAY_XFADE_MS); } catch (eFd) { keepFailure(eFd); }
     }
   }
   function runOverlayXfade(spec) {
@@ -392,18 +392,18 @@ var radarTweenSource;
     freezeCloudPlayVisual();
     setCloudSliderDisabled(true);
     setMapLibreCloudsHidden(true);
-    try { applyCloudSolidMode(); } catch (eSol) {}
-    try { hidePlayOverlay(); } catch (eHide) {}
+    try { applyCloudSolidMode(); } catch (eSol) { keepFailure(eSol); }
+    try { hidePlayOverlay(); } catch (eHide) { keepFailure(eHide); }
   }
   function unmuteCloudsAfterRadar() {
     restoreCloudOpacityValue();
     cloudOpacitySavedForRadar = null;
     setCloudSliderDisabled(false);
     setMapLibreCloudsHidden(false);
-    try { applyCloudOpacity(); } catch (eApp) {}
+    try { applyCloudOpacity(); } catch (eApp) { keepFailure(eApp); }
     try {
       if (!tabHidden && cloudTimes.length) setCloudFrame(cloudIndex);
-    } catch (eFrame) {}
+    } catch (eFrame) { keepFailure(eFrame); }
   }
   /* opt96: tapping the lit Clouds or Radar button again turns both off; remembered. */
   function setOverlayNone(on, silent, mode) {
@@ -411,19 +411,19 @@ var radarTweenSource;
       if (playAnimating) stopPlay();
       if (overlayMode === "radar") setOverlayMode("clouds", { force: true, silent: true, instant: true });
       overlayNone = true;
-      try { hideRadarCanvas(true); } catch (eH) {}
-      try { stopRadarRefresh(); } catch (eS) {}
+      try { hideRadarCanvas(true); } catch (eH) { keepFailure(eH); }
+      try { stopRadarRefresh(); } catch (eS) { keepFailure(eS); }
       setMapLibreCloudsHidden(true);
-      if (map && map.getLayer("iem-vis")) try { map.setLayoutProperty("iem-vis", "visibility", "none"); } catch (eI) {}
+      if (map && map.getLayer("iem-vis")) try { map.setLayoutProperty("iem-vis", "visibility", "none"); } catch (eI) { keepFailure(eI); }
       ["vis-fill-east", "vis-fill-west"].forEach((id) => {
-        if (map && map.getLayer(id)) try { map.setLayoutProperty(id, "visibility", "none"); } catch (eF) {}
+        if (map && map.getLayer(id)) try { map.setLayoutProperty(id, "visibility", "none"); } catch (eF) { keepFailure(eF); }
       });
       if (!silent) setStatus("Clouds and Radar off.");
     } else {
       overlayNone = false;
       setOverlayMode(mode || overlayMode, { force: true });
       setMapLibreCloudsHidden(false);
-      if (map && map.getLayer("iem-vis")) try { map.setLayoutProperty("iem-vis", "visibility", "visible"); } catch (eI) {}
+      if (map && map.getLayer("iem-vis")) try { map.setLayoutProperty("iem-vis", "visibility", "visible"); } catch (eI) { keepFailure(eI); }
     }
     saveSetting("sunny-overlay-none", on ? "1" : "0");
     syncOverlaySeg();
@@ -438,15 +438,15 @@ var radarTweenSource;
     /* opt58: capture wall-time BEFORE mode flip (GOES ISO vs RainViewer sec) */
     var keepMs = NaN;
     var keepLoopMs = NaN;
-    try { keepMs = currentPlayheadMs(); } catch (eKm) {}
-    try { keepLoopMs = loopStartInited ? loopStartMs() : NaN; } catch (eKl) {}
+    try { keepMs = currentPlayheadMs(); } catch (eKm) { keepFailure(eKm); }
+    try { keepLoopMs = loopStartInited ? loopStartMs() : NaN; } catch (eKl) { keepFailure(eKl); }
     /* Boot restore (force+silent) stays instant; user clicks crossfade. */
     var force = opts == null ? undefined : opts.force;
     var silent = opts == null ? undefined : opts.silent;
     var deferFetch = opts == null ? undefined : opts.deferFetch;
     var instant = !!(force && (silent || deferFetch)) || !!(opts == null ? undefined : opts.instant) || !map;
     if (mode !== prev) cancelOverlayXfade();
-    if (mode !== "radar") { try { hideRadarCanvas(true); } catch (eRcm) {} }
+    if (mode !== "radar") { try { hideRadarCanvas(true); } catch (eRcm) { keepFailure(eRcm); } }
     overlayMode = mode;
     timeTicksSig = "";
     syncOverlaySeg();
@@ -482,13 +482,13 @@ var radarTweenSource;
         var radarFrom = getLayerRasterOpacity(RADAR_LAYER);
         var playFrom = fadePlay ? getPlayOverlayFade() : 0;
         if (map && map.getLayer(RADAR_LAYER)) {
-          try { map.setLayoutProperty(RADAR_LAYER, "visibility", "visible"); } catch (eVisR) {}
+          try { map.setLayoutProperty(RADAR_LAYER, "visibility", "visible"); } catch (eVisR) { keepFailure(eVisR); }
         }
         try {
           if (map && map.getLayer(RADAR_LAYER)) {
             map.setPaintProperty(RADAR_LAYER, "raster-fade-duration", OVERLAY_XFADE_MS);
           }
-        } catch (eFdR) {}
+        } catch (eFdR) { keepFailure(eFdR); }
         runOverlayXfade({
           cloudFromG: cloudFromG,
           cloudFromI: cloudFromI,
@@ -525,8 +525,8 @@ var radarTweenSource;
         }
         if (cloudTimes.length && playheadFrac < loopStartFrac) playheadFrac = loopStartFrac;
         cloudIndex = clampIndex(Math.round(playheadFrac));
-        try { syncSliderUi(); } catch (eSu) {}
-        try { updatePlayheadLabel(); } catch (eUl) {}
+        try { syncSliderUi(); } catch (eSu) { keepFailure(eSu); }
+        try { updatePlayheadLabel(); } catch (eUl) { keepFailure(eUl); }
       }
       if (instant) {
         applyCloudPlayheadKeep();
@@ -535,7 +535,7 @@ var radarTweenSource;
       } else {
         var restore = restoreCloudOpacityValue();
         var targetG = Math.max(0, Math.min(1, restore / 100));
-        try { if (typeof gibsEffectiveOpacity === "function") targetG = gibsEffectiveOpacity(); } catch (eTg) {}
+        try { if (typeof gibsEffectiveOpacity === "function") targetG = gibsEffectiveOpacity(); } catch (eTg) { keepFailure(eTg); }
         var radarFromC = getLayerRasterOpacity(RADAR_LAYER);
         var cloudFromGc = getLayerRasterOpacity(GIBS_LAYER);
         var cloudFromIc = getLayerRasterOpacity("iem-vis");
@@ -548,7 +548,7 @@ var radarTweenSource;
           if (map && map.getLayer(RADAR_LAYER)) {
             map.setPaintProperty(RADAR_LAYER, "raster-fade-duration", OVERLAY_XFADE_MS);
           }
-        } catch (eFdC) {}
+        } catch (eFdC) { keepFailure(eFdC); }
         runOverlayXfade({
           cloudFromG: cloudFromGc,
           cloudFromI: cloudFromIc,
@@ -576,7 +576,7 @@ var radarTweenSource;
   }
   function cancelPlayRaf() {
     if (playRafId) {
-      try { cancelAnimationFrame(playRafId); } catch (eC) {}
+      try { cancelAnimationFrame(playRafId); } catch (eC) { keepFailure(eC); }
       playRafId = 0;
     }
     playRafLastMs = 0;

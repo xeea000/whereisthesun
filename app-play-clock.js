@@ -10,7 +10,7 @@
       if (!isoN) return;
       var metaN = gibsWmsFrameMeta(isoN, sunnyApp_origin ? sunnyApp_origin.lon : null);
       loadImageSrc(metaN.url, false, metaN.key);
-    } catch (eKick) {}
+    } catch (eKick) { keepFailure(eKick); }
   }
   function kickContinuousPrefetch() {
     if (radarOn() || playUseOpenMeteo || !cloudTimes.length) return;
@@ -21,12 +21,12 @@
     kickLoadCloudIndex(i1);
     kickLoadCloudIndex(i2);
     /* opt51: hi-res only floor/ceil (+1) -- never distant frames while playing */
-    try { kickLoadHiResIndex(i0); } catch (eH0) {}
-    try { kickLoadHiResIndex(i1); } catch (eH1) {}
-    try { kickLoadHiResIndex(i2); } catch (eH2) {}
+    try { kickLoadHiResIndex(i0); } catch (eH0) { keepFailure(eH0); }
+    try { kickLoadHiResIndex(i1); } catch (eH1) { keepFailure(eH1); }
+    try { kickLoadHiResIndex(i2); } catch (eH2) { keepFailure(eH2); }
     if (i0 === playPrefetchAt) return;
     playPrefetchAt = i0;
-    try { prefetchPlayIndices(i0); } catch (eP) {}
+    try { prefetchPlayIndices(i0); } catch (eP) { keepFailure(eP); }
   }
   function updatePlayheadLabel() {
     if (typeof radarOn === "function" && radarOn() && radarPast && radarPast.length) {
@@ -77,7 +77,7 @@
         if (!radarOn()) paintContinuousClouds();
         playTimelineWarmed = true;
         stopPlay();
-        try { setStatus("At latest \u2014 enable Loop or scrub back"); } catch (eEnd) {}
+        try { setStatus("At latest \u2014 enable Loop or scrub back"); } catch (eEnd) { keepFailure(eEnd); }
         return;
       }
     }
@@ -116,7 +116,7 @@
     var keepMs = currentPlayheadMs();
     var keepLoopMs = loopStartMs();
     HOURS_BACK = h;
-    try { localStorage.setItem(RANGE_KEY, String(h)); } catch (eH) {}
+    try { localStorage.setItem(RANGE_KEY, String(h)); } catch (eH) { keepFailure(eH, ["QuotaExceededError", "SecurityError"]); }
     syncRangeSeg();
     timeTicksSig = "";
     cloudTimes = buildCloudTimes();
@@ -142,7 +142,7 @@
     if (radarOn()) {
       if (radarPast.length) applyRadarFrameAt(clampRadarIndex(Math.round(playheadFrac)));
     } else if (playAnimating) {
-      try { kickContinuousPrefetch(); } catch (eK) {}
+      try { kickContinuousPrefetch(); } catch (eK) { keepFailure(eK); }
     } else if (cloudTimes.length && !tabHidden) {
       setCloudFrame(cloudIndex);
     }
@@ -152,7 +152,7 @@
     radarPlayBusy = false;
     playAnimating = false;
     cancelPlayRaf();
-    try { hideRadarCanvas(true); } catch (eHrc) {}
+    try { hideRadarCanvas(true); } catch (eHrc) { keepFailure(eHrc); }
     setRadarFadeDuration(0);
     if (playTimer) { clearTimeout(playTimer); playTimer = null; }
     setPlayButtonPlaying(false);
@@ -166,20 +166,20 @@
     if (playTimer) { clearTimeout(playTimer); playTimer = null; }
     setPlayButtonPlaying(false);
     syncPlayheadThumb();
-    try { cancelPlayFadeRafOnly(); } catch (eCf) {}
-    if (!playCanvasSession) { try { settleMotionToFront(); } catch (eSm) {} } /* opt63: keep keyed canvas */
+    try { cancelPlayFadeRafOnly(); } catch (eCf) { keepFailure(eCf); }
+    if (!playCanvasSession) { try { settleMotionToFront(); } catch (eSm) { keepFailure(eSm); } } /* opt63: keep keyed canvas */
     if (playMode) exitPlayMode();
     else {
       forceClearPlayGesture("stop");
-      try { hidePlayOverlay(); } catch (eHideStop) {}
+      try { hidePlayOverlay(); } catch (eHideStop) { keepFailure(eHideStop); }
       setMapLibreCloudsHidden(false);
       if (cloudTimes.length) {
         try {
           var isoStop = goesIsoForStaticRestore();
           presentStaticGibs(gibsTiles(isoStop, sunnyApp_origin ? sunnyApp_origin.lon : null));
-        } catch (ePs) {}
+        } catch (ePs) { keepFailure(ePs); }
       }
-      try { applyHires(); } catch (eAhStop) {}
+      try { applyHires(); } catch (eAhStop) { keepFailure(eAhStop); }
     }
   }
   function startRadarPlay(opts) {
@@ -212,14 +212,14 @@
     setPlayButtonPlaying(true);
     setRadarFadeDuration(playFadeMs());
     radarPlaySession += 1;
-    try { warmRadarComposites(); } catch (eWrc) {}
+    try { warmRadarComposites(); } catch (eWrc) { keepFailure(eWrc); }
     syncSliderUi();
     playRafLastMs = 0;
     playRafId = requestAnimationFrame(playClockTick);
   }
   /* === END RAINVIEWER RADAR (opt16) + overlay mode (opt19) === */
   function saveSetting(key, val) {
-    try { localStorage.setItem(key, val); } catch (eSave) {}
+    try { localStorage.setItem(key, val); } catch (eSave) { keepFailure(eSave, ["QuotaExceededError", "SecurityError"]); }
   }
   function saveLastViewDebounced() {
     if (viewSaveTimer) clearTimeout(viewSaveTimer);
@@ -234,7 +234,7 @@
           lon: Math.round(c.lng * 1e5) / 1e5,
           zoom: Math.round(z * 100) / 100
         }));
-      } catch (eView) {}
+      } catch (eView) { keepFailure(eView, ["QuotaExceededError", "SecurityError"]); }
     }, 400);
   }
   function restorePersistedSettingsAfterMapReady() {
@@ -245,21 +245,21 @@
         cloudOpacity = Math.max(0, Math.min(1, Number(cloudOpacityEl.value) / 100));
         applyCloudOpacity();
       }
-    } catch (e1) {}
+    } catch (e1) { keepFailure(e1); }
     try {
       setBasemapMode(basemapMode);
-    } catch (e2) {}
+    } catch (e2) { keepFailure(e2); }
     try {
       if (overlayVisible()) {
         restackOverlay();
         healLabels();
         armLabelsIdleHeal();
       } else applyOverlay();
-    } catch (e3) {}
+    } catch (e3) { keepFailure(e3); }
     try {
       if (overlayNone) setOverlayNone(true, true);
       else setOverlayMode(overlayMode, { force: true, silent: true, deferFetch: true });
-    } catch (eRadarR) {}
+    } catch (eRadarR) { keepFailure(eRadarR); }
     try {
       var raw = localStorage.getItem(VIEW_KEY);
       if (raw) {
@@ -268,12 +268,12 @@
           map.jumpTo({ center: [Number(ov.lon), Number(ov.lat)], zoom: Number(ov.zoom) });
         }
       }
-    } catch (e4) {}
+    } catch (e4) { keepFailure(e4); }
   }
   function saveLastLocate(lat, lon) {
     try {
       localStorage.setItem(LOCATE_KEY, JSON.stringify({ lat: lat, lon: lon, t: Date.now() }));
-    } catch (eLoc) {}
+    } catch (eLoc) { keepFailure(eLoc, ["QuotaExceededError", "SecurityError"]); }
   }
   function formatLocateAccuracy(meters) {
     if (!isFinite(meters) || meters <= 0) return "";
@@ -291,7 +291,7 @@
      Never re-pin from readLastLocate. */
   function clearLocateWatch() {
     if (locateWatchId != null) {
-      try { navigator.geolocation.clearWatch(locateWatchId); } catch (eClr) {}
+      try { navigator.geolocation.clearWatch(locateWatchId); } catch (eClr) { keepFailure(eClr); }
       locateWatchId = null;
     }
     if (locateDeadlineTimer != null) {
@@ -342,7 +342,7 @@
         btnLocate.classList.remove("is-on");
         btnLocate.setAttribute("aria-pressed", "false");
       }
-    } catch (eUi) {}
+    } catch (eUi) { keepFailure(eUi); }
     setStatus(boot
       ? "Tap the map to set your spot."
       : "Location off. Tap the map to drop a pin.");
@@ -357,7 +357,7 @@
           btnLocate.classList.remove("is-on");
           btnLocate.setAttribute("aria-pressed", "false");
         }
-      } catch (eUi) {}
+      } catch (eUi) { keepFailure(eUi); }
       setStatus(boot
         ? "Tap the map to set your spot."
         : "Can't get your location. Tap the map to drop a pin.");
@@ -409,14 +409,14 @@
       clearLocateWatch();
       waitingForTap = true;
       setStatus(msg);
-      try { if (window.SunnyGeo && SunnyGeo.releaseHold) SunnyGeo.releaseHold(); } catch (eRh) {}
+      try { if (window.SunnyGeo && SunnyGeo.releaseHold) SunnyGeo.releaseHold(); } catch (eRh) { keepFailure(eRh); }
     }
     function finishOk(pos) {
       if (settled) return;
       settled = true;
       clearLocateWatch();
       applyLocateFix(pos, { fresh: true });
-      try { if (window.SunnyGeo && SunnyGeo.releaseHold) SunnyGeo.releaseHold(); } catch (eRh) {}
+      try { if (window.SunnyGeo && SunnyGeo.releaseHold) SunnyGeo.releaseHold(); } catch (eRh) { keepFailure(eRh); }
     }
     function onWatchPos(pos) {
       if (settled) return;
@@ -519,7 +519,7 @@
     syncSliderUi();
     playPrefetchAt = -1;
     kickContinuousPrefetch();
-    try { startPlayTimelineWarm(); } catch (eTw) {}
+    try { startPlayTimelineWarm(); } catch (eTw) { keepFailure(eTw); }
     paintContinuousClouds();
     playRafLastMs = 0;
     playRafId = requestAnimationFrame(playClockTick);
@@ -538,7 +538,7 @@
           if (playSession !== session || !playAnimating) return;
           kickContinuousPrefetch();
         }).catch(() => {});
-      } catch (eBoot) {}
+      } catch (eBoot) { keepFailure(eBoot); }
     }
   }
   function togglePlay() {
@@ -573,17 +573,17 @@
 function sunnyStep13() {
   map.on("movestart", () => {
     mapGesturing = true;
-    if (window.SunnyPlayPin.start()) { try { windOnGestureStart(); } catch (eW) {} cancelIdleGoesWarm(); return; } /* opt97 */
-    try { if (radarCanvasOn) hideRadarCanvas(true); } catch (eRc) {}
-    try { windOnGestureStart(); } catch (eWg) {}
+    if (window.SunnyPlayPin.start()) { try { windOnGestureStart(); } catch (eW) { keepFailure(eW); } cancelIdleGoesWarm(); return; } /* opt97 */
+    try { if (radarCanvasOn) hideRadarCanvas(true); } catch (eRc) { keepFailure(eRc); }
+    try { windOnGestureStart(); } catch (eWg) { keepFailure(eWg); }
     cancelIdleGoesWarm();
     if (playMode) beginPlayMapLock();
   });
   map.on("zoomstart", () => {
     mapGesturing = true;
     if (window.SunnyPlayPin.start()) return; /* opt97: keep playing, follow the map */
-    try { if (radarCanvasOn) hideRadarCanvas(true); } catch (eRz) {}
-    try { windOnGestureStart(); } catch (eWz) {}
+    try { if (radarCanvasOn) hideRadarCanvas(true); } catch (eRz) { keepFailure(eRz); }
+    try { windOnGestureStart(); } catch (eWz) { keepFailure(eWz); }
     cancelIdleGoesWarm();
     if (playMode) beginPlayMapLock();
   });
@@ -602,7 +602,7 @@ function sunnyStep13() {
         pl.classList.remove("is-map-locked");
         if (!pl.classList.contains("is-active")) hidePlayOverlay();
       }
-    } catch (eZo) {}
+    } catch (eZo) { keepFailure(eZo); }
     syncCloudMap(true);
     applyHires();
   });
@@ -622,7 +622,7 @@ function sunnyStep13() {
   window.addEventListener("orientationchange", schedulePlayImageSizeRefresh);
   map.on("moveend", () => {
     mapGesturing = false;
-    try { windOnGestureEnd(); } catch (eWe) {}
+    try { windOnGestureEnd(); } catch (eWe) { keepFailure(eWe); }
     if (window.SunnyPlayPin.active()) {
       window.SunnyPlayPin.settle();
     } else if (playMode) {
@@ -644,7 +644,7 @@ function sunnyStep13() {
         try {
           var qb = viewBbox();
           ensureRegionsForBbox(qb.south, qb.north, qb.west, qb.east, true).catch(() => {});
-        } catch (eMove) {}
+        } catch (eMove) { keepFailure(eMove); }
       }
       scheduleIdleGoesWarm();
       if (windOn) scheduleWindFieldRefresh(false);

@@ -14,7 +14,7 @@
   var MOVE = 6, PAD = 6;
   var SS = window.sessionStorage;
   var get = (k) => { try { return JSON.parse(SS.getItem("sunny-drag-" + k) || "null"); } catch (e) { return null; } };
-  var put = (k, v) => { try { SS.setItem("sunny-drag-" + k, JSON.stringify(v)); } catch (e) {} };
+  var put = (k, v) => { try { SS.setItem("sunny-drag-" + k, JSON.stringify(v)); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); } };
   var view = () => {
     var v = window.visualViewport;
     return v ? { x: v.offsetLeft, y: v.offsetTop, w: v.width, h: v.height } : { x: 0, y: 0, w: window.innerWidth, h: window.innerHeight };
@@ -73,7 +73,7 @@
       if (g.kind === "panel") { put(g.side.key, g.save); if (g.axis === "x" && g.save.w && Math.abs(g.save.w - g.start.w) >= 8) learn(); }
       swallowClick = true; setTimeout(() => { swallowClick = false; }, 0);
     }
-    try { if (g.cap && g.cap.hasPointerCapture(g.id)) g.cap.releasePointerCapture(g.id); } catch (e) {}
+    try { if (g.cap && g.cap.hasPointerCapture(g.id)) g.cap.releasePointerCapture(g.id); } catch (e) { keepFailure(e); }
     g = null;
   }
   function activate() {
@@ -81,7 +81,7 @@
     g.active = true;
     document.body.classList.add("sk-dragging");
     if (g.el) g.el.classList.add("is-dragging");
-    try { g.cap.setPointerCapture(g.id); } catch (e) {}
+    try { g.cap.setPointerCapture(g.id); } catch (e) { keepFailure(e); }
     if (g.kind === "card") {
       var r = g.el.getBoundingClientRect();
       g.start = { left: r.left, top: r.top };
@@ -177,7 +177,7 @@
   function learn() {
     learned = true; clearTimeout(nz.timer); nz.timer = 0;
     document.querySelectorAll(".sk-nudge").forEach((t) => { t.classList.remove("sk-nudge"); });
-    try { LS.setItem(LEARN, "1"); } catch (e) {}
+    try { LS.setItem(LEARN, "1"); } catch (e) { keepFailure(e); }
   }
   if (!learned && ["lp", "ip"].some((k) => { var v = get(k); return v && v.w; })) learn(); /* a saved width means they already did it */
   var reduced = () => { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); };
@@ -226,6 +226,6 @@
   window.SunnyDrag = { placeCard: placeCard, grips: grips,
     nudge: { due: (t) => { var x = due(t); return x ? x.id : null; }, tick: tick, engaged: engaged, learned: () => learned, learn: learn,
       timerLive: () => !!nz.timer, schedule: schedule, state: nz }, hasCardPos: () => !!cardPos, applyPanels: applyAll,
-    reset: () => { cardPos = null; ["card", "lp", "ip"].forEach((k) => { try { SS.removeItem("sunny-drag-" + k); } catch (e) {} });
+    reset: () => { cardPos = null; ["card", "lp", "ip"].forEach((k) => { try { SS.removeItem("sunny-drag-" + k); } catch (e) { keepFailure(e); } });
       document.querySelectorAll(".lp-panel, .ip-panel").forEach((p) => { p.style.width = p.style.maxWidth = p.style.top = p.style.bottom = ""; }); } };
 })();

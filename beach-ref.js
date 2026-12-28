@@ -18,7 +18,7 @@
   var timer = null;
   var press = null;
   function store(k, v) {
-    try { localStorage.setItem(k, v); } catch (e) {}
+    try { localStorage.setItem(k, v); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
   }
   function read(k) {
     try { return localStorage.getItem(k); } catch (e) { return null; }

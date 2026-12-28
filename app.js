@@ -13,7 +13,7 @@
         history.replaceState(history.state, "", __u.pathname + (__q ? "?" + __q : "") + __u.hash);
       }
     }
-  } catch (eBareUrl) {}
+  } catch (eBareUrl) { keepFailure(eBareUrl); }
   /* opt58: new SW claims the page -> reload once so bare /whereisthesun/ gets the new shell.
    * opt205: never reload while the GPS pre-permission card / prompt is in flight -- that reload
    * looked like confirming location refreshed the page and asked again. Offer the update banner. */
@@ -28,7 +28,7 @@
         } catch (eHold) { return false; }
       }
       function sunnyOfferUpdateBanner() {
-        try { if (window.SunnyUpdate && SunnyUpdate.check) SunnyUpdate.check(); } catch (eUp) {}
+        try { if (window.SunnyUpdate && SunnyUpdate.check) SunnyUpdate.check(); } catch (eUp) { keepFailure(eUp); }
       }
       function onSunnySwSwap() {
         if (__sunnySwReloaded || !__sunnyHadSw) return;
@@ -39,11 +39,11 @@
           return;
         }
         __sunnySwReloaded = true;
-        try { location.reload(); } catch (eRel) {}
+        try { location.reload(); } catch (eRel) { keepFailure(eRel); }
       }
       navigator.serviceWorker.addEventListener("controllerchange", onSunnySwSwap);
     }
-  } catch (eSwHook) {}
+  } catch (eSwHook) { keepFailure(eSwHook); }
   function loadScript(src) {
     return new Promise((resolve, reject) => {
       var s = document.createElement("script");

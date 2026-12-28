@@ -25,7 +25,7 @@
     return {
       get: () => { try { return localStorage.getItem(key) === "1"; } catch (eR) { return false; } },
       set: (on) => {
-        try { localStorage.setItem(key, on ? "1" : "0"); } catch (eS) {}
+        try { localStorage.setItem(key, on ? "1" : "0"); } catch (eS) { keepFailure(eS, ["QuotaExceededError", "SecurityError"]); }
         var m = window[mod];
         if (m && m.apply) m.apply();
       }

@@ -110,7 +110,7 @@
       K.vis(map, ids, on && want());
       if (o.extra) o.extra(map, on && L.isOn(o.id));
       if (!(on && want())) return;
-      try { ensure(map); } catch (e) {}
+      try { ensure(map); } catch (e) { keepFailure(e); }
       K.vis(map, ids, want());
       shown = "";
       refresh(map);

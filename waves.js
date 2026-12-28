@@ -209,7 +209,7 @@
         if (!L.isOn("waves")) return;
         if (!map.getSource("waves")) { apply(map, true); return; }
         var ls = map.getStyle().layers.map((l) => { return l.id; }), b = K.before(map);
-        if (b && ls.indexOf(b) !== ls.indexOf("wave-arrow") + 1) IDS.forEach((id) => { try { map.moveLayer(id, b); } catch (e) {} });
+        if (b && ls.indexOf(b) !== ls.indexOf("wave-arrow") + 1) IDS.forEach((id) => { try { map.moveLayer(id, b); } catch (e) { keepFailure(e); } });
       });
       map.on("click", "wave-dot", (e) => {
         var p = e.features[0].properties, t = text(p);

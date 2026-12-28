@@ -44,7 +44,7 @@ var GIBS_GEOCOLOR_NATIVE_M_PER_PX, GIBS_NATIVE_OVERSAMPLE;
   function restackRadar() {
     if (!map || !map.getLayer("radar")) return;
     var before = radarStackBefore();
-    try { map.moveLayer("radar", before); } catch (eMvR) {}
+    try { map.moveLayer("radar", before); } catch (eMvR) { keepFailure(eMvR); }
     /* opt54: radar moved -- keep Labels above if enabled */
     if (overlayVisible() && overlayReady) healLabels();
   }
@@ -55,7 +55,7 @@ var GIBS_GEOCOLOR_NATIVE_M_PER_PX, GIBS_NATIVE_OVERSAMPLE;
     var i;
     for (i = 0; i < ids.length; i++) {
       if (map.getLayer(ids[i])) {
-        try { map.moveLayer(ids[i], before); } catch (eMv) {}
+        try { map.moveLayer(ids[i], before); } catch (eMv) { keepFailure(eMv); }
       }
     }
     /* opt54: clouds moved -- keep Labels above if enabled */
@@ -85,7 +85,7 @@ var GIBS_GEOCOLOR_NATIVE_M_PER_PX, GIBS_NATIVE_OVERSAMPLE;
       id = ids[i];
       if (map.getLayer(id)) {
         mode = cloudResamplingForLayer(id);
-        try { map.setPaintProperty(id, "raster-resampling", mode); } catch (eRs) {}
+        try { map.setPaintProperty(id, "raster-resampling", mode); } catch (eRs) { keepFailure(eRs); }
       }
     }
   }
@@ -124,7 +124,7 @@ var GIBS_GEOCOLOR_NATIVE_M_PER_PX, GIBS_NATIVE_OVERSAMPLE;
     /* opt63: one cloud-only look for Play and static (cloud-key.js); no blend-mode switch */
     /* opt293: when the 1 km visible layer is on, leave GeoColor hidden */
     var iemOn = false;
-    try { iemOn = !!(map && map.getLayer("iem-vis") && map.getLayoutProperty("iem-vis", "visibility") === "visible"); } catch (eI) {}
+    try { iemOn = !!(map && map.getLayer("iem-vis") && map.getLayoutProperty("iem-vis", "visibility") === "visible"); } catch (eI) { keepFailure(eI); }
     if (iemOn) return;
     if (map && map.getLayer(GIBS_LAYER) && !playMode) {
       applyCloudPaint(GIBS_LAYER, gibsEffectiveOpacity());
@@ -350,7 +350,7 @@ var GIBS_GEOCOLOR_NATIVE_M_PER_PX, GIBS_NATIVE_OVERSAMPLE;
     try {
       var el = statusEl || document.getElementById("status");
       if (el && ((el.textContent == null ? "" : el.textContent)) === "Caching cloud frames\u2026") setStatus("");
-    } catch (eCh) {}
+    } catch (eCh) { keepFailure(eCh); }
   }
   function cancelPlayTimelineWarm() {
     playWarmGen += 1;
@@ -386,7 +386,7 @@ var GIBS_GEOCOLOR_NATIVE_M_PER_PX, GIBS_NATIVE_OVERSAMPLE;
     if (lowDataLink()) return; /* opt76: cellular / Save-Data: no whole-timeline warm */
     try {
       if (map && (map.isMoving() || map.isZooming())) return;
-    } catch (eMv) {}
+    } catch (eMv) { keepFailure(eMv); }
     refreshPlayCacheCaps();
     var gen = playWarmGen;
     var lon = sunnyApp_origin ? sunnyApp_origin.lon : null;
@@ -401,7 +401,7 @@ var GIBS_GEOCOLOR_NATIVE_M_PER_PX, GIBS_NATIVE_OVERSAMPLE;
       if (pendingLeft < PLAY_WARM_STATUS_MIN) return;
       playWarmHintShown = true;
       cachingFramesHint = true;
-      try { setStatus("Caching cloud frames\u2026"); } catch (eSt) {}
+      try { setStatus("Caching cloud frames\u2026"); } catch (eSt) { keepFailure(eSt); }
     }
     function finishWarm() {
       if (gen !== playWarmGen) return;
@@ -444,7 +444,7 @@ var GIBS_GEOCOLOR_NATIVE_M_PER_PX, GIBS_NATIVE_OVERSAMPLE;
           playWarmTimer = setTimeout(pump, 350);
           return;
         }
-      } catch (ePump) {}
+      } catch (ePump) { keepFailure(ePump); }
       /* Yield while active frame is decoding; while animating only cap concurrency */
       if (playBusy && !scrubbing) {
         playWarmTimer = setTimeout(pump, 180);
@@ -522,7 +522,7 @@ var GIBS_GEOCOLOR_NATIVE_M_PER_PX, GIBS_NATIVE_OVERSAMPLE;
     playHiResFade = { pairKey: "", opacity: 0, t0: 0, active: false };
     cloudHiFade = { view: "", t0: 0 };
     playLastFrameKey = null;
-    try { if (cloudTween) cloudTween.resetLocks(); } catch (eHr) {}
+    try { if (cloudTween) cloudTween.resetLocks(); } catch (eHr) { keepFailure(eHr); }
   }
   function gibsWmsUrl(iso, lon) {
     var layer = goesLayer(lon == null ? -79 : lon);

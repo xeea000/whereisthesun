@@ -107,6 +107,12 @@ const Html = (() => {
   return { html, esc, url, fill, dress, or, inner, put };
 })();
 const html = Html.html;
+function keepFailure(e, names) {
+  var name = e && e.name;
+  if (names && name && names.indexOf(name) !== -1) return;
+  throw e;
+}
+if (typeof window !== "undefined") window.keepFailure = keepFailure;
 const mustFind = (root, selector) => {
   const found = root.querySelector(selector); if (found) return found;
   const where = root.nodeType === 9 ? 'document' : (root.localName || 'fragment') + (root.id ? '#' + root.id : root.className ? '.' + root.className : '');

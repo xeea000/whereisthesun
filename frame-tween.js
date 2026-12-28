@@ -70,7 +70,7 @@
     var cw = vs.w || ps.w || 800;
     var ch = vs.h || ps.h || 600;
     var dpr = 1;
-    try { dpr = Math.min(2.5, Math.max(1, root.devicePixelRatio || 1)); } catch (e) {}
+    try { dpr = Math.min(2.5, Math.max(1, root.devicePixelRatio || 1)); } catch (e) { keepFailure(e); }
     var w = Math.round(cw * dpr), h = Math.round(ch * dpr), s = 1;
     if (Math.max(w, h) > maxSide) s = maxSide / Math.max(w, h);
     if (w * h * s * s > maxPixels) s = Math.sqrt(maxPixels / (w * h));
@@ -114,7 +114,7 @@
         gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
         canvas.addEventListener("webglcontextlost", (ev) => { ev.preventDefault(); lost = true; texCache.clear(); }, false);
       } catch (eGl) {
-        try { console.warn("SUNNY tween: WebGL init failed, 2D fallback", eGl); } catch (e2) {}
+        try { console.warn("SUNNY tween: WebGL init failed, 2D fallback", eGl); } catch (e2) { keepFailure(e2); }
         gl = null;
       }
     }
@@ -137,7 +137,7 @@
         while (texCache.size >= TEX_CAP) {
           var oldest = texCache.keys().next().value;
           var o = texCache.get(oldest);
-          try { gl.deleteTexture(o.tex); } catch (eD) {}
+          try { gl.deleteTexture(o.tex); } catch (eD) { keepFailure(eD); }
           texCache.delete(oldest);
         }
         rec = { tex: gl.createTexture(), ver: "" };
@@ -159,12 +159,12 @@
     /* A canvas can hold one context type: to fall back from WebGL (tainted image,
        lost context) swap in a fresh clone of the element and use 2D linear blend. */
     function downgrade(reason) {
-      try { console.warn("SUNNY tween: 2D fallback (" + reason + ")"); } catch (e0) {}
+      try { console.warn("SUNNY tween: 2D fallback (" + reason + ")"); } catch (e0) { keepFailure(e0); }
       try {
         var c2 = canvas.cloneNode(false);
         if (canvas.parentNode) canvas.parentNode.replaceChild(c2, canvas);
         canvas = c2;
-      } catch (eC) {}
+      } catch (eC) { keepFailure(eC); }
       gl = null; texCache.clear(); lost = false;
       try { ctx2d = canvas.getContext("2d", { alpha: true }); } catch (e3) { ctx2d = null; }
       api.mode = ctx2d ? "2d" : "none";
@@ -219,7 +219,10 @@
           }
           return drew > 0;
         } catch (eR) {
-          try { console.warn("SUNNY tween render " + String(eR && eR.message || eR) + " a=" + String(passes[0] && passes[0].a && (passes[0].a.src || passes[0].a.tagName)).slice(0, 160)); } catch (e4) {}
+          try {
+            console.warn("SUNNY tween render " + String(eR && eR.message || eR) + " a=" +
+              String(passes[0] && passes[0].a && (passes[0].a.src || passes[0].a.tagName)).slice(0, 160));
+          } catch (e4) { keepFailure(e4); }
           if (eR && (eR.name === "SecurityError" || /cross-origin|tainted/i.test(String(eR.message)))) {
             downgrade("tainted image");
             return render(passes, t, flow);
@@ -260,7 +263,7 @@
       canvas: () => { return canvas; },
       isLost: () => { return lost; },
       dropTextures: () => {
-        if (gl) texCache.forEach((r) => { try { gl.deleteTexture(r.tex); } catch (e) {} });
+        if (gl) texCache.forEach((r) => { try { gl.deleteTexture(r.tex); } catch (e) { keepFailure(e); } });
         texCache.clear();
       }
     };

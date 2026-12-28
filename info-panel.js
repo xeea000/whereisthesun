@@ -74,7 +74,7 @@
     cb.checked = pinOn;
     cb.addEventListener("change", () => {
       pinOn = cb.checked;
-      try { localStorage.setItem(PIN_KEY, pinOn ? "1" : "0"); } catch (e) {}
+      try { localStorage.setItem(PIN_KEY, pinOn ? "1" : "0"); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
       syncPin(); renderCards(); renderPeek();
     });
     var last = pop.querySelector(".set-group:last-of-type") || pop;
@@ -96,7 +96,7 @@
     tab.appendChild(dot);
     tab.setAttribute("aria-expanded", on ? "true" : "false");
     if (on) { dot.hidden = true; tab.classList.remove("ip-new"); }
-    try { localStorage.setItem(KEY, on ? "1" : "0"); } catch (e) {}
+    try { localStorage.setItem(KEY, on ? "1" : "0"); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
     if (cardsEl) renderCards();
     if (peek) renderPeek();
   }
@@ -229,7 +229,7 @@
       m.queryRenderedFeatures([[pt.x - 4, pt.y - 4], [pt.x + 4, pt.y + 4]]).forEach((f) => {
         if (f.layer && !BASE_SRC[f.source] && out.indexOf(f.layer.id) < 0) out.push(f.layer.id);
       });
-    } catch (e) {}
+    } catch (e) { keepFailure(e); }
     return out;
   }
   function shown(m, id) {

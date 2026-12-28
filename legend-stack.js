@@ -4,7 +4,7 @@
 (() => {
   "use strict";
   var get = (k, d) => { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } };
-  var put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  var put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); } };
   var KEYS = ["circle-color", "fill-color", "line-color", "icon-color", "text-color", "fill-extrusion-color"];
   /* every colour string inside a paint value or expression, first few only */
   var colours = (v, out) => {
@@ -19,7 +19,7 @@
       var l = map.getLayer(id);
       shape = shapeOf(l.type);
       KEYS.filter((k) => { return k.indexOf(l.type === "symbol" ? "icon" : l.type + "-") === 0; }).forEach((k) => {
-        try { var v = map.getPaintProperty(id, k); if (v) colours(v, cs); } catch (e) {}
+        try { var v = map.getPaintProperty(id, k); if (v) colours(v, cs); } catch (e) { keepFailure(e); }
       });
     });
     cs = cs.filter((c, i) => { return cs.indexOf(c) === i; }).slice(0, 6);

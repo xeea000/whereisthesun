@@ -195,7 +195,7 @@
     var timer = null;
     function abortInner() {
       if (ctrl) {
-        try { ctrl.abort(); } catch (eA) {}
+        try { ctrl.abort(); } catch (eA) { keepFailure(eA); }
       }
     }
     if (outerSignal) {
@@ -256,7 +256,7 @@
     return areaWx().need([{ lat: lat, lon: lon }], 8000).then(() => {
       var data = areaWx().hourly(lat, lon);
       if (!data) throw new Error("no area forecast yet");
-      try { putCachedCurrentWx(lat, lon, parseCurrent(data)); } catch (e) {}
+      try { putCachedCurrentWx(lat, lon, parseCurrent(data)); } catch (e) { keepFailure(e); }
       return data;
     });
   }
@@ -343,7 +343,7 @@
   function cullToView(list) {
     var vis = inViewList(list);
     var z = 3;
-    try { z = map.getZoom(); } catch (e) {}
+    try { z = map.getZoom(); } catch (e) { keepFailure(e); }
     var cap = z < 4 ? 220 : z < 6 ? 320 : z < 9 ? 420 : 380;
     if (vis.length <= cap) return vis;
     var sampled = [];
@@ -366,7 +366,7 @@
       east = b.getEast();
       south = b.getSouth();
       north = b.getNorth();
-    } catch (eB) {}
+    } catch (eB) { keepFailure(eB); }
     var hash = 0;
     var lim = n < 24 ? n : 24;
     var i, s, c, j;
@@ -387,7 +387,7 @@
     noteBeachObjects(srcList);
     var vis = cullToView(beachesForMode(srcList));
     var z = 3;
-    try { z = map.getZoom(); } catch (eZ) {}
+    try { z = map.getZoom(); } catch (eZ) { keepFailure(eZ); }
     var usePoint = z < 9;
     if (window.SunnyBeachIcons) window.SunnyBeachIcons.paint(vis);
     var key = paintCullKey(vis, usePoint);
@@ -440,7 +440,7 @@
         else if (typeof popup.isOpen !== "function") popup.addTo(map);
         return;
       } catch (ePop) {
-        try { popup.remove(); } catch (eRem) {}
+        try { popup.remove(); } catch (eRem) { keepFailure(eRem); }
         popup = null;
       }
     }
@@ -525,11 +525,11 @@
   }
   function setHover(id) {
     if (hoverId && map.getSource("beaches")) {
-      try { map.setFeatureState({ source: "beaches", id: hoverId }, { hover: false }); } catch (e) {}
+      try { map.setFeatureState({ source: "beaches", id: hoverId }, { hover: false }); } catch (e) { keepFailure(e); }
     }
     hoverId = id;
     if (id && map.getSource("beaches")) {
-      try { map.setFeatureState({ source: "beaches", id: id }, { hover: true }); } catch (e2) {}
+      try { map.setFeatureState({ source: "beaches", id: id }, { hover: true }); } catch (e2) { keepFailure(e2); }
     }
   }
   function onBeachEnter(e) {

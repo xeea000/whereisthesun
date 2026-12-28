@@ -212,7 +212,7 @@
   var later = (map) => { clearTimeout(timer); var tries = 0;
     var go = () => {
       if (map.getZoom() < MINZ - 0.01) { compute(map); return; }
-      var ok = false; try { ok = map.isSourceLoaded(ID + "-omt"); } catch (e) {} if (ok || ++tries > 12) compute(map); else timer = setTimeout(go, 500);
+      var ok = false; try { ok = map.isSourceLoaded(ID + "-omt"); } catch (e) { keepFailure(e); } if (ok || ++tries > 12) compute(map); else timer = setTimeout(go, 500);
     };
     timer = setTimeout(go, map.getZoom() < MINZ - 0.01 ? 200 : 900); };
   var apply = (map, on) => {

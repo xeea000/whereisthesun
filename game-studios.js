@@ -17,7 +17,7 @@
    * hl / rl in the points file are 10 x log10 of the headcount / revenue in USD; 0 means not known. */
   var L = window.SunnyLayers, MODE_KEY = "sunny-gamedev-scale";
   var mode = "head";
-  try { if (localStorage.getItem(MODE_KEY) === "rev") mode = "rev"; } catch (e0) {}
+  try { if (localStorage.getItem(MODE_KEY) === "rev") mode = "rev"; } catch (e0) { keepFailure(e0, ["QuotaExceededError", "SecurityError"]); }
   var HEAD = [[0, 0.85], [10, 1], [20, 1.3], [30, 1.65], [40, 2]], HEAD_NONE = 0.8;
   var REV = [[60, 1], [70, 1.3], [80, 1.65], [90, 2.05], [100, 2.5]], REV_NONE = 0.6;
   var curve = (pts, prop, none) => {
@@ -45,7 +45,7 @@
   }
   function setMode(m) {
     mode = m === "rev" ? "rev" : "head";
-    try { localStorage.setItem(MODE_KEY, mode); } catch (e1) {}
+    try { localStorage.setItem(MODE_KEY, mode); } catch (e1) { keepFailure(e1, ["QuotaExceededError", "SecurityError"]); }
     if (layer.restyle) layer.restyle();
     var box = document.querySelector(".gd-scale");
     if (box) [].forEach.call(box.querySelectorAll("button"), (b) => { b.classList.toggle("is-on", b.dataset.m === mode); });

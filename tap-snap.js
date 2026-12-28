@@ -86,10 +86,10 @@
       fire(ev, props) {
         var c = typeof ev === "string" ? props : ev; /* fire("click", props) form */
         if (c && typeof c === "object" && (c.type === "click" || ev === "click") && c.point) {
-          try { snap(this, c); } catch (e) {}
+          try { snap(this, c); } catch (e) { keepFailure(e); }
         }
         /* opt189: a throwing listener must not abort MapLibre resize/move */
-        try { return orig.call(this, ev, props); } catch (e) { try { console.error(e); } catch (e2) {} return this; }
+        try { return orig.call(this, ev, props); } catch (e) { try { console.error(e); } catch (e2) { keepFailure(e2); } return this; }
       },
       on(type, layer, fn) {
         if (type !== "click" || typeof layer !== "string" || typeof fn !== "function") return on.apply(this, arguments);
@@ -98,7 +98,7 @@
         return on.call(this, type, layer, (...a) => {
           var l = m.getLayer(layer);
           if (l && AREA[l.type] && hit(a[0])) return undefined;
-          try { if (a[0] && winner(m, a[0]) !== layer) return undefined; } catch (e) {}
+          try { if (a[0] && winner(m, a[0]) !== layer) return undefined; } catch (e) { keepFailure(e); }
           var c = a[0] && chose.get(a[0].originalEvent || a[0]);
           if (c && c.layer.id === layer && a[0].features) { /* the snapped item goes first, so the card matches the hover */
             var same = (g) => { return g.geometry && g.geometry.type === "Point" && g.geometry.coordinates[0] === c.geometry.coordinates[0] &&

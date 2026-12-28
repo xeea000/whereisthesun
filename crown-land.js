@@ -42,7 +42,7 @@
   function apply() {
     if (!map) return;
     if (on) {
-      try { addLayer(); } catch (eA) {}
+      try { addLayer(); } catch (eA) { keepFailure(eA); }
     }
     if (map.getLayer(LAYER)) map.setLayoutProperty(LAYER, "visibility", on ? "visible" : "none");
   }
@@ -76,13 +76,13 @@
   }
   function set(v) {
     on = !!v;
-    try { localStorage.setItem(KEY, on ? "1" : "0"); } catch (eS) {}
+    try { localStorage.setItem(KEY, on ? "1" : "0"); } catch (eS) { keepFailure(eS, ["QuotaExceededError", "SecurityError"]); }
     apply();
     document.dispatchEvent(new CustomEvent("sunny-crown", { detail: on }));
   }
   function attach(m) {
     map = m;
-    try { on = localStorage.getItem(KEY) === "1"; } catch (eR) {}
+    try { on = localStorage.getItem(KEY) === "1"; } catch (eR) { keepFailure(eR, ["QuotaExceededError", "SecurityError"]); }
     map.on("load", apply);
     map.on("styledata", apply);
     map.on("idle", apply);

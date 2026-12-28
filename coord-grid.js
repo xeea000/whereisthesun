@@ -52,7 +52,7 @@
     on = want;
     if (want) {
       try { draw(map); } catch (e) { setTimeout(() => { if (L.isOn("grid")) apply(map, true); }, 2000); return; } /* style not ready yet */
-      if (!hooked) { hooked = true; map.on("moveend", () => { if (on) { try { draw(map); } catch (e) {} } }); }
+      if (!hooked) { hooked = true; map.on("moveend", () => { if (on) { try { draw(map); } catch (e) { keepFailure(e); } } }); }
     }
     K.vis(map, IDS, want);
   };

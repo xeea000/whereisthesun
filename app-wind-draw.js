@@ -71,7 +71,7 @@ var radarTween, radarComp, radarCompOrder, RADAR_COMP_CAP, RADAR_COMP_MAX_SIDE, 
       try {
         windLayerEl.style.transition = "opacity 140ms linear";
         windLayerEl.style.opacity = "0";
-      } catch (eOp) {}
+      } catch (eOp) { keepFailure(eOp); }
     }
   }
   function windOnGestureEnd() {
@@ -81,13 +81,13 @@ var radarTween, radarComp, radarCompOrder, RADAR_COMP_CAP, RADAR_COMP_MAX_SIDE, 
     windParticles = [];
     windNeedsReseed = true;
     if (windCtx && windCanvas) {
-      try { windCtx.clearRect(0, 0, windCanvas.width, windCanvas.height); } catch (eCl) {}
+      try { windCtx.clearRect(0, 0, windCanvas.width, windCanvas.height); } catch (eCl) { keepFailure(eCl); }
     }
     if (windLayerEl) {
       try {
         windLayerEl.style.transition = "opacity 260ms linear";
         windLayerEl.style.opacity = "1";
-      } catch (eOp2) {}
+      } catch (eOp2) { keepFailure(eOp2); }
     }
     if (windField && windFieldCoversView(windField)) {
       seedWindParticles(true);
@@ -119,7 +119,7 @@ var radarTween, radarComp, radarCompOrder, RADAR_COMP_CAP, RADAR_COMP_MAX_SIDE, 
   }
   function stopWindAnim() {
     if (windRaf) {
-      try { cancelAnimationFrame(windRaf); } catch (eR) {}
+      try { cancelAnimationFrame(windRaf); } catch (eR) { keepFailure(eR); }
       windRaf = 0;
     }
     windLastTs = 0;
@@ -165,7 +165,7 @@ var radarTween, radarComp, radarCompOrder, RADAR_COMP_CAP, RADAR_COMP_MAX_SIDE, 
     if (paintWindGl(dt)) return; /* opt70: GPU particles keep running through pan/zoom; 2D below is the fallback */
     /* opt59: hold during gestures; never draw from a field that doesn't cover the view */
     if (windMoving || mapGesturing) return;
-    try { if (map.isMoving() || map.isZooming()) return; } catch (eMv) {}
+    try { if (map.isMoving() || map.isZooming()) return; } catch (eMv) { keepFailure(eMv); }
     if (!windField || !windFieldCoversView(windField)) {
       windFieldWaiting = true;
       return;
@@ -277,11 +277,11 @@ var radarTween, radarComp, radarCompOrder, RADAR_COMP_CAP, RADAR_COMP_MAX_SIDE, 
     saveSetting(WIND_KEY, on ? "1" : "0");
     setWindUi(on);
     if (on) {
-      try { setStatus("Wind on \u2014 Open-Meteo particles (subtle streaks; stronger = longer)."); } catch (eS) {}
+      try { setStatus("Wind on \u2014 Open-Meteo particles (subtle streaks; stronger = longer)."); } catch (eS) { keepFailure(eS); }
       fetchWindFieldForView().then((field) => {
         if (!windOn) return;
         if (!field) {
-          try { setStatus("Wind field empty \u2014 try again in a moment."); } catch (eEmpty) {}
+          try { setStatus("Wind field empty \u2014 try again in a moment."); } catch (eEmpty) { keepFailure(eEmpty); }
         }
       });
     } else if (/^Wind /.test((statusEl.textContent == null ? "" : statusEl.textContent))) {
@@ -330,7 +330,7 @@ var radarTween, radarComp, radarCompOrder, RADAR_COMP_CAP, RADAR_COMP_MAX_SIDE, 
         if (disabled) lab.classList.add("is-radar-muted");
         else lab.classList.remove("is-radar-muted");
       }
-    } catch (eLab) {}
+    } catch (eLab) { keepFailure(eLab); }
   }
   function radarTileUrl(host, path) {
     return window.SunnyRadar.tileUrl(host, path); /* opt67: IEM NEXRAD n0q composite */
@@ -464,7 +464,7 @@ var radarTween, radarComp, radarCompOrder, RADAR_COMP_CAP, RADAR_COMP_MAX_SIDE, 
     if (!map || !map.getLayer(RADAR_LAYER)) return;
     var n = Number(ms);
     if (!isFinite(n) || n < 0) n = 0;
-    try { map.setPaintProperty(RADAR_LAYER, "raster-fade-duration", n); } catch (eFd) {}
+    try { map.setPaintProperty(RADAR_LAYER, "raster-fade-duration", n); } catch (eFd) { keepFailure(eFd); }
   }
   function ensureRadarLayer(url, opts) {
     if (!map || !url) return;
@@ -489,7 +489,7 @@ var radarTween, radarComp, radarCompOrder, RADAR_COMP_CAP, RADAR_COMP_MAX_SIDE, 
           var cur = (src.tiles && src.tiles[0]) || "";
           if (cur !== url) src.setTiles([url]);
         } catch (eSet) {
-          try { src.setTiles([url]); } catch (e2) {}
+          try { src.setTiles([url]); } catch (e2) { keepFailure(e2); }
         }
       }
     }
@@ -503,7 +503,7 @@ var radarTween, radarComp, radarCompOrder, RADAR_COMP_CAP, RADAR_COMP_MAX_SIDE, 
           var curOp = Number(map.getPaintProperty(RADAR_LAYER, "raster-opacity"));
           if (isFinite(curOp)) wantOp = curOp;
         }
-      } catch (eCurOp) {}
+      } catch (eCurOp) { keepFailure(eCurOp); }
     }
     if (overlayXfadeActive && (fade == null || fade < OVERLAY_XFADE_MS)) {
       fade = OVERLAY_XFADE_MS;
@@ -520,25 +520,25 @@ var radarTween, radarComp, radarCompOrder, RADAR_COMP_CAP, RADAR_COMP_MAX_SIDE, 
         }
       }, before);
     } else {
-      try { map.setLayoutProperty(RADAR_LAYER, "visibility", "visible"); } catch (eVis) {}
+      try { map.setLayoutProperty(RADAR_LAYER, "visibility", "visible"); } catch (eVis) { keepFailure(eVis); }
       if (!overlayXfadeActive || (opts == null ? undefined : opts.opacity) != null) {
-        try { map.setPaintProperty(RADAR_LAYER, "raster-opacity", wantOp); } catch (eOp) {}
+        try { map.setPaintProperty(RADAR_LAYER, "raster-opacity", wantOp); } catch (eOp) { keepFailure(eOp); }
       }
       setRadarFadeDuration(fade);
-      try { map.moveLayer(RADAR_LAYER, before); } catch (eMv) {}
+      try { map.moveLayer(RADAR_LAYER, before); } catch (eMv) { keepFailure(eMv); }
     }
     /* Drop a dual buffer left by a stored session (opt39) */
     try {
       if (map.getLayer("radar-b")) map.removeLayer("radar-b");
-    } catch (eLb) {}
+    } catch (eLb) { keepFailure(eLb); }
     try {
       if (map.getSource("radar-b")) map.removeSource("radar-b");
-    } catch (eSb) {}
+    } catch (eSb) { keepFailure(eSb); }
     restackCloudRasters();
     restackRadar();
   }
   function hideRadarLayer() {
-    try { hideRadarCanvas(false); } catch (eHrc) {}
+    try { hideRadarCanvas(false); } catch (eHrc) { keepFailure(eHrc); }
     stopRadarRefresh();
     radarFetchGen += 1;
     radarHost = null;
@@ -548,17 +548,17 @@ var radarTween, radarComp, radarCompOrder, RADAR_COMP_CAP, RADAR_COMP_MAX_SIDE, 
     radarIndex = 0;
     if (!map) return;
     if (map.getLayer(RADAR_LAYER)) {
-      try { map.removeLayer(RADAR_LAYER); } catch (eRmL) {}
+      try { map.removeLayer(RADAR_LAYER); } catch (eRmL) { keepFailure(eRmL); }
     }
     if (map.getSource(RADAR_SRC)) {
-      try { map.removeSource(RADAR_SRC); } catch (eRmS) {}
+      try { map.removeSource(RADAR_SRC); } catch (eRmS) { keepFailure(eRmS); }
     }
     try {
       if (map.getLayer("radar-b")) map.removeLayer("radar-b");
-    } catch (eLb2) {}
+    } catch (eLb2) { keepFailure(eLb2); }
     try {
       if (map.getSource("radar-b")) map.removeSource("radar-b");
-    } catch (eSb2) {}
+    } catch (eSb2) { keepFailure(eSb2); }
   }
   function applyRadarFrameAt(i, opts) {
     if (!radarOn() || !radarPast.length || !radarHost) return false;

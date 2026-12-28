@@ -183,7 +183,7 @@
   function apply(map, on) {
     mapRef = map;
     if (!(on && want())) { clear(map); return; }
-    try { ensure(map); } catch (e) {}
+    try { ensure(map); } catch (e) { keepFailure(e); }
     shown = "";
     refresh(map);
   }

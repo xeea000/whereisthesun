@@ -321,7 +321,7 @@
     busyMin = lo; busyMax = hi;
     try {
       localStorage.setItem("sunny-mtg-busy-range", busyMin + "," + busyMax);
-    } catch (e) {}
+    } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
     syncBusyRangeUi();
     if (!silent && pMap) redraw(pMap);
   }
@@ -332,7 +332,7 @@
         var p = v.split(",");
         if (p.length === 2) setBusyRange(+p[0], +p[1], true);
       }
-    } catch (e) {}
+    } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
   }
   function syncBusyRangeUi() {
     var box = document.querySelector(".mtg-busy-range");
@@ -477,7 +477,7 @@
         setFilter(filterSet === set.code ? "" : set.code);
         if (set.stores > 0 && pMap) {
           /* nudge toward Canada so filtered dots are in view */
-          try { pMap.easeTo({ center: [-96, 56], zoom: 3.2, duration: 600 }); } catch (e) {}
+          try { pMap.easeTo({ center: [-96, 56], zoom: 3.2, duration: 600 }); } catch (e) { keepFailure(e); }
         }
       });
       list.appendChild(row);

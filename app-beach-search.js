@@ -112,7 +112,7 @@
   function bumpWxSearchGen() {
     wxSearchGen += 1;
     if (wxFetchAbort) {
-      try { wxFetchAbort.abort(); } catch (eAb) {}
+      try { wxFetchAbort.abort(); } catch (eAb) { keepFailure(eAb); }
       wxFetchAbort = null;
     }
   }
@@ -122,7 +122,7 @@
     var i = 0;
     var myGen = genToken != null ? genToken : wxSearchGen;
     if (wxFetchAbort) {
-      try { wxFetchAbort.abort(); } catch (eOld) {}
+      try { wxFetchAbort.abort(); } catch (eOld) { keepFailure(eOld); }
     }
     wxFetchAbort = typeof AbortController !== "undefined" ? new AbortController() : null;
     var signal = wxFetchAbort ? wxFetchAbort.signal : null;
@@ -196,7 +196,7 @@
   function previewSunnyBeach(b, btn) {
     markSunnyActive(btn);
     if (btn && typeof btn.scrollIntoView === "function") {
-      try { btn.scrollIntoView({ block: "nearest" }); } catch (eScroll) {}
+      try { btn.scrollIntoView({ block: "nearest" }); } catch (eScroll) { keepFailure(eScroll); }
     }
     finishBeach(b, sheetSunnyMode ? "sunny" : "near");
   }
@@ -342,7 +342,7 @@
       if (pref.length) {
         fetchCurrentWeather(pref).catch(() => {});
       }
-    } catch (ePref) {}
+    } catch (ePref) { keepFailure(ePref); }
   }
   function escapeHtml(s) {
     return String(s == null ? "" : s)

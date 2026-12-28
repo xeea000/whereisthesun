@@ -69,7 +69,7 @@
         var o = orig[ly.id];
         var m = ["any", ["in", ["get", "i"], ["literal", ids]], ["in", ["get", "name"], ["literal", names]]];
         var set = (k, v) => { map.setPaintProperty(ly.id, k, ids.length || names.length ? ["case", m, 0, v == null ? 1 : v] : (v == null ? 1 : v)); };
-        try { set("circle-opacity", o[0]); set("circle-stroke-opacity", o[1]); } catch (e) {}
+        try { set("circle-opacity", o[0]); set("circle-stroke-opacity", o[1]); } catch (e) { keepFailure(e); }
       }).catch(() => {});
     });
   };
@@ -89,7 +89,7 @@
     pop.insertBefore(r, btn);
     var g = mustFind(r, "input");
     g.checked = on();
-    g.addEventListener("change", () => { try { localStorage.setItem("sunny-famous", g.checked ? "1" : "0"); } catch (e) {} draw(); });
+    g.addEventListener("change", () => { try { localStorage.setItem("sunny-famous", g.checked ? "1" : "0"); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); } draw(); });
   };
   L.add({ id: "famous-attach", group: "none", taps: ["famous-star"], attach: (m) => {
     map = m;

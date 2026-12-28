@@ -83,7 +83,7 @@
       ["min", 48, ["*", ["coalesce", ["get", "r"], 8000], 480 * PX]]]]];
   /* t443: Blur slider (0.5x to 2.5x, saved) scales every stop of the gradient radius; the radius also grows as you zoom in */
   var BLUR_KEY = "sunny-cellcover-blur", blur = 1;
-  try { var bv = +localStorage.getItem(BLUR_KEY); if (bv >= 0.5 && bv <= 2.5) blur = bv; } catch (e) {}
+  try { var bv = +localStorage.getItem(BLUR_KEY); if (bv >= 0.5 && bv <= 2.5) blur = bv; } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
   var radAll = () => {
     var out = ["interpolate", ["linear"], ["zoom"]];
     for (var i = 3; i < RAD_STOPS.length; i += 2) out.push(RAD_STOPS[i], blur === 1 ? RAD_STOPS[i + 1] : ["*", blur, RAD_STOPS[i + 1]]);
@@ -119,8 +119,8 @@
   };
   function setBlur(v) {
     blur = Math.max(0.5, Math.min(2.5, (isFinite(+v) && +v !== 0 ? +v : 1)));
-    try { localStorage.setItem(BLUR_KEY, String(blur)); } catch (e) {}
-    if (map && map.getLayer("ca-cov-heat")) { try { map.setPaintProperty("ca-cov-heat", "heatmap-radius", radAll()); } catch (e2) {} }
+    try { localStorage.setItem(BLUR_KEY, String(blur)); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
+    if (map && map.getLayer("ca-cov-heat")) { try { map.setPaintProperty("ca-cov-heat", "heatmap-radius", radAll()); } catch (e2) { keepFailure(e2, ["QuotaExceededError", "SecurityError"]); } }
     var val = document.querySelector(".cov-blur .hi-year-range-val");
     if (val) val.textContent = blur.toFixed(1) + "x";
   }

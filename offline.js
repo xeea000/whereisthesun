@@ -29,7 +29,7 @@
     try {
       if (v) localStorage.setItem("sunny-off-" + id, JSON.stringify(v));
       else localStorage.removeItem("sunny-off-" + id);
-    } catch (e) {}
+    } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
   }
   function tileX(lng, z) {
     return Math.floor((lng + 180) / 360 * Math.pow(2, z));

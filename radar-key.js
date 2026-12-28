@@ -27,7 +27,7 @@
       var img = ctx.getImageData(0, 0, w, h);
       keyPixels(img.data);
       ctx.putImageData(img, 0, 0);
-    } catch (eK) {}
+    } catch (eK) { keepFailure(eK); }
   }
   function makeCanvas(w, h) {
     if (typeof OffscreenCanvas === "function") return new OffscreenCanvas(w, h);

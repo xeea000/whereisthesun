@@ -152,7 +152,7 @@ var PAUSE_ICO_HTML;
     var frac01 = max <= 0 ? 0 : (clampLoopStart(loopStartFrac) / max);
     if (frac01 < 0) frac01 = 0;
     if (frac01 > 1) frac01 = 1;
-    try { localStorage.setItem(LOOP_START_KEY, String(frac01)); } catch (eP) {}
+    try { localStorage.setItem(LOOP_START_KEY, String(frac01)); } catch (eP) { keepFailure(eP, ["QuotaExceededError", "SecurityError"]); }
     savedLoopStartFrac = frac01;
   }
   function ensureLoopStartInited() {
@@ -337,7 +337,7 @@ var PAUSE_ICO_HTML;
     playLoop = !!on;
     if (toggleLoop) toggleLoop.checked = playLoop;
     syncLoopButtonUi();
-    try { localStorage.setItem(LOOP_KEY, playLoop ? "1" : "0"); } catch (eL) {}
+    try { localStorage.setItem(LOOP_KEY, playLoop ? "1" : "0"); } catch (eL) { keepFailure(eL, ["QuotaExceededError", "SecurityError"]); }
   }
   function normalizePlaySpeed(v) {
     var n = Number(v);
@@ -397,7 +397,7 @@ var PAUSE_ICO_HTML;
     playSpeed = normalizePlaySpeed(v);
     if (playSpeedEl) playSpeedEl.value = String(playSpeed);
     syncSpeedButtonUi();
-    try { localStorage.setItem(SPEED_KEY, String(playSpeed)); } catch (eS) {}
+    try { localStorage.setItem(SPEED_KEY, String(playSpeed)); } catch (eS) { keepFailure(eS, ["QuotaExceededError", "SecurityError"]); }
   }
   /* opt25/opt26: one .tbtn-ico slot -- swap path; keep is-on + Pause while playing/retrying */
   function setPlayButtonPlaying(on) {
@@ -491,7 +491,7 @@ var PAUSE_ICO_HTML;
         if (!(playImgCache[meta.key] && playImgCache[meta.key].ok)) {
           jobs.push(loadImageSrc(meta.url, false, meta.key));
         }
-      } catch (eW) {}
+      } catch (eW) { keepFailure(eW); }
     }
     if (!jobs.length) return Promise.resolve(count);
     return Promise.all(jobs).then(() => {
@@ -521,7 +521,7 @@ var PAUSE_ICO_HTML;
       if (el.parentNode && map && map.getContainer && el.parentNode === map.getCanvasContainer()) {
         document.body.appendChild(el);
       }
-    } catch (eHide) {}
+    } catch (eHide) { keepFailure(eHide); }
   }
   function ensureCloudMap() {
     /* opt11: no second MapLibre -- hide leftover #cloud-map DOM */

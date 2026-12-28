@@ -13,7 +13,7 @@ var labelsIdleHealArmed, labelsHealBusy;
           armPlayGestureWatch();
           return;
         }
-      } catch (eArm) {}
+      } catch (eArm) { keepFailure(eArm); }
       forceClearPlayGesture("watchdog");
     }, PLAY_GESTURE_MAX_MS);
   }
@@ -50,11 +50,11 @@ var labelsIdleHealArmed, labelsHealBusy;
       /* hide the 1 km visible layer during play history; keep it at the latest frame */
       var atEnd = cloudIndex >= sliderMax();
       if (atEnd) {
-        try { applyHires(); } catch (eAh) {}
+        try { applyHires(); } catch (eAh) { keepFailure(eAh); }
       } else {
         hideHiresClouds();
       }
-    } catch (eLock) {}
+    } catch (eLock) { keepFailure(eLock); }
   }
   function beginPlayMapLock() {
     /* opt23: on first pan/zoom while Play -- drop fixed WMS, show map-synced tiles NOW */
@@ -88,7 +88,7 @@ var labelsIdleHealArmed, labelsHealBusy;
           endPlayMapLock();
           return;
         }
-      } catch (eStill) {}
+      } catch (eStill) { keepFailure(eStill); }
       syncCloudMap(true);
       playLruClear();
       omPlayGrid = null;
@@ -159,7 +159,7 @@ var labelsIdleHealArmed, labelsHealBusy;
     }
     /* opt203: both overlays off -- no GIBS/IEM tile fetch or warm */
     if (overlayNone) {
-      try { setMapLibreCloudsHidden(true); } catch (eNone) {}
+      try { setMapLibreCloudsHidden(true); } catch (eNone) { keepFailure(eNone); }
       return Promise.resolve();
     }
     var p;
@@ -173,7 +173,7 @@ var labelsIdleHealArmed, labelsHealBusy;
       });
     } else if (playMode && scrubbing && !playUseOpenMeteo) {
       /* opt64: scrub draws the keyed canvas at the playhead; nearest loaded frame while loading */
-      try { softShowPlayOverlayAfterGesture(); } catch (eScrShow) {}
+      try { softShowPlayOverlayAfterGesture(); } catch (eScrShow) { keepFailure(eScrShow); }
       paintContinuousClouds();
       p = Promise.resolve(true);
     } else {
@@ -226,7 +226,7 @@ var labelsIdleHealArmed, labelsHealBusy;
         var c = map.getCenter();
         if (c && isFinite(c.lng) && isFinite(c.lat)) return { lon: c.lng, lat: c.lat };
       }
-    } catch (eC) {}
+    } catch (eC) { keepFailure(eC); }
     return { lon: -79, lat: 28 };
   }
   /*
@@ -263,15 +263,15 @@ var labelsIdleHealArmed, labelsHealBusy;
   function hideHiresClouds() {
     ["iem-vis", "vis-fill-east", "vis-fill-west"].forEach((id) => {
       if (map.getLayer(id)) {
-        try { map.setLayoutProperty(id, "visibility", "none"); } catch (eH) {}
-        try { applyCloudPaintMain(id, 0); } catch (eP) {}
+        try { map.setLayoutProperty(id, "visibility", "none"); } catch (eH) { keepFailure(eH); }
+        try { applyCloudPaintMain(id, 0); } catch (eP) { keepFailure(eP); }
       }
     });
   }
   function showVisFillLayers(op) {
     visFillLayerIds().forEach((id) => {
       if (!map.getLayer(id)) return;
-      try { map.setLayoutProperty(id, "visibility", "visible"); } catch (eV) {}
+      try { map.setLayoutProperty(id, "visibility", "visible"); } catch (eV) { keepFailure(eV); }
       applyCloudPaintMain(id, op);
     });
   }
@@ -296,13 +296,13 @@ var labelsIdleHealArmed, labelsHealBusy;
       }
       showVisFillLayers(iemOp);
       if (map.getLayer(GIBS_LAYER)) {
-        try { map.setLayoutProperty(GIBS_LAYER, "visibility", "none"); } catch (eHideG) {}
+        try { map.setLayoutProperty(GIBS_LAYER, "visibility", "none"); } catch (eHideG) { keepFailure(eHideG); }
         applyCloudPaint(GIBS_LAYER, 0);
       }
     } else {
       hideHiresClouds();
       if (map.getLayer(GIBS_LAYER)) {
-        try { map.setLayoutProperty(GIBS_LAYER, "visibility", "visible"); } catch (eG2) {}
+        try { map.setLayoutProperty(GIBS_LAYER, "visibility", "visible"); } catch (eG2) { keepFailure(eG2); }
         applyCloudPaint(GIBS_LAYER, gibsEffectiveOpacity());
       }
     }
@@ -342,13 +342,13 @@ var labelsIdleHealArmed, labelsHealBusy;
       map.setLayoutProperty(id, "visibility", id === active ? "visible" : "none");
     }
     window.SunnyVectorBase.apply(basemapMode);
-    if (window.SunnyKit && window.SunnyKit.mapBrightness) try { window.SunnyKit.mapBrightness.refresh(map); } catch (eBr) {}
+    if (window.SunnyKit && window.SunnyKit.mapBrightness) try { window.SunnyKit.mapBrightness.refresh(map); } catch (eBr) { keepFailure(eBr); }
     restackBasemap();
   }
   function setBasemapMode(mode) {
     if (mode !== "roads" && mode !== "satellite" && mode !== "dark") mode = "roads";
     basemapMode = mode;
-    try { localStorage.setItem(BASEMAP_KEY, basemapMode); } catch (eSet) {}
+    try { localStorage.setItem(BASEMAP_KEY, basemapMode); } catch (eSet) { keepFailure(eSet, ["QuotaExceededError", "SecurityError"]); }
     var seg = document.getElementById("basemap-seg");
     if (seg) {
       var buttons = seg.querySelectorAll(".seg-btn");
@@ -411,7 +411,7 @@ var labelsIdleHealArmed, labelsHealBusy;
       }, before);
       try {
         if (map.setLayerZoomRange) map.setLayerZoomRange(id, 0, maxZ);
-      } catch (eZ) {}
+      } catch (eZ) { keepFailure(eZ); }
     }
   }
   function addHiresSources() {
@@ -494,12 +494,12 @@ var labelsIdleHealArmed, labelsHealBusy;
       for (i = 0; i < overlayIds.length; i++) {
         id = overlayIds[i];
         if (map.getLayer(id)) {
-          try { map.moveLayer(id, before); } catch (eMv) {}
+          try { map.moveLayer(id, before); } catch (eMv) { keepFailure(eMv); }
         }
       }
       applyOverlay();
-      try { map.triggerRepaint(); } catch (eRp) {}
-    } catch (eHeal) {}
+      try { map.triggerRepaint(); } catch (eRp) { keepFailure(eRp); }
+    } catch (eHeal) { keepFailure(eHeal); }
     labelsHealBusy = false;
   }
   function armLabelsIdleHeal() {
@@ -513,7 +513,7 @@ var labelsIdleHealArmed, labelsHealBusy;
       } else if (map.style && map.style.glyphManager == null && map.getStyle) {
         /* older fallback: style already may omit glyphs */
       }
-    } catch (eGlyph) {}
+    } catch (eGlyph) { keepFailure(eGlyph); }
     if (!map.getSource("ofm")) {
       map.addSource("ofm", {
         type: "vector",

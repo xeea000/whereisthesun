@@ -19,12 +19,12 @@
     try { return sessionStorage.getItem(KEY) === "1"; } catch (e) { return false; }
   }
   function setSessionSkip() {
-    try { sessionStorage.setItem(KEY, "1"); } catch (e) {}
+    try { sessionStorage.setItem(KEY, "1"); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
   }
   function notifyHold() {
     var fns = holdListeners.slice();
     for (var i = 0; i < fns.length; i++) {
-      try { fns[i](); } catch (eN) {}
+      try { fns[i](); } catch (eN) { keepFailure(eN, ["QuotaExceededError", "SecurityError"]); }
     }
   }
   function setHoldMs(ms) {
@@ -92,8 +92,8 @@
     if (!t || !t.getAttribute) return;
     var act = t.getAttribute("data-act");
     if (!act) return;
-    try { ev.preventDefault(); } catch (eP) {}
-    try { ev.stopPropagation(); } catch (eS) {}
+    try { ev.preventDefault(); } catch (eP) { keepFailure(eP); }
+    try { ev.stopPropagation(); } catch (eS) { keepFailure(eS); }
     if (act === "allow") {
       allowedThisPage = true;
       setHoldMs(HOLD_AFTER_CONFIRM_MS);
@@ -114,7 +114,7 @@
   function chainWaiting(resolve) {
     var prev = waiting;
     waiting = (choice) => {
-      try { prev(choice); } catch (ePrev) {}
+      try { prev(choice); } catch (ePrev) { keepFailure(ePrev); }
       resolve(choice);
     };
   }
@@ -131,7 +131,7 @@
     el.hidden = false;
     requestAnimationFrame(paintCardOn);
     var btn = el.querySelector(".geo-ask-allow");
-    if (btn) try { btn.focus(); } catch (e) {}
+    if (btn) try { btn.focus(); } catch (e) { keepFailure(e); }
     notifyHold();
   }
   function paintCardOn() {

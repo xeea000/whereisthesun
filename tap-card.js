@@ -51,7 +51,7 @@
     M.prototype.addLayer = addOwned;
   }
   function addOwned(spec, ...a) {
-    try { if (spec && spec.id && !owners[spec.id]) owners[spec.id] = ownerOf(spec); } catch (e) {}
+    try { if (spec && spec.id && !owners[spec.id]) owners[spec.id] = ownerOf(spec); } catch (e) { keepFailure(e); }
     return addLayer.call(this, spec, ...a);
   }
   var onNow = (id) => { var D = L(); return !!id && D && D.isOn(id); };

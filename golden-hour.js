@@ -46,7 +46,7 @@
     var ls = map.getStyle().layers, top = -1;
     ls.forEach((l, i) => { if (/^(gibs|iem-vis|vis-fill|msg-clouds|radar|light-cloud|lc-)/.test(l.id)) top = i; });
     var i = ls.findIndex((l) => l.id === "gold-fill"), nxt = ls[top + 1] && ls[top + 1].id;
-    if (top >= 0 && i > top + 1 && nxt) { try { map.moveLayer("gold-fill", nxt); } catch (e) {} }
+    if (top >= 0 && i > top + 1 && nxt) { try { map.moveLayer("gold-fill", nxt); } catch (e) { keepFailure(e); } }
   };
   var bandsOn = (on) => { return K.kids.layerOn(on, "goldenhour-bands", true); };
   var apply = (map, on) => {
@@ -55,7 +55,7 @@
     on = bandsOn(on);
     if (on) {
       try { draw(map); low(map); } catch (e) { setTimeout(() => { if (L.isOn("goldenhour")) apply(map, true); }, 2000); return; } /* style not ready yet */
-      timer = setInterval(() => { try { draw(map); } catch (e) {} }, 60000);
+      timer = setInterval(() => { try { draw(map); } catch (e) { keepFailure(e); } }, 60000);
     }
     K.vis(map, IDS, on);
   };

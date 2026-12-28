@@ -12,7 +12,7 @@
     try {
       map.setPaintProperty(layerId, "raster-opacity-transition", { duration: ms, delay: 0 });
       map.setPaintProperty(layerId, "raster-opacity", op);
-    } catch (eOp) {}
+    } catch (eOp) { keepFailure(eOp); }
   }
   function tilesReady(h) {
     try {
@@ -29,7 +29,7 @@
     if (cur !== h) return;
     cur = null;
     clearOverlayStyle(h.overlay);
-    try { h.map.off("sourcedata", h.onData); } catch (eOff) {}
+    try { h.map.off("sourcedata", h.onData); } catch (eOff) { keepFailure(eOff); }
     setOpacity(h.map, h.layerId, h.targetOp(), 0);
     h.done();
   }
@@ -53,7 +53,7 @@
     cur = null;
     clearTimeout(h.maxTimer);
     clearTimeout(h.fadeTimer);
-    try { h.map.off("sourcedata", h.onData); } catch (eOff) {}
+    try { h.map.off("sourcedata", h.onData); } catch (eOff) { keepFailure(eOff); }
     clearOverlayStyle(h.overlay);
     if (h.overlay) h.overlay.style.opacity = "";
   }

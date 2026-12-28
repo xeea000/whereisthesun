@@ -26,7 +26,7 @@
   function overlayMode() {
     try {
       if (localStorage.getItem("sunny-overlay-none") === "1") return "none";
-    } catch (e) {}
+    } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
     var b = document.querySelector("#overlay-seg .seg-btn.is-on");
     return b ? (b.getAttribute("data-overlay") || "") : "";
   }
@@ -41,7 +41,7 @@
       var s = document.querySelector('#overlay-seg [data-overlay="' + mode + '"]');
       /* opt242: the seg button toggles; clicking the mode that is already on would turn it off */
       if (s && !s.classList.contains("is-on")) s.click();
-    } catch (e) {}
+    } catch (e) { keepFailure(e); }
   }
   /* layer filters stored per layer; box is the blade control that owns them */
   var FILTERS = [
@@ -67,7 +67,7 @@
       try {
         var v = localStorage.getItem(F.key);
         if (v != null) y[F.id] = v;
-      } catch (e) {}
+      } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
     });
     return Object.keys(y).length ? y : null;
   }
@@ -75,7 +75,7 @@
     FILTERS.forEach((F) => {
       if (y[F.id] == null) return;
       var v = String(y[F.id]);
-      try { localStorage.setItem(F.key, v); } catch (e) {}
+      try { localStorage.setItem(F.key, v); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
       var box = document.querySelector(F.box);
       if (!box) return;
       var ins = box.querySelectorAll('input[type="range"]');
@@ -90,7 +90,7 @@
     try {
       var v = localStorage.getItem("sunny-cloud-opacity");
       if (v != null && isFinite(Number(v))) return Number(v);
-    } catch (e) {}
+    } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
     var el = document.getElementById("cloud-opacity");
     return el && !el.disabled ? Number(el.value) : NaN;
   }
@@ -102,7 +102,7 @@
       return;
     }
     /* radar holds the slider; the saved value comes back when clouds return */
-    try { localStorage.setItem("sunny-cloud-opacity", String(pct)); } catch (e) {}
+    try { localStorage.setItem("sunny-cloud-opacity", String(pct)); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
     if (typeof cloudOpacitySavedForRadar !== "undefined") cloudOpacitySavedForRadar = pct;
   }
   function collectKids(defs, has) {
@@ -140,7 +140,7 @@
       if (!feats.length && layers.length) {
         feats = map.queryRenderedFeatures([[pt.x - 10, pt.y - 10], [pt.x + 10, pt.y + 10]], { layers: layers });
       }
-    } catch (e) {}
+    } catch (e) { keepFailure(e); }
     var f = feats[0];
     var o = { g: [r4(info.lng), r4(info.lat)] };
     if (f) {
@@ -299,23 +299,23 @@
     if (st.y) applyFilters(st.y);
     if (st.f && window.SunnyMtg) {
       if (st.f.mtg && window.SunnyMtg.setFilter) {
-        try { window.SunnyMtg.setFilter(st.f.mtg); } catch (e) {}
+        try { window.SunnyMtg.setFilter(st.f.mtg); } catch (e) { keepFailure(e); }
       }
       if (st.f.mb && window.SunnyMtg.setBusyRange && st.f.mb.length === 2) {
-        try { window.SunnyMtg.setBusyRange(st.f.mb[0], st.f.mb[1]); } catch (e) {}
+        try { window.SunnyMtg.setBusyRange(st.f.mb[0], st.f.mb[1]); } catch (e) { keepFailure(e); }
       }
     }
     if (st.bi != null && window.SunnyBeachIcons && window.SunnyBeachIcons.setScale) {
-      try { window.SunnyBeachIcons.setScale(st.bi); } catch (e) {}
+      try { window.SunnyBeachIcons.setScale(st.bi); } catch (e) { keepFailure(e); }
     }
     if (st.ms != null && window.SunnyKit && window.SunnyKit.markerScale) {
-      try { window.SunnyKit.markerScale.set(st.ms); } catch (e) {}
+      try { window.SunnyKit.markerScale.set(st.ms); } catch (e) { keepFailure(e); }
     }
     if (st.br != null && window.SunnyKit && window.SunnyKit.mapBrightness) {
-      try { window.SunnyKit.mapBrightness.set(st.br); } catch (e) {}
+      try { window.SunnyKit.mapBrightness.set(st.br); } catch (e) { keepFailure(e); }
     }
     if (st.rs != null && window.SunnyKit && window.SunnyKit.magnitude) {
-      try { window.SunnyKit.magnitude.setRelative(st.rs !== 0); } catch (e) {}
+      try { window.SunnyKit.magnitude.setRelative(st.rs !== 0); } catch (e) { keepFailure(e); }
     }
   }
   function matchFeat(f, key) {
@@ -337,7 +337,7 @@
       if (layers.length) {
         feats = map.queryRenderedFeatures([[pt.x - 12, pt.y - 12], [pt.x + 12, pt.y + 12]], { layers: layers });
       }
-    } catch (e) {}
+    } catch (e) { keepFailure(e); }
     if (sel.k) feats = feats.filter((f) => { return matchFeat(f, sel.k); });
     if (!feats.length) {
       setTimeout(() => { trySelect(sel, attempt + 1); }, 400);
@@ -345,7 +345,7 @@
     }
     try {
       map.fire("click", { lngLat: { lng: lng, lat: lat }, point: pt, features: feats });
-    } catch (e) {}
+    } catch (e) { keepFailure(e); }
   }
   function applyState(st) {
     if (!st || restoring || !mapOk()) return;
@@ -357,7 +357,7 @@
       if (isFinite(lat) && isFinite(lng) && isFinite(z)) {
         try {
           map.jumpTo({ center: [lng, lat], zoom: z, bearing: bearing == null ? 0 : bearing, pitch: pitch == null ? 0 : pitch });
-        } catch (e) {}
+        } catch (e) { keepFailure(e); }
       }
       applyLayers(st);
       var waits = 0;

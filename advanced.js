@@ -4,7 +4,7 @@
 (() => {
   "use strict";
   var get = (k, d) => { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } };
-  var put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  var put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); } };
   function fps(on) { var f = document.getElementById("fps"); if (f) f.style.display = on ? "" : "none"; }
   function init() {
     var pop = document.getElementById("settings-pop"), lag = document.getElementById("lag-controls");

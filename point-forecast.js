@@ -154,7 +154,7 @@
         var ll = popup.getLngLat && popup.getLngLat();
         if (!popup.isOpen() || !ll || !isFinite(ll.lng) || !isFinite(ll.lat)) return;
         if (!map.getBounds().contains(ll)) popup.remove();
-      } catch (e) {}
+      } catch (e) { keepFailure(e); }
     });
     document.addEventListener("click", onDoc, true);
   }

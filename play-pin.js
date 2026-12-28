@@ -37,7 +37,7 @@
   };
   var underlay = (show) => {
     if (!clouds() || !playMode) return;
-    try { setMapLibreCloudsHidden(!show); } catch (e) {}
+    try { setMapLibreCloudsHidden(!show); } catch (e) { keepFailure(e); }
   };
   var follow = () => {
     if (!pin) return;
@@ -81,11 +81,11 @@
         try {
           if (radarOn()) radarCompBuild(i);
           else kickLoadCloudIndex(i);
-        } catch (e) {}
+        } catch (e) { keepFailure(e); }
       });
     });
   };
-  var paintNow = () => { try { if (radarOn()) paintContinuousRadar(); else paintContinuousClouds(); } catch (e) {} };
+  var paintNow = () => { try { if (radarOn()) paintContinuousRadar(); else paintContinuousClouds(); } catch (e) { keepFailure(e); } };
   var ghost = () => {
     var r = rect();
     var out = [];
@@ -100,7 +100,7 @@
         var cs = getComputedStyle(c);
         if (cs.display === "none" || cs.visibility === "hidden" || +cs.opacity === 0) return;
         if (c.tagName === "IMG" && !c.naturalWidth) return;
-        try { ctx.globalAlpha = (isFinite(+cs.opacity) && +cs.opacity !== 0 ? +cs.opacity : 1); ctx.drawImage(c, r.x, r.y, r.w, r.h); } catch (e) {}
+        try { ctx.globalAlpha = (isFinite(+cs.opacity) && +cs.opacity !== 0 ? +cs.opacity : 1); ctx.drawImage(c, r.x, r.y, r.w, r.h); } catch (e) { keepFailure(e); }
       });
       g.style.cssText = "position:absolute;left:0;top:0;width:" + r.W + "px;height:" + r.H + "px;pointer-events:none;transition:opacity .35s;opacity:" + (getComputedStyle(el).opacity || 1);
       g.style.zIndex = getComputedStyle(el).zIndex;

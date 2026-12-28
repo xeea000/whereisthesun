@@ -76,7 +76,7 @@
       if (r >= 50 && r <= 1500) EV_R[k] = r;
       if (v != null) EV_ON[k] = v === "1";
     });
-  } catch (e) {}
+  } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
   var evMap = null, evPts = null, evT = 0, evCan = null;
   /* t443: range is drawn as one picture of the view (a canvas turned into an image on the map): every disc painted solid, then shown
    * see-through, so overlapping discs merge into one shaded area instead of piling up into solid colour. Redrawn when the map stops */
@@ -153,13 +153,13 @@
       var cb = mustFind(box, "input[type=checkbox]"), sl = mustFind(box, "input[type=range]"), val = mustFind(box, ".hi-year-range-val");
       cb.addEventListener("change", () => {
         EV_ON[k] = cb.checked;
-        try { localStorage.setItem("sunny-ev-ring-" + k, cb.checked ? "1" : "0"); } catch (e) {}
+        try { localStorage.setItem("sunny-ev-ring-" + k, cb.checked ? "1" : "0"); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
         if (cb.checked && !L.isOn("ev")) L.set("ev", true);
         ringSoon();
       });
       sl.addEventListener("input", () => {
         EV_R[k] = +sl.value; val.textContent = sl.value + " km";
-        try { localStorage.setItem("sunny-ev-range-" + k, sl.value); } catch (e) {}
+        try { localStorage.setItem("sunny-ev-range-" + k, sl.value); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
         ringSoon();
       });
     });

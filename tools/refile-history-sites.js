@@ -352,7 +352,7 @@ function main() {
     n++;
   }
   var shotDir = "/workspace/t423";
-  try { fs.mkdirSync(shotDir, { recursive: true }); } catch (e) {}
+  try { fs.mkdirSync(shotDir, { recursive: true }); } catch (e) { throw e; }
   fs.writeFileSync(path.join(shotDir, "scotland-spotcheck-298.json"), JSON.stringify(picks, null, 2));
   console.log("spotcheck", picks.length, path.join(shotDir, "scotland-spotcheck-298.json"));
 }

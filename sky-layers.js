@@ -86,7 +86,7 @@
       if (!b) return;
       var prev = aurUrl;
       aurUrl = URL.createObjectURL(b);
-      try { aurAdd(map, aurUrl); } catch (e) {}
+      try { aurAdd(map, aurUrl); } catch (e) { keepFailure(e); }
       if (prev) setTimeout(() => { URL.revokeObjectURL(prev); }, 5000);
     }, "image/png");
   }
@@ -104,7 +104,7 @@
   function redraw() {
     TUNE = aurTune();
     if (redrawQ || !lastD || !mapRef) return;
-    redrawQ = requestAnimationFrame(() => { redrawQ = 0; try { aurPush(mapRef, aurImage(lastD)); } catch (e) {} });
+    redrawQ = requestAnimationFrame(() => { redrawQ = 0; try { aurPush(mapRef, aurImage(lastD)); } catch (e) { keepFailure(e); } });
   }
   window.SunnyAurora = { at: (lon, lat) => (L.isOn("aurora") && aurGrid ? aurAt(lon, lat) : 0), time: () => aurTime, redraw: redraw };
   function aurApply(map, on) {
@@ -114,7 +114,7 @@
     aurData().then((d) => {
       if (!L.isOn("aurora")) return;
       lastD = d; mapRef = map;
-      try { aurPush(map, aurImage(d)); aurTop(map); } catch (e) {}
+      try { aurPush(map, aurImage(d)); aurTop(map); } catch (e) { keepFailure(e); }
       K.vis(map, AUR_IDS, L.isOn("aurora"));
     }).catch(() => {});
   }
@@ -123,7 +123,7 @@
     tip: "NOAA 30-minute aurora forecast: chance of seeing the northern lights overhead",
     apply: aurApply,
     attach: (map, on) => {
-      map.on("styledata", () => { try { aurTop(map); } catch (e) {} });
+      map.on("styledata", () => { try { aurTop(map); } catch (e) { keepFailure(e); } });
       map.on("idle", () => { if (L.isOn("aurora") && !map.getLayer("aurora-dot")) aurApply(map, true); });
       setInterval(() => { if (L.isOn("aurora")) aurApply(map, true); }, 30 * 60000 + 5000); /* after the 30-minute keep runs out */
       map.on("click", (e) => {

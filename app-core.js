@@ -193,7 +193,7 @@ var map, GOES_STEP_MS, GOES_AVAIL_LAG_MS, GOES_PROBE_TTL_MS, GOES_PROBE_BACK_STE
     });
     if (ctrl) {
       timer = setTimeout(() => {
-        try { ctrl.abort(); } catch (eA) {}
+        try { ctrl.abort(); } catch (eA) { keepFailure(eA); }
       }, 6000);
       p = p.then((ok) => {
         clearTimeout(timer);
@@ -338,10 +338,10 @@ var map, GOES_STEP_MS, GOES_AVAIL_LAG_MS, GOES_PROBE_TTL_MS, GOES_PROBE_BACK_STE
     ["modis", "viirs"].forEach((id) => {
       try {
         if (map.getLayer(id)) map.removeLayer(id);
-      } catch (eL) {}
+      } catch (eL) { keepFailure(eL); }
       try {
         if (map.getSource(id)) map.removeSource(id);
-      } catch (eS) {}
+      } catch (eS) { keepFailure(eS); }
     });
   }
   function refreshHiresRaster(srcId, url) {
@@ -352,7 +352,7 @@ var map, GOES_STEP_MS, GOES_AVAIL_LAG_MS, GOES_PROBE_TTL_MS, GOES_PROBE_BACK_STE
         var cur = src.tiles && src.tiles[0];
         if (cur !== url) src.setTiles([url]);
       } catch (eRef) {
-        try { src.setTiles([url]); } catch (e2) {}
+        try { src.setTiles([url]); } catch (e2) { keepFailure(e2); }
       }
     }
   }
@@ -382,7 +382,7 @@ var map, GOES_STEP_MS, GOES_AVAIL_LAG_MS, GOES_PROBE_TTL_MS, GOES_PROBE_BACK_STE
     n = 5;
     try {
       if (typeof window !== "undefined" && window.innerWidth < 700) n = 4;
-    } catch (eN) {}
+    } catch (eN) { keepFailure(eN); }
     if (max + 1 < n) n = max + 1;
     if (n > 6) n = 6;
     if (n < 2) return [0, max];
@@ -440,14 +440,14 @@ function sunnyStep01() {
     try {
       var sv = localStorage.getItem(WIND_VIS_KEY);
       if (sv != null && sv !== "" && isFinite(Number(sv))) v = Math.max(0, Math.min(100, Number(sv)));
-    } catch (eW) {}
+    } catch (eW) { keepFailure(eW, ["QuotaExceededError", "SecurityError"]); }
     windVisK = v / 100;
     if (windVisInput) {
       windVisInput.value = String(v);
       windVisInput.addEventListener("input", () => {
         var n = Math.max(0, Math.min(100, (isFinite(Number(windVisInput.value)) ? Number(windVisInput.value) : 0)));
         windVisK = n / 100;
-        try { localStorage.setItem(WIND_VIS_KEY, String(n)); } catch (eS) {}
+        try { localStorage.setItem(WIND_VIS_KEY, String(n)); } catch (eS) { keepFailure(eS, ["QuotaExceededError", "SecurityError"]); }
       });
     }
   })();
@@ -510,7 +510,7 @@ function sunnyStep01() {
     if (savedBasemap === "roads" || savedBasemap === "satellite" || savedBasemap === "dark") {
       basemapMode = savedBasemap;
     }
-  } catch (eBasemap) {}
+  } catch (eBasemap) { keepFailure(eBasemap, ["QuotaExceededError", "SecurityError"]); }
   try {
     savedOp = localStorage.getItem(OPACITY_KEY);
     if (savedOp != null && cloudOpacityEl) {
@@ -521,19 +521,19 @@ function sunnyStep01() {
         cloudOpacity = opN / 100;
       }
     }
-  } catch (eOp) {}
+  } catch (eOp) { keepFailure(eOp); }
   try {
     savedLabels = localStorage.getItem(LABELS_KEY);
     if (toggleMap && (savedLabels === "1" || savedLabels === "0")) {
       toggleMap.checked = savedLabels === "1";
     }
-  } catch (eLab) {}
+  } catch (eLab) { keepFailure(eLab, ["QuotaExceededError", "SecurityError"]); }
   try {
     savedIntl = localStorage.getItem(INTL_KEY);
     if (toggleIntl && (savedIntl === "1" || savedIntl === "0")) {
       toggleIntl.checked = savedIntl === "1";
     }
-  } catch (eIntl) {}
+  } catch (eIntl) { keepFailure(eIntl, ["QuotaExceededError", "SecurityError"]); }
   try {
     savedOverlay = localStorage.getItem(OVERLAY_KEY);
     savedRadar = localStorage.getItem(RADAR_KEY);
@@ -551,20 +551,20 @@ function sunnyStep01() {
     } else if (savedNone === "0") {
       overlayNone = false;
     }
-  } catch (eRadar) {}
+  } catch (eRadar) { keepFailure(eRadar); }
   windOn = false; /* opt53: default off -- light boot */
   try {
     savedWind = localStorage.getItem(WIND_KEY);
     if (savedWind === "1") windOn = true;
     else if (savedWind === "0") windOn = false;
     if (toggleWind) toggleWind.checked = !!windOn;
-  } catch (eWind) {}
+  } catch (eWind) { keepFailure(eWind, ["QuotaExceededError", "SecurityError"]); }
   try {
     savedLoop = localStorage.getItem(LOOP_KEY);
     if (savedLoop === "0") playLoop = false;
     else if (savedLoop === "1") playLoop = true;
     /* absent / other -> default ON */
-  } catch (eLoop) {}
+  } catch (eLoop) { keepFailure(eLoop, ["QuotaExceededError", "SecurityError"]); }
   try {
     savedSpeed = localStorage.getItem(SPEED_KEY);
     if (savedSpeed != null) {
@@ -573,19 +573,19 @@ function sunnyStep01() {
         playSpeed = spN;
       }
     }
-  } catch (eSpeed) {}
+  } catch (eSpeed) { keepFailure(eSpeed, ["QuotaExceededError", "SecurityError"]); }
   try {
     savedRange = localStorage.getItem(RANGE_KEY);
     rN = Number(savedRange);
     if (rN === 6 || rN === 12 || rN === 24) HOURS_BACK = rN;
-  } catch (eRange) {}
+  } catch (eRange) { keepFailure(eRange, ["QuotaExceededError", "SecurityError"]); }
   try {
     savedLs = localStorage.getItem(LOOP_START_KEY);
     if (savedLs != null && savedLs !== "") {
       lsN = Number(savedLs);
       if (isFinite(lsN) && lsN >= 0 && lsN <= 1) _sunnySavedLoopStartFrac = lsN;
     }
-  } catch (eLs) {}
+  } catch (eLs) { keepFailure(eLs, ["QuotaExceededError", "SecurityError"]); }
   if (playSpeedEl) playSpeedEl.value = String(playSpeed);
   allMode = false;
   nearbyBeaches = [];
@@ -634,7 +634,7 @@ function sunnyStep01() {
         bootZoom = Number(ov.zoom);
       }
     }
-  } catch (eViewBoot) {}
+  } catch (eViewBoot) { keepFailure(eViewBoot); }
   var B = (u) => { return window.SunnyBaseUrl ? window.SunnyBaseUrl(u) : u; };
   map = new maplibregl.Map({
     container: "map",
@@ -682,8 +682,8 @@ function sunnyStep01() {
   });
   window.SunnyVectorBase.start(map);
   if (window.SunnyKit && window.SunnyKit.mapBrightness) {
-    try { window.SunnyKit.mapBrightness.refresh(map); } catch (eMb) {}
-    map.on("load", () => { try { window.SunnyKit.mapBrightness.refresh(map); } catch (e2) {} });
+    try { window.SunnyKit.mapBrightness.refresh(map); } catch (eMb) { keepFailure(eMb); }
+    map.on("load", () => { try { window.SunnyKit.mapBrightness.refresh(map); } catch (e2) { keepFailure(e2); } });
   }
     map.on("error", (e) => {
     try {
@@ -692,7 +692,7 @@ function sunnyStep01() {
       try {
         if (e && e.error && e.error.url) src = String(e.error.url);
         else if (e && e.sourceId) src = String(e.sourceId);
-      } catch (eSrc) {}
+      } catch (eSrc) { keepFailure(eSrc); }
       var blob = msg + " " + src;
       if (msg.indexOf("Could not load image") !== -1) return;
       if (msg.indexOf("Failed to fetch") !== -1) return;
@@ -701,7 +701,7 @@ function sunnyStep01() {
       if (/gibs\.earthdata\.nasa\.gov/i.test(blob)) return;
       if (/geo\.weather\.gc\.ca/i.test(blob)) return;
       if (/AjaxError|ImageError|source.*error/i.test(blob) && /\.png|wmts|tile/i.test(blob)) return;
-    } catch (eIgn) {}
+    } catch (eIgn) { keepFailure(eIgn); }
   });
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-left");
   map.addControl(

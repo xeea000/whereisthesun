@@ -60,7 +60,7 @@
     var o = origin();
     if (!on) return;
     if (!o) { K.vis(map, ["flight-band"], false); return; }
-    try { draw(map, o); K.vis(map, ["flight-band"], true); } catch (e) {}
+    try { draw(map, o); K.vis(map, ["flight-band"], true); } catch (e) { keepFailure(e); }
   }
   var leg = K.legKeys(BANDS.map((b, i) => { return [b[1], "area", i === BANDS.length - 1 ? "over 15 h" : (i ? BANDS[i - 1][0] + "\u2013" : "under ") + b[0] + " h"]; }));
   L.add({ id: "flighttime", name: "Flight time from pin", icon: "\ud83d\udd52", group: "Travel", dflt: true, apply: apply, legend: leg,

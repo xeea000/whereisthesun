@@ -31,7 +31,7 @@
     box.addEventListener("submit", (ev) => {
       ev.preventDefault();
       if (inp.value.trim().toLowerCase() === String(d.lock).toLowerCase()) {
-        try { localStorage.setItem("sunny-unlock-" + d.id, "1"); } catch (e) {}
+        try { localStorage.setItem("sunny-unlock-" + d.id, "1"); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
         close(true);
       } else { mustFind(box, ".lp-lock-err").hidden = false; inp.value = ""; inp.focus(); }
     });
@@ -49,7 +49,7 @@
     }
     if (d.set) d.set(on);
     else {
-      try { localStorage.setItem("sunny-L-" + d.id, on ? "1" : "0"); } catch (e) {}
+      try { localStorage.setItem("sunny-L-" + d.id, on ? "1" : "0"); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
       var t = document.getElementById("toggle-L-" + d.id);
       if (t) t.checked = on;
       if (map && d.apply) d.apply(map, on);
@@ -61,7 +61,7 @@
     refresh();
   }
   function add(d) {
-    if (window.SunnyLayersReset && !d.set) { try { localStorage.setItem("sunny-L-" + d.id, "0"); } catch (e) {} } /* opt153 one-time reset */
+    if (window.SunnyLayersReset && !d.set) { try { localStorage.setItem("sunny-L-" + d.id, "0"); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); } } /* opt153 one-time reset */
     defs.push(d);
     if (panel) build();
     if (map && d.attach) d.attach(map, isOn(d));
@@ -145,7 +145,7 @@
     var show = (o) => { box.hidden = !o; tw.textContent = o ? "\u25be" : "\u25b8"; tw.setAttribute("aria-expanded", o ? "true" : "false"); };
     show(open);
     var flip = (ev) => { ev.preventDefault(); ev.stopPropagation(); open = !open; show(open);
-      try { localStorage.setItem("sunny-L-" + d.id + "-open", open ? "1" : "0"); } catch (e) {} };
+      try { localStorage.setItem("sunny-L-" + d.id + "-open", open ? "1" : "0"); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); } };
     tw.addEventListener("click", flip);
     r.addEventListener("click", flip);
     r.insertBefore(tw, r.firstChild);
@@ -157,7 +157,7 @@
         ki.dataset.kid = k.id;
         ki.checked = saved(k.id, k.dflt);
         ki.addEventListener("change", () => {
-          try { localStorage.setItem("sunny-L-" + k.id, ki.checked ? "1" : "0"); } catch (e) {}
+          try { localStorage.setItem("sunny-L-" + k.id, ki.checked ? "1" : "0"); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
           if (ki.checked && !isOn(d)) setOn(d, true);
           if (d.kidSet) d.kidSet();
           if (d._legEl && typeof d.legend === "function") Html.fill(d._legEl, d.legend());
@@ -174,7 +174,7 @@
       d._legEl = lg;
     }
     if (typeof d.controls === "function") {
-      try { d.controls(box); } catch (e) {}
+      try { d.controls(box); } catch (e) { keepFailure(e); }
     }
     w.appendChild(r);
     w.appendChild(box);
@@ -214,7 +214,7 @@
   function clearKids(d) {
     if (!d.kids) return;
     d.kids.forEach((k) => {
-      try { localStorage.setItem("sunny-L-" + k.id, "0"); } catch (e) {}
+      try { localStorage.setItem("sunny-L-" + k.id, "0"); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
     });
     if (panel) {
       panel.querySelectorAll(".lp-kid input[data-kid]").forEach((i) => {
@@ -258,7 +258,7 @@
     try {
       var v = localStorage.getItem(key);
       if (v != null) open = v === "1";
-    } catch (e) {}
+    } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
     var wrap = el("div", "lp-head lp-sec lp-l" + lvl);
     var h = el("button", "lp-sec-fold lp-fold-h lp-l" + lvl);
     h.type = "button";
@@ -269,7 +269,7 @@
       h.setAttribute("aria-expanded", o ? "true" : "false");
     };
     set(open);
-    h.addEventListener("click", () => { open = !open; set(open); try { localStorage.setItem(key, open ? "1" : "0"); } catch (e) {} });
+    h.addEventListener("click", () => { open = !open; set(open); try { localStorage.setItem(key, open ? "1" : "0"); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); } });
     var inp = el("input");
     inp.type = "checkbox";
     inp.className = "lp-input lp-sec-input";
@@ -305,7 +305,7 @@
       });
     });
     refresh();
-    try { document.dispatchEvent(new CustomEvent("sunny-layers-ready")); } catch (e) {}
+    try { document.dispatchEvent(new CustomEvent("sunny-layers-ready")); } catch (e) { keepFailure(e); }
   }
   function setOpen(open) {
     panel.classList.toggle("is-open", open);
@@ -313,7 +313,7 @@
     var tab = document.getElementById("lp-tab");
     tab.setAttribute("aria-expanded", open ? "true" : "false");
     tab.textContent = open ? "\u2039" : "\u203a";
-    try { localStorage.setItem("sunny-lp-open", open ? "1" : "0"); } catch (e) {}
+    try { localStorage.setItem("sunny-lp-open", open ? "1" : "0"); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
     if (open) {
       /* opt204: load deferred layer scripts the first time the blade opens */
       if (window.SunnyLayerLazy) {
@@ -404,7 +404,7 @@
     document.body.appendChild(panel);
     build();
     var open = false;
-    try { open = localStorage.getItem("sunny-lp-open") === "1"; } catch (e) {}
+    try { open = localStorage.getItem("sunny-lp-open") === "1"; } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
     setOpen(open);
     document.addEventListener("change", () => { setTimeout(refresh, 0); });
     document.addEventListener("click", () => { setTimeout(refresh, 80); });
@@ -420,7 +420,7 @@
       if (++tries > 15) clearInterval(heal);
       defs.forEach((d) => {
         if (!d.apply || !d.taps || !isOn(d) || d.taps.some((id) => { return map.getLayer(id); })) return;
-        try { d.apply(map, true); } catch (e) {}
+        try { d.apply(map, true); } catch (e) { keepFailure(e); }
       });
     }, 4000);
     setTimeout(() => { if (window.SunnyLegend) window.SunnyLegend(map); }, 0); /* opt108 legend stack */
@@ -445,7 +445,7 @@
     var d = defs.filter((x) => { return x.taps && x.taps.indexOf(lid) >= 0; })[0];
     return d ? d.name : "";
   }, kidSet: (kidId, on) => {
-    try { localStorage.setItem("sunny-L-" + kidId, on ? "1" : "0"); } catch (e) {}
+    try { localStorage.setItem("sunny-L-" + kidId, on ? "1" : "0"); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
     document.querySelectorAll(".lp-kid input[data-kid]").forEach((i) => {
       if (i.dataset.kid !== kidId) return;
       if (i.checked !== !!on) i.checked = !!on;

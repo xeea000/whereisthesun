@@ -32,7 +32,7 @@
     pop.insertBefore(r, btn);
     var g = mustFind(r, "input");
     g.checked = on();
-    g.addEventListener("change", () => { try { localStorage.setItem("sunny-maxdetail", g.checked ? "1" : "0"); } catch (e) {} show(); });
+    g.addEventListener("change", () => { try { localStorage.setItem("sunny-maxdetail", g.checked ? "1" : "0"); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); } show(); });
   };
   L.add({ id: "maxdetail-attach", group: "none", attach: (m) => {
     map = m;

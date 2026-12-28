@@ -20,7 +20,7 @@
     var ls = map.getStyle().layers, top = -1;
     ls.forEach((l, i) => { if (/^(gibs|iem-vis|vis-fill|msg-clouds|radar|light-cloud|lc-)/.test(l.id)) top = i; });
     var i = ls.findIndex((l) => l.id === ID), nxt = ls[top + 1] && ls[top + 1].id;
-    if (top >= 0 && i > top + 1 && nxt) { try { map.moveLayer(ID, nxt); } catch (e) {} } /* above clouds, under every dot and line */
+    if (top >= 0 && i > top + 1 && nxt) { try { map.moveLayer(ID, nxt); } catch (e) { keepFailure(e); } } /* above clouds, under every dot and line */
   };
   var apply = (map, parentOn) => {
     var show = K.kids.layerOn(parentOn, KID, true);

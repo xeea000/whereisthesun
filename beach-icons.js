@@ -16,14 +16,14 @@
   var BASE = 0.75;
   var mode = "advanced";
   var scale = 1;
-  try { mode = localStorage.getItem(MODE_KEY) === "simple" ? "simple" : "advanced"; } catch (e) {}
+  try { mode = localStorage.getItem(MODE_KEY) === "simple" ? "simple" : "advanced"; } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
   var snap = (n) => { return Math.max(0.5, Math.min(3, Math.round(n * 4) / 4)); };
   try {
     var _sc = parseFloat(localStorage.getItem(SIZE_KEY));
     var _old = parseFloat(localStorage.getItem(OLD_SIZE_KEY));
     if (isFinite(_sc)) scale = snap(_sc);
     else if (isFinite(_old)) { scale = snap(_old / BASE); localStorage.setItem(SIZE_KEY, String(scale)); } /* a size chosen before stays on screen */
-  } catch (e) {}
+  } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
   // MapLibre 4.x rejects ["*", n, zoom-interp] for icon-size; bake scale into stops.
   var SIZE_STOPS = [3, 0.38, 7, 0.46, 10, 0.6, 13, 0.72, 15, 0.8];
   var iconSizeExpr = () => {
@@ -216,12 +216,12 @@
       var key = feats.map((f) => { return f.properties.id + f.properties.i; }).join("|");
       if (key !== lastKey) { lastKey = key; m.getSource("beach-suns").setData({ type: "FeatureCollection", features: feats }); }
       fetchBatch(lastList);
-    } catch (e) {}
+    } catch (e) { keepFailure(e); }
   };
   var applyScale = () => {
     var m = getMap();
     if (!m || !m.getLayer || !m.getLayer("beaches-sun")) return;
-    try { m.setLayoutProperty("beaches-sun", "icon-size", iconSizeExpr()); } catch (e) {}
+    try { m.setLayoutProperty("beaches-sun", "icon-size", iconSizeExpr()); } catch (e) { keepFailure(e); }
   };
   var _msHooked = false;
   var hookMarkerScale = () => {
@@ -235,7 +235,7 @@
     var n = Number(v);
     if (!isFinite(n)) return scale;
     scale = snap(n);
-    try { localStorage.setItem(SIZE_KEY, String(scale)); } catch (e) {}
+    try { localStorage.setItem(SIZE_KEY, String(scale)); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
     applyScale();
     sliders.forEach((s) => {
       s.input.value = String(scale);
@@ -246,7 +246,7 @@
   var getScale = () => { return scale; };
   var setMode = (v) => {
     mode = v === "simple" ? "simple" : "advanced";
-    try { localStorage.setItem(MODE_KEY, mode); } catch (e) {}
+    try { localStorage.setItem(MODE_KEY, mode); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
     lastKey = ""; paint(lastList);
   };
   /* "Detailed beach icons" checkbox + icon size slider: under Beaches in the blade and Settings. */

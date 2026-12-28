@@ -118,7 +118,7 @@ var windCellCounts;
         layer.style.zIndex = "3";
         layer.style.pointerEvents = "none";
       }
-    } catch (eWl) {}
+    } catch (eWl) { keepFailure(eWl); }
     windLayerEl = layer;
     var c = document.getElementById("wind-canvas");
     if (!c) {
@@ -172,7 +172,7 @@ var windCellCounts;
       layer.setAttribute("aria-hidden", "true");
       windParticles = [];
       if (windCtx && windCanvas) {
-        try { windCtx.clearRect(0, 0, windCanvas.width, windCanvas.height); } catch (eCl) {}
+        try { windCtx.clearRect(0, 0, windCanvas.width, windCanvas.height); } catch (eCl) { keepFailure(eCl); }
       }
     }
   }
@@ -413,7 +413,7 @@ var windCellCounts;
       }
       /* opt59: failed/limited fetch -> no data. Never cache an all-calm fake field. */
       if (nOk === 0) {
-        try { setStatus("Wind data unavailable right now (Open-Meteo) \u2014 will retry."); } catch (eNo) {}
+        try { setStatus("Wind data unavailable right now (Open-Meteo) \u2014 will retry."); } catch (eNo) { keepFailure(eNo); }
         return windField;
       }
       /* partial batch failure: fill gaps from nearest valid samples (no fake calm holes) */
@@ -474,7 +474,7 @@ var windCellCounts;
         if (!windOn || tabHidden) return;
         if (!field || !windFieldCoversView(field)) {
           if (!field) {
-            try { setStatus("Wind field empty \u2014 try again in a moment."); } catch (eEmpty2) {}
+            try { setStatus("Wind field empty \u2014 try again in a moment."); } catch (eEmpty2) { keepFailure(eEmpty2); }
           }
           /* opt59: slow retry so a failed/limited fetch recovers without a map move */
           if (!windMoveTimer) windMoveTimer = setTimeout(run, 20000);

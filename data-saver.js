@@ -24,14 +24,14 @@
   function on(id) {
     if (id in memo) return memo[id];
     var v = true;
-    try { v = localStorage.getItem(PREFIX + id) !== "0"; } catch (e) {}
+    try { v = localStorage.getItem(PREFIX + id) !== "0"; } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
     memo[id] = v;
     return v;
   }
   function set(id, value) {
     try {
       localStorage.setItem(PREFIX + id, value ? "1" : "0");
-    } catch (e) {}
+    } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
     memo[id] = !!value;
   }
   /* Frame times kept by Fewer frames: a fixed clock grid, so the same frames stay kept as time moves on */
@@ -70,7 +70,7 @@
     var z = 5;
     try {
       z = window.SunnyPlayPin && window.map ? window.SunnyPlayPin.zoom() : window.map && window.map.getZoom ? window.map.getZoom() : 5;
-    } catch (e) {}
+    } catch (e) { keepFailure(e); }
     if (z >= 5) return 1;
     return Math.max(0.5, 1 - (5 - z) / 6);
   }

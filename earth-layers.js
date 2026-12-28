@@ -70,7 +70,7 @@
     on = hotOn(on);
     K.vis(map, ["fire-dot", "fire-perim"], on);
     if (!on) return;
-    try { perimAdd(map); } catch (eP) {}
+    try { perimAdd(map); } catch (eP) { keepFailure(eP); }
     fireData().then((rows) => {
       var geo = K.fc(rows.map((r) => {
         return { type: "Feature", properties: { t: r[2], sat: r[3], frp: r[4], ag: r[5] }, geometry: { type: "Point", coordinates: [r[0], r[1]] } };
@@ -190,7 +190,7 @@
       if (!map.getLayer("geo-fill")) map.addLayer({ id: "geo-fill", type: "fill", source: "geology", "source-layer": "units", minzoom: 0, paint: { "fill-color": ["coalesce", ["get", "color"], "#999"], "fill-opacity": 0.45 } }, K.before(map));
       if (!map.getLayer("geo-line")) map.addLayer({ id: "geo-line", type: "line", source: "geology", "source-layer": "lines", minzoom: 7, paint: { "line-color": "#3b1d0a", "line-width": 0.6, "line-opacity": 0.6 } }, K.before(map));
       K.uncapped(map, GEO_IDS);
-    } catch (e) {}
+    } catch (e) { keepFailure(e); }
     K.vis(map, GEO_IDS, L.isOn("geology"));
   }
   function age(p) {
@@ -233,7 +233,7 @@
       }
       if (!map.getLayer("age-fill")) map.addLayer({ id: "age-fill", type: "fill", source: "geology", "source-layer": "units", minzoom: 0, paint: { "fill-color": icsStep, "fill-opacity": 0.5 } }, K.before(map));
       K.uncapped(map, ["age-fill"]);
-    } catch (e) {}
+    } catch (e) { keepFailure(e); }
     K.vis(map, ["age-fill"], L.isOn("rockage"));
   }
   L.add({ id: "rockage", name: "Rock age", icon: "\u23f3", group: "Earth", taps: ["age-fill"], dflt: false,

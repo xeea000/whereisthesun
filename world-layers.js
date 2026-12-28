@@ -94,7 +94,7 @@
           pMap.setLayoutProperty(l.id, "icon-size", K.markerScale.bind(pMap, l.id, "icon-size", badgeSize(), { layout: true }));
           if (o.scale) pMap.setLayoutProperty(l.id, "symbol-sort-key", ["-", 0, o.scale()]);
           if (o.fade && !l.opacity) pMap.setPaintProperty(l.id, "icon-opacity", o.fade());
-        } catch (e) {}
+        } catch (e) { keepFailure(e); }
       });
     };
     var taps = o.layers.map((l) => { return l.id; });

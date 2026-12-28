@@ -444,7 +444,7 @@
     if (!map.getSource(srcId)) {
       map.addSource(srcId, { type: "image", url: url, coordinates: OV_COORDS.slice() });
     } else {
-      try { map.getSource(srcId).updateImage({ url: url, coordinates: OV_COORDS.slice() }); } catch (e) {}
+      try { map.getSource(srcId).updateImage({ url: url, coordinates: OV_COORDS.slice() }); } catch (e) { keepFailure(e); }
     }
     if (!map.getLayer(lyrId)) {
       map.addLayer({
@@ -489,7 +489,7 @@
     hi = Math.max(Y0, Math.min(Y1, hi | 0));
     if (lo > hi) { var t = lo; lo = hi; hi = t; }
     yearMin = lo; yearMax = hi;
-    try { localStorage.setItem("sunny-forest-year", yearMin + "," + yearMax); } catch (e) {}
+    try { localStorage.setItem("sunny-forest-year", yearMin + "," + yearMax); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
     syncYearUi();
     if (silent || !pMap) return;
     if (isLive(pMap)) refreshLiveTiles(pMap);
@@ -502,7 +502,7 @@
         var p = v.split(",");
         if (p.length === 2) setYearRange(+p[0], +p[1], true);
       }
-    } catch (e) {}
+    } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
   }
   function syncYearUi() {
     var box = document.querySelector(".forest-year-range");
@@ -583,7 +583,7 @@
   function setTiles(map, srcId, url) {
     var src = map.getSource(srcId);
     if (src && typeof src.setTiles === "function") {
-      try { src.setTiles([url]); } catch (e) {}
+      try { src.setTiles([url]); } catch (e) { keepFailure(e); }
     }
   }
   function refreshLiveTiles(map) {

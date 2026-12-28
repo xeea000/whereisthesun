@@ -76,7 +76,7 @@
             map.addLayer(copy, before);
             ids[mode].push(copy.id);
             if (copy.type === "symbol") text[copy.id] = true;
-          } catch (e) {}
+          } catch (e) { keepFailure(e); }
         }
         if (i < list.length) nextTurn(some);
         else resolve();
@@ -108,7 +108,7 @@
         if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", text[id] ? words : vis);
       });
     });
-    if (window.SunnyKit && window.SunnyKit.mapBrightness) try { window.SunnyKit.mapBrightness.refresh(map); } catch (e) {}
+    if (window.SunnyKit && window.SunnyKit.mapBrightness) try { window.SunnyKit.mapBrightness.refresh(map); } catch (e) { keepFailure(e); }
   }
   function getJson(url) {
     return fetch(url).then((r) => r.json());
@@ -119,7 +119,7 @@
   function install(map) {
     try {
       map.setGlyphs(GLYPHS);
-    } catch (e) {}
+    } catch (e) { keepFailure(e); }
     var OFM = "https://tiles.openfreemap.org/planet", low = window.SunnyDataSaver && window.SunnyDataSaver.low();
     /* Low data: tiles stop at zoom 12 and are drawn larger beyond it */
     var src = low ? getJson(OFM).then((j) => { return { type: "vector", tiles: j.tiles, minzoom: 0, maxzoom: 12, attribution: credit() }; })
@@ -154,7 +154,7 @@
     window.SunnyVectorBase.active = () => false;
     try {
       window.applyBaseMap();
-    } catch (e) {}
+    } catch (e) { keepFailure(e); }
   }
   if (enabled()) Object.keys(STYLES).forEach(styleOf);
   document.addEventListener("change", (e) => { if (e.target && e.target.id === "toggle-map") relabel(); });

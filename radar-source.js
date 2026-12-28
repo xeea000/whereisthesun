@@ -88,7 +88,7 @@
       coverWant = -1;
     }
     if (map.getLayer("radar")) {
-      try { map.moveLayer(COVER_SRC, "radar"); } catch (eMv) {}
+      try { map.moveLayer(COVER_SRC, "radar"); } catch (eMv) { keepFailure(eMv); }
     }
     return true;
   }
@@ -103,7 +103,7 @@
       if (want === coverWant) return;
       coverWant = want;
       map.setPaintProperty(COVER_SRC, "raster-opacity", want);
-    } catch (eSync) {}
+    } catch (eSync) { keepFailure(eSync); }
   }
   function attach(map) {
     if (!map || attachedMap === map) return;

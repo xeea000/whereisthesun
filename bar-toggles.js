@@ -9,7 +9,7 @@
     var b = document.getElementById(barId), s = document.getElementById(setId);
     if (!b || !s) return;
     var v = null;
-    try { v = localStorage.getItem(key); } catch (e) {}
+    try { v = localStorage.getItem(key); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
     b.checked = v === "1" || v === "0" ? v === "1" : s.checked;
     b.addEventListener("change", () => { if (s.checked !== b.checked) s.click(); b.checked = s.checked; });
     s.addEventListener("change", () => { b.checked = s.checked; });
@@ -17,8 +17,8 @@
   var low = () => {
     var b = document.getElementById("bar-low");
     if (!b) return;
-    try { b.checked = localStorage.getItem("sunny-lowdata") === "1"; } catch (e) {}
-    b.addEventListener("change", () => { try { localStorage.setItem("sunny-lowdata", b.checked ? "1" : "0"); } catch (e) {} location.reload(); });
+    try { b.checked = localStorage.getItem("sunny-lowdata") === "1"; } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
+    b.addEventListener("change", () => { try { localStorage.setItem("sunny-lowdata", b.checked ? "1" : "0"); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); } location.reload(); });
   };
   var go = () => { pair("bar-labels", "toggle-map", "sunny-labels"); low(); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();

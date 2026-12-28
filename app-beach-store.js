@@ -202,7 +202,7 @@ var BEACH_DB_IDB, BEACH_DB_STORE, BEACH_DB_VER, beachWorker, beachWorkerSeq, bea
             idx[regionId] = 1;
             store.put(idx, "loaded");
           };
-        } catch (eLoaded) {}
+        } catch (eLoaded) { keepFailure(eLoaded); }
         tx.oncomplete = () => { resolve(); };
         tx.onerror = () => { reject(tx.error || new Error("idb")); };
         tx.onabort = () => { reject(tx.error || new Error("idb")); };
@@ -395,7 +395,7 @@ var BEACH_DB_IDB, BEACH_DB_STORE, BEACH_DB_VER, beachWorker, beachWorkerSeq, bea
       };
       beachWorker.onerror = () => {
         /* fall back to main-thread parse next time */
-        try { beachWorker.terminate(); } catch (eT) {}
+        try { beachWorker.terminate(); } catch (eT) { keepFailure(eT); }
         beachWorker = null;
       };
       return beachWorker;

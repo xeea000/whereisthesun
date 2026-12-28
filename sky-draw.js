@@ -196,7 +196,7 @@
       } else {
         map.getSource("sky-draw").setData(K.fc(f));
       }
-    } catch (e) {}
+    } catch (e) { keepFailure(e); }
   }
   /* night-sky score grid */
   function scoreOf(cc, lum, lat, lng) {
@@ -244,7 +244,12 @@
     var own = stale(c.k);
     if (own) return own;
     var best = null, bd = 1e9, keys = Object.keys(cellStore);
-    try { for (var j = 0; j < localStorage.length; j++) { var lk = localStorage.key(j); if (lk.indexOf("sunny-c-ns-") === 0) keys.push(lk.slice(11)); } } catch (e) {}
+    try {
+      for (var j = 0; j < localStorage.length; j++) {
+        var lk = localStorage.key(j);
+        if (lk.indexOf("sunny-c-ns-") === 0) keys.push(lk.slice(11));
+      }
+    } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
     keys.forEach((k) => {
       var p = k.split(":").map(Number), d = p[0];
       if (d > c.e - c.w && d < bd && c.lng >= p[1] && c.lng < p[1] + d && c.lat >= p[2] && c.lat < p[2] + d) { var v = cellStore[k] || stale(k); if (v) { best = v; bd = d; } }
@@ -303,7 +308,7 @@
     var nxt = ls[top + 1] && ls[top + 1].id;
     ["sky-grid", "sky-grid-line", "shower-band"].forEach((id) => {
       var i = ls.findIndex((l) => l.id === id);
-      if (i >= 0 && (i < top || i > top + 3)) { try { map.moveLayer(id, nxt); } catch (e) {} } /* and under every dot */
+      if (i >= 0 && (i < top || i > top + 3)) { try { map.moveLayer(id, nxt); } catch (e) { keepFailure(e); } } /* and under every dot */
     });
   }
   function apply() {

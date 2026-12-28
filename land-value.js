@@ -16,7 +16,7 @@
   var ID = "landvalue", man = null, map = null, rows = {}, asked = {}, pending = 0;
   var OPA = [0.25, 0.4, 0.55, 0.7, 0.85], OPA_KEY = "sunny-land-opa";
   var opa = 2;
-  try { var s = +localStorage.getItem(OPA_KEY); if (s >= 0 && s < OPA.length && localStorage.getItem(OPA_KEY) != null) opa = s; } catch (e) {}
+  try { var s = +localStorage.getItem(OPA_KEY); if (s >= 0 && s < OPA.length && localStorage.getItem(OPA_KEY) != null) opa = s; } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
   /* literal data URLs so tools/data-hashes.js can stamp ?v= */
   var URLS = {
     man: "data/land/manifest.json?v=c28fdfef",
@@ -107,7 +107,7 @@
     ["home", "land"].forEach((kind) => {
       var want = on && lo && (kind === "land" ? landOn() : homeOn());
       var f = field(kind);
-      if (want) { f.ensure(map); try { map.moveLayer(f.id, under()); } catch (e) {} }
+      if (want) { f.ensure(map); try { map.moveLayer(f.id, under()); } catch (e) { keepFailure(e); } }
       f.vis(map, want);
     });
     if (on) { addVec(); viewTiles(); }
@@ -117,12 +117,12 @@
       try {
         if (map.getLayer("land-fill")) map.moveLayer("land-fill", under());
         if (map.getLayer("land-home")) map.moveLayer("land-home", map.getLayer("land-fill") ? "land-fill" : under());
-      } catch (eM) {}
+      } catch (eM) { keepFailure(eM); }
     }
   };
   var setOpa = (i) => {
     opa = Math.max(0, Math.min(OPA.length - 1, i | 0));
-    try { localStorage.setItem(OPA_KEY, String(opa)); } catch (e) {}
+    try { localStorage.setItem(OPA_KEY, String(opa)); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
     if (!map) return;
     ["land", "home"].forEach((k) => { if (ov[k] && map.getLayer(ov[k].id)) map.setPaintProperty(ov[k].id, "raster-opacity", OPA[opa]); });
     if (map.getLayer("land-fill")) map.setPaintProperty("land-fill", "fill-opacity", ["*", OPA[opa], ["case", ["==", ["get", "k"], "c"], 0.7, 1]]);

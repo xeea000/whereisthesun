@@ -50,14 +50,14 @@
       slot = t; var s = map.getSource(ID); if (s.setTiles) s.setTiles([url(t)]);
     }
     if (!map.getLayer(ID)) { map.addLayer({ id: ID, type: "raster", source: ID, paint: { "raster-fade-duration": 300 } }, before); K.uncapped(map, [ID]); }
-    else if (!below(map)) { try { map.moveLayer(ID, before); } catch (e) {} }
+    else if (!below(map)) { try { map.moveLayer(ID, before); } catch (e) { keepFailure(e); } }
     if (map.getLayoutProperty(ID, "visibility") !== paint.vis) map.setLayoutProperty(ID, "visibility", paint.vis);
     if (JSON.stringify(map.getPaintProperty(ID, "raster-opacity")) !== JSON.stringify(paint.op)) map.setPaintProperty(ID, "raster-opacity", paint.op);
   };
   var start = () => {
     var map = window.map;
     if (!map || !map.on) { setTimeout(start, 1000); return; }
-    setInterval(() => { try { sync(map); } catch (e) {} }, 2000); /* the map rarely goes idle while clouds animate */
+    setInterval(() => { try { sync(map); } catch (e) { keepFailure(e); } }, 2000); /* the map rarely goes idle while clouds animate */
   };
   start();
 })();

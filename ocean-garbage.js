@@ -64,7 +64,7 @@
   }
   function setMinClass(v, silent) {
     minClass = Math.max(0, Math.min(4, v | 0));
-    try { localStorage.setItem("sunny-og-class", String(minClass)); } catch (e) {}
+    try { localStorage.setItem("sunny-og-class", String(minClass)); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
     syncClassUi();
     if (!silent && pMap) {
       if (pMap.getLayer(S_LYR)) pMap.setFilter(S_LYR, classFilter());
@@ -75,7 +75,7 @@
     try {
       var v = localStorage.getItem("sunny-og-class");
       if (v != null) setMinClass(+v, true);
-    } catch (e) {}
+    } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
   }
   function syncClassUi() {
     var box = document.querySelector(".og-class-range");
@@ -162,7 +162,7 @@
       else feats = (d.pts == null ? [] : d.pts).map(unpackRiver);
       cache[band] = feats;
       loadingNote = false;
-      try { L.refresh && L.refresh(); } catch (e) {}
+      try { L.refresh && L.refresh(); } catch (e) { keepFailure(e); }
       return feats;
     }).catch((e) => { loadingNote = false; delete loads[band]; throw e; });
     return loads[band];
@@ -186,7 +186,7 @@
         })
       };
       loadingNote = false;
-      try { L.refresh && L.refresh(); } catch (e) {}
+      try { L.refresh && L.refresh(); } catch (e) { keepFailure(e); }
       return gyreCache;
     }).catch((e) => { loadingNote = false; gyreLoad = null; throw e; });
     return gyreLoad;
@@ -198,7 +198,7 @@
     beachLoad = K.loadJson(URLS.beach).then((d) => {
       beachCache = (d.pts == null ? [] : d.pts).map(unpackBeach);
       loadingNote = false;
-      try { L.refresh && L.refresh(); } catch (e) {}
+      try { L.refresh && L.refresh(); } catch (e) { keepFailure(e); }
       return beachCache;
     }).catch((e) => { loadingNote = false; beachLoad = null; throw e; });
     return beachLoad;

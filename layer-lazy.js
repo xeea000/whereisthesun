@@ -23,14 +23,14 @@
   function needAtBoot() {
     try {
       if (location.hash && /[#&]s=/.test(location.hash)) return true;
-    } catch (eH) {}
+    } catch (eH) { keepFailure(eH); }
     try {
       for (var i = 0; i < localStorage.length; i++) {
         var k = localStorage.key(i);
         if (k && k.indexOf("sunny-L-") === 0 && localStorage.getItem(k) === "1") return true;
       }
       if (MODS.some((x) => { return localStorage.getItem(x[1]) === "1"; })) return true;
-    } catch (eL) {}
+    } catch (eL) { keepFailure(eL, ["QuotaExceededError", "SecurityError"]); }
     return false;
   }
   function load() {
@@ -48,7 +48,7 @@
         ready = true;
         loading = null;
         attachMods();
-        try { document.dispatchEvent(new CustomEvent("sunny-layers-ready")); } catch (eE) {}
+        try { document.dispatchEvent(new CustomEvent("sunny-layers-ready")); } catch (eE) { keepFailure(eE); }
         return Promise.resolve();
       }
       var src = nodes[i++].getAttribute("src");

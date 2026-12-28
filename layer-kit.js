@@ -45,7 +45,7 @@
           var ll = popup && popup.getLngLat && popup.getLngLat();
           if (!popup || !popup.isOpen() || !ll || !isFinite(ll.lng) || !isFinite(ll.lat)) return;
           if (!map.getBounds().contains(ll)) popup.remove();
-        } catch (e) {}
+        } catch (e) { keepFailure(e); }
       });
     }
     return popup;
@@ -65,7 +65,7 @@
     try {
       var v = JSON.parse(localStorage.getItem("sunny-c-" + key));
       if (v && v.t > Date.now()) return v.d;
-    } catch (e) {}
+    } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
     return null;
   }
   function putStore(key, data, ttlMs) {
@@ -74,7 +74,7 @@
       localStorage.setItem("sunny-c-" + key, s);
     } catch (e) {
       prune();
-      try { localStorage.setItem("sunny-c-" + key, s); } catch (e2) {}
+      try { localStorage.setItem("sunny-c-" + key, s); } catch (e2) { keepFailure(e2, ["QuotaExceededError", "SecurityError"]); }
     }
   }
   /* full storage: drop the SUNNY tile caches (they reload a piece at a time) */
@@ -84,7 +84,7 @@
         var k = localStorage.key(i);
         if (k && k.indexOf("sunny-c-t-") === 0) localStorage.removeItem(k);
       }
-    } catch (e) {}
+    } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
   }
   var json = {};
   function loadJson(url) {
@@ -197,7 +197,7 @@
       if (!map.getLayer(id)) return;
       try {
         if (map.setLayerZoomRange) map.setLayerZoomRange(id, zMin, 24);
-      } catch (e) {}
+      } catch (e) { keepFailure(e); }
     });
   }
   function zoomNote(map, minZoom, label) {
@@ -291,7 +291,7 @@
   try {
     var _ms = parseFloat(localStorage.getItem(MS_KEY));
     if (isFinite(_ms) && _ms >= MS_MIN && _ms <= MS_MAX) msVal = Math.round(_ms * 100) / 100;
-  } catch (e) {}
+  } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
   function msMul(n, k) { return Math.round(n * k * 1000) / 1000; }
   function msScaleInterp(expr, k) {
     var out = expr.slice(0, 3);
@@ -324,16 +324,16 @@
     try {
       if (t.kind === "layout") t.map.setLayoutProperty(t.id, t.prop, v);
       else t.map.setPaintProperty(t.id, t.prop, v);
-    } catch (e) {}
+    } catch (e) { keepFailure(e); }
   }
   function msRefresh() { msTrack.forEach(msApplyOne); }
   function msSet(n) {
     var x = Number(n);
     if (!isFinite(x)) return msVal;
     msVal = Math.max(MS_MIN, Math.min(MS_MAX, Math.round(x * 100) / 100));
-    try { localStorage.setItem(MS_KEY, String(msVal)); } catch (e) {}
+    try { localStorage.setItem(MS_KEY, String(msVal)); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
     msRefresh();
-    msListen.slice().forEach((fn) => { try { fn(msVal); } catch (e) {} });
+    msListen.slice().forEach((fn) => { try { fn(msVal); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); } });
     return msVal;
   }
   function msOnChange(fn) {
@@ -390,9 +390,9 @@
       if (!map || !map.getLayer(id)) return;
       try {
         var min = 0;
-        try { min = map.getLayer(id).minzoom || 0; } catch (e0) {}
+        try { min = map.getLayer(id).minzoom || 0; } catch (e0) { keepFailure(e0); }
         if (map.setLayerZoomRange) map.setLayerZoomRange(id, min, 24);
-      } catch (e) {}
+      } catch (e) { keepFailure(e); }
     });
   }
   /* opt207: level-of-detail band picker (Windy-style). cuts = [{ z: 8, id: "ov" }, { z: 24, id: "raw" }]
@@ -419,7 +419,7 @@
   try {
     var _mb = parseFloat(localStorage.getItem(MB_KEY));
     if (isFinite(_mb) && _mb >= MB_MIN && _mb <= MB_MAX) mbVal = Math.round(_mb * 100) / 100;
-  } catch (e) {}
+  } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
   function mbGet() { return mbVal; }
   function mbApplyRaster(map, id) {
     if (!map.getLayer || !map.getLayer(id)) return;
@@ -433,32 +433,32 @@
       map.setPaintProperty(id, "raster-brightness-min", rmin);
       map.setPaintProperty(id, "raster-contrast", contrast);
       map.setPaintProperty(id, "raster-saturation", sat);
-    } catch (e) {}
+    } catch (e) { keepFailure(e); }
   }
   function mbCacheOpacity(map, id, prop) {
     var k = id + "|" + prop;
     if (mbOrig[k] != null) return mbOrig[k];
     var cur = 1;
-    try {
-      var v = map.getPaintProperty(id, prop);
-      if (typeof v === "number" && isFinite(v)) cur = v;
-    } catch (e) {}
+    if (!map.getLayer || !map.getLayer(id)) { mbOrig[k] = cur; return cur; }
+    try { var v = map.getPaintProperty(id, prop); if (typeof v === "number" && isFinite(v)) cur = v; }
+    catch (e) { keepFailure(e); }
     mbOrig[k] = cur;
     return cur;
   }
   function mbApplyVector(map) {
     if (!map.getStyle) return;
-    var layers = (map.getStyle().layers) || [];
+    var style = map.getStyle();
+    if (!style) return;
+    var layers = style.layers == null ? [] : style.layers;
     var b = mbVal;
     var factor = b <= 1 ? (0.35 + 0.65 * b) : Math.min(1.15, 0.85 + 0.3 * (b - 1));
     var props = ["fill-opacity", "line-opacity", "background-opacity", "fill-extrusion-opacity"];
     layers.forEach((ly) => {
       if (!ly.id || ly.id.indexOf("vb-") !== 0) return;
       props.forEach((prop) => {
-        try {
-          var base = mbCacheOpacity(map, ly.id, prop);
-          map.setPaintProperty(ly.id, prop, Math.max(0, Math.min(1, base * factor)));
-        } catch (e) {}
+        if (prop !== ly.type + "-opacity") return;
+        try { var base = mbCacheOpacity(map, ly.id, prop); map.setPaintProperty(ly.id, prop, Math.max(0, Math.min(1, base * factor))); }
+        catch (e) { keepFailure(e); }
       });
     });
   }
@@ -472,9 +472,9 @@
     v = parseFloat(v);
     if (!isFinite(v)) v = MB_DEF;
     mbVal = Math.round(Math.max(MB_MIN, Math.min(MB_MAX, v)) * 100) / 100;
-    try { localStorage.setItem(MB_KEY, String(mbVal)); } catch (e) {}
+    try { localStorage.setItem(MB_KEY, String(mbVal)); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
     mbRefresh();
-    mbListen.slice().forEach((fn) => { try { fn(mbVal); } catch (e) {} });
+    mbListen.slice().forEach((fn) => { try { fn(mbVal); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); } });
     return mbVal;
   }
   function mbOnChange(fn) {
@@ -519,7 +519,7 @@
         map.addSource(srcId, { type: "image", url: url, coordinates: coords() });
         band = want;
       } else if (band !== want) {
-        try { map.getSource(srcId).updateImage({ url: url, coordinates: coords() }); band = want; } catch (e) {}
+        try { map.getSource(srcId).updateImage({ url: url, coordinates: coords() }); band = want; } catch (e) { keepFailure(e); }
       }
       if (!map.getLayer(lyrId)) {
         map.addLayer({
@@ -531,9 +531,9 @@
           }
         }, (opts == null ? undefined : opts.before) || before(map));
       } else {
-        try { map.setPaintProperty(lyrId, "raster-opacity", opacity); } catch (e) {}
+        try { map.setPaintProperty(lyrId, "raster-opacity", opacity); } catch (e) { keepFailure(e); }
       }
-      try { map.moveLayer(lyrId); } catch (e) {}
+      try { map.moveLayer(lyrId); } catch (e) { keepFailure(e); }
     }
     function syncZoom(map) {
       if (!map || !map.getSource(srcId)) return;
@@ -542,7 +542,7 @@
       if (want === band) return;
       var url = pickUrl(z);
       if (!url) return;
-      try { map.getSource(srcId).updateImage({ url: url, coordinates: coords() }); band = want; } catch (e) {}
+      try { map.getSource(srcId).updateImage({ url: url, coordinates: coords() }); band = want; } catch (e) { keepFailure(e); }
     }
     return { id: lyrId, src: srcId, ensure: ensure, syncZoom: syncZoom,
       vis: (map, on) => { vis(map, [lyrId], on); } };
@@ -553,7 +553,7 @@
    * raises the top. Default linear (no log size) unless (opts == null ? undefined : opts.transform)==="log". */
   var REL_KEY = "sunny-rel-size";
   var relOn = true;
-  try { if (localStorage.getItem(REL_KEY) === "0") relOn = false; } catch (eRel) {}
+  try { if (localStorage.getItem(REL_KEY) === "0") relOn = false; } catch (eRel) { keepFailure(eRel, ["QuotaExceededError", "SecurityError"]); }
   var magRegs = {};
   var magListen = [];
   function magIsFinite(n) { return typeof n === "number" && isFinite(n); }
@@ -660,13 +660,13 @@
     });
     if (hit) msApplyOne(hit);
     else {
-      try { reg.map.setPaintProperty(reg.layerId, "circle-radius", msSize(base)); } catch (eA) {}
+      try { reg.map.setPaintProperty(reg.layerId, "circle-radius", msSize(base)); } catch (eA) { keepFailure(eA); }
     }
     try {
       reg.map.setPaintProperty(reg.layerId, "circle-radius-transition", { duration: 450, delay: 0 });
-    } catch (eT) {}
+    } catch (eT) { keepFailure(eT); }
     if (typeof reg.opts.onDomain === "function") {
-      try { reg.opts.onDomain(reg.rawDomain, reg.domain); } catch (eO) {}
+      try { reg.opts.onDomain(reg.rawDomain, reg.domain); } catch (eO) { keepFailure(eO); }
     }
   }
   function magRefresh(id) {
@@ -752,9 +752,9 @@
   function magGetRelative() { return relOn; }
   function magSetRelative(on) {
     relOn = !!on;
-    try { localStorage.setItem(REL_KEY, relOn ? "1" : "0"); } catch (eS) {}
+    try { localStorage.setItem(REL_KEY, relOn ? "1" : "0"); } catch (eS) { keepFailure(eS, ["QuotaExceededError", "SecurityError"]); }
     Object.keys(magRegs).forEach((id) => { magRefresh(id); });
-    magListen.slice().forEach((fn) => { try { fn(relOn); } catch (eL) {} });
+    magListen.slice().forEach((fn) => { try { fn(relOn); } catch (eL) { keepFailure(eL, ["QuotaExceededError", "SecurityError"]); } });
     return relOn;
   }
   function magOnChange(fn) {

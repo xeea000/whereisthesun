@@ -15,7 +15,7 @@
   try {
     var meta = document.querySelector('meta[name="sunny-build"]');
     if (meta) running = meta.getAttribute("content") || null;
-  } catch (eSelf) {}
+  } catch (eSelf) { keepFailure(eSelf); }
   function bareUrl() {
     var u = new URL(location.href);
     u.searchParams.delete("v");
@@ -130,7 +130,7 @@
       /* Only pause while the GPS card is on screen -- still offer UPDATE after confirm. */
       var el = document.getElementById("geo-ask");
       if (el && !el.hidden) return;
-    } catch (eHold) {}
+    } catch (eHold) { keepFailure(eHold); }
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(readJson).then((v) => { compare(v, resumed); }).catch(ignore);
   }
   function onVisible() {

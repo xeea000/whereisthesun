@@ -221,7 +221,7 @@
     var gl = this.gl;
     this.resize();
     var moving = false;
-    try { moving = map.isMoving() || map.isZooming() || map.isRotating(); } catch (eM) {}
+    try { moving = map.isMoving() || map.isZooming() || map.isRotating(); } catch (eM) { keepFailure(eM); }
     this.drawn = this.step(map, dt, this.w / dpr, this.h / dpr, moving);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.pbuf);
     gl.bufferData(gl.ARRAY_BUFFER, this.verts.subarray(0, this.drawn * 3), gl.DYNAMIC_DRAW);

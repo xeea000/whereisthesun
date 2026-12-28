@@ -136,7 +136,7 @@ var steerState, STEER_TTL_MS, STEER_FAIL_TTL_MS, omPlayGrid, omPlayPromise;
       steerState.t = Date.now();
       steerState.err = "";
       steerState.pending = null;
-      try { if (cloudTween) cloudTween.resetLocks(); if (radarTween) radarTween.resetLocks(); } catch (eR) {}
+      try { if (cloudTween) cloudTween.resetLocks(); if (radarTween) radarTween.resetLocks(); } catch (eR) { keepFailure(eR); }
       return steerState.data;
     }).catch((e) => {
       steerState.key = key;
@@ -199,7 +199,7 @@ var steerState, STEER_TTL_MS, STEER_FAIL_TTL_MS, omPlayGrid, omPlayPromise;
     function step(now) {
       playFadeRaf = 0;
       if (gen !== playLoadGen) {
-        try { back.classList.remove("is-incoming"); } catch (eI) {}
+        try { back.classList.remove("is-incoming"); } catch (eI) { keepFailure(eI); }
         clearPlayBufFilter(back);
         clearPlayBufFilter(front);
         resolve(false);
@@ -273,8 +273,8 @@ var steerState, STEER_TTL_MS, STEER_FAIL_TTL_MS, omPlayGrid, omPlayPromise;
           if (ok) {
             playFrontBuf = backId;
             playLastFrameKey = cacheKey || back.src || playLastFrameKey;
-            try { prefetchFlowAhead(cloudIndex); } catch (ePf) {}
-            try { prefetchPlayIndices(cloudIndex); } catch (ePi) {}
+            try { prefetchFlowAhead(cloudIndex); } catch (ePf) { keepFailure(ePf); }
+            try { prefetchPlayIndices(cloudIndex); } catch (ePi) { keepFailure(ePi); }
           }
           resolve(ok);
         });
@@ -363,18 +363,18 @@ var steerState, STEER_TTL_MS, STEER_FAIL_TTL_MS, omPlayGrid, omPlayPromise;
     /* After images warm (or immediately if already cached), prefetch flow pairs */
     if (pending.length) {
       Promise.all(pending).then(() => {
-        try { prefetchFlowAhead(fromIndex); } catch (eP) {}
+        try { prefetchFlowAhead(fromIndex); } catch (eP) { keepFailure(eP); }
       }).catch(() => {
-        try { prefetchFlowAhead(fromIndex); } catch (eP2) {}
+        try { prefetchFlowAhead(fromIndex); } catch (eP2) { keepFailure(eP2); }
       });
     } else {
-      try { prefetchFlowAhead(fromIndex); } catch (eP3) {}
+      try { prefetchFlowAhead(fromIndex); } catch (eP3) { keepFailure(eP3); }
     }
   }
   /* opt52: after first paint (2 rAF) + idle -- map shell/tiles win the network */
   function afterMapBasicsReady(fn) {
     function go() {
-      try { fn(); } catch (eAf) {}
+      try { fn(); } catch (eAf) { keepFailure(eAf); }
     }
     try {
       requestAnimationFrame(() => {
@@ -400,7 +400,7 @@ var steerState, STEER_TTL_MS, STEER_FAIL_TTL_MS, omPlayGrid, omPlayPromise;
       link.href = "motion-worker.js?v=opt75";
       link.setAttribute("data-sunny-flow-prefetch", "1");
       document.head.appendChild(link);
-    } catch (ePf) {}
+    } catch (ePf) { keepFailure(ePf); }
   }
   function cancelIdleGoesWarm() {
     if (idleGoesWarmTimer) {
@@ -429,7 +429,7 @@ var steerState, STEER_TTL_MS, STEER_FAIL_TTL_MS, omPlayGrid, omPlayPromise;
     if (!cloudTimes.length || playUseOpenMeteo || lowDataLink()) return;
     try {
       if (map && (map.isMoving() || map.isZooming())) return;
-    } catch (eIdle) {}
+    } catch (eIdle) { keepFailure(eIdle); }
     var lon = sunnyApp_origin ? sunnyApp_origin.lon : null;
     var from = cloudIndex;
     var offsets = [-2, -1, 1, 2];
@@ -585,7 +585,7 @@ var steerState, STEER_TTL_MS, STEER_FAIL_TTL_MS, omPlayGrid, omPlayPromise;
       armLabelsIdleHeal();
     }
     /* opt26: hires only via NOW+zoom rules / ready dates -- not forced visible on exit */
-    try { applyHires(); } catch (eAh) {}
+    try { applyHires(); } catch (eAh) { keepFailure(eAh); }
   }
   function softHidePlayOverlayForGesture() {
     var layer = ensurePlayLayer();

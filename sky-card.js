@@ -295,7 +295,7 @@
       m.addSource("shower-band", { type: "geojson", data: band(nextShower().dec) });
       var col = ["match", ["get", "k"], 0, SHK[0][0], 1, SHK[1][0], 2, SHK[2][0], SHK[3][0]];
       m.addLayer({ id: "shower-band", type: "fill", source: "shower-band", paint: { "fill-color": col, "fill-opacity": 0.35 } }, K.before(m));
-    } catch (e) {}
+    } catch (e) { keepFailure(e); }
   }
   L.add({ id: "showers", name: "Meteor showers", icon: "\u2604\ufe0f", group: "Sky & Space", taps: ["shower-band"], dflt: true,
     tip: "The next meteor shower peaks, rates and moonlight (IMO calendar); colour bands show how high its radiant climbs by latitude, " +

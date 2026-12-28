@@ -27,7 +27,7 @@ const W = WORLD[SET] || {};
 const fetch = (url, file, extra) => {
   const f = path.join(CACHE, file);
   for (let i = 0; i < 3; i++) {
-    try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch (e) { /* fetch below */ }
+    try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch (e) { if (!(e && (e.code === "ENOENT" || e.name === "SyntaxError"))) throw e; }
     cp.execFileSync("curl", ["-s", "-m", "290", "-A", UA, "-o", f].concat(extra, [url]));
   }
   return JSON.parse(fs.readFileSync(f, "utf8"));

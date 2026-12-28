@@ -41,7 +41,7 @@
   try {
     var s = +localStorage.getItem(OPA_KEY);
     if (s >= 0 && s < OPA.length && localStorage.getItem(OPA_KEY) != null) opa = s;
-  } catch (e) {}
+  } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
   var ATTRIB = 'Population density: <a href="https://human-settlement.emergency.copernicus.eu/ghs_pop2023.php" target="_blank" rel="noopener">GHSL GHS-POP</a> 2020 (European Commission, CC BY 4.0)';
   var COORDS = [[-180, 85.05112878], [180, 85.05112878], [180, -85.05112878], [-180, -85.05112878]];
   /* sit above the base map, clouds and other heat pictures, and under dots and labels */
@@ -59,13 +59,13 @@
   function keepLow(map) {
     if (!map || !map.getLayer(LYR)) return;
     var b = beforeId(map);
-    try { if (b) map.moveLayer(LYR, b); } catch (e) {}
+    try { if (b) map.moveLayer(LYR, b); } catch (e) { keepFailure(e); }
   }
   function setOpa(i) {
     opa = Math.max(0, Math.min(OPA.length - 1, i | 0));
-    try { localStorage.setItem(OPA_KEY, String(opa)); } catch (e) {}
+    try { localStorage.setItem(OPA_KEY, String(opa)); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
     if (pMap && pMap.getLayer(LYR)) {
-      try { pMap.setPaintProperty(LYR, "raster-opacity", OPA[opa]); } catch (e2) {}
+      try { pMap.setPaintProperty(LYR, "raster-opacity", OPA[opa]); } catch (e2) { keepFailure(e2, ["QuotaExceededError", "SecurityError"]); }
     }
     var v = document.querySelector(".popdens-opa .hi-year-range-val");
     if (v) v.textContent = Math.round(OPA[opa] * 100) + "%";

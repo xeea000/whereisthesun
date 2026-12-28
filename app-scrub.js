@@ -20,8 +20,8 @@
       radarPlayBusy = false;
       playAnimating = false;
       setPlayButtonPlaying(false);
-      try { setRadarFadeDuration(0); } catch (eRf) {}
-      try { cancelPlayFadeRafOnly(); } catch (ePf) {}
+      try { setRadarFadeDuration(0); } catch (eRf) { keepFailure(eRf); }
+      try { cancelPlayFadeRafOnly(); } catch (ePf) { keepFailure(ePf); }
     }
     /* opt64: scrub always draws the keyed canvas at the playhead (paused too); repaint each frame */
     if (!radarOn() && !playUseOpenMeteo && cloudTimes.length && !playMode) enterPlayMode();
@@ -45,7 +45,7 @@
   function flushScrubFrame() {
     /* opt38: cancel pending rAF and apply final index immediately */
     if (scrubRaf) {
-      try { cancelAnimationFrame(scrubRaf); } catch (eCaf) {}
+      try { cancelAnimationFrame(scrubRaf); } catch (eCaf) { keepFailure(eCaf); }
       scrubRaf = 0;
     }
     if (scrubDesiredIdx == null) scrubDesiredIdx = Number(slider.value);
@@ -102,14 +102,14 @@ function sunnyStep14() {
         if (timeLabel && cloudTimes.length) {
           timeLabel.textContent = formatFrameLabel(cloudTimes[cloudTimes.length - 1]) + " \u00b7 \u2026";
         }
-      } catch (eLbl) {}
+      } catch (eLbl) { keepFailure(eLbl); }
       /* opt78: first visit waits (max 1.5 s) for the service worker so it keeps these frames */
       window.SunnySwReady(1500).then(resolveGoesForOrigin).then(showGoesBootTip).catch(showGoesFallbackTip);
     } else {
       try {
         var isoBoot = cloudTimes[cloudTimes.length - 1];
         timeLabel.textContent = formatFrameLabel(isoBoot) + " \u00b7 NOW";
-      } catch (eBoot) {}
+      } catch (eBoot) { keepFailure(eBoot); }
       /* opt243: learn which GOES slots GIBS published (under 1 KB, no tiles) so turning Clouds on later asks only for those */
       var lonBoot = sunnyApp_origin ? sunnyApp_origin.lon : -79;
       fetchGoesDomain(lonBoot).then((d) => {
@@ -132,7 +132,7 @@ function sunnyStep14() {
     afterMapBasicsReady(() => {
       /* opt78: beach pieces load only when beaches are searched or shown */
       /* opt203: warm the tiny beach manifest so locate->results skips a round trip */
-      try { loadBeachManifest(); } catch (eMan) {}
+      try { loadBeachManifest(); } catch (eMan) { keepFailure(eMan); }
       scheduleIdleGoesWarm();
       setTimeout(() => {
         if (!tabHidden) prefetchFlowWorkerScript();
@@ -259,7 +259,7 @@ function sunnyStep14() {
       loopSplitterDragging = true;
       el.classList.add("is-dragging");
       pid = ev.pointerId != null ? ev.pointerId : null;
-      try { if (pid != null) el.setPointerCapture(pid); } catch (eC) {}
+      try { if (pid != null) el.setPointerCapture(pid); } catch (eC) { keepFailure(eC); }
       ensureLoopStartInited();
       setLoopStartFrac(fracFromTrackClientX(ev.clientX));
       if (radarOn()) {
@@ -284,7 +284,7 @@ function sunnyStep14() {
       if (pid != null && ev.pointerId != null && ev.pointerId !== pid) return;
       loopSplitterDragging = false;
       el.classList.remove("is-dragging");
-      try { if (pid != null) el.releasePointerCapture(pid); } catch (eR) {}
+      try { if (pid != null) el.releasePointerCapture(pid); } catch (eR) { keepFailure(eR); }
       pid = null;
       persistLoopStart();
       syncLoopSplitter();
@@ -407,17 +407,17 @@ function sunnyStep14() {
       if (!t || t === overlaySeg) return;
       var mode = t.getAttribute("data-overlay");
       if (!mode) return;
-      try { cancelOverlayXfade(); } catch (eXf) {}
+      try { cancelOverlayXfade(); } catch (eXf) { keepFailure(eXf); }
       try {
         if (mode === overlayMode && !overlayNone) { setOverlayNone(true); return; }
         var was = overlayNone;
         if (was) setOverlayNone(false, false, mode);
         else setOverlayMode(mode);
       } catch (eOv) {
-        try { console.error(eOv); } catch (e2) {}
+        try { console.error(eOv); } catch (e2) { keepFailure(e2); }
       }
-      try { syncOverlaySeg(); } catch (eSy) {}
-      try { if (window.SunnyLayers) window.SunnyLayers.refresh(); } catch (eLp) {}
+      try { syncOverlaySeg(); } catch (eSy) { keepFailure(eSy); }
+      try { if (window.SunnyLayers) window.SunnyLayers.refresh(); } catch (eLp) { keepFailure(eLp); }
     });
   })();
   (() => {
@@ -466,7 +466,7 @@ function sunnyStep14() {
     }
     function stop() {
       if (raf) {
-        try { cancelAnimationFrame(raf); } catch (eC) {}
+        try { cancelAnimationFrame(raf); } catch (eC) { keepFailure(eC); }
         raf = 0;
       }
     }
@@ -481,13 +481,13 @@ function sunnyStep14() {
       cancelPlayTimelineWarm();
       stopRadarRefresh();
       stopWindAnim();
-      try { if (window.__sunnyFpsStop) window.__sunnyFpsStop(); } catch (eFps) {}
+      try { if (window.__sunnyFpsStop) window.__sunnyFpsStop(); } catch (eFps) { keepFailure(eFps); }
       /* opt35: stuck scrub must not leave play ticker wedged on return */
       if (scrubbing) {
         scrubbing = false;
         scrubWasPlaying = false;
         if (scrubRaf) {
-          try { cancelAnimationFrame(scrubRaf); } catch (eScrR) {}
+          try { cancelAnimationFrame(scrubRaf); } catch (eScrR) { keepFailure(eScrR); }
           scrubRaf = 0;
         }
         scrubDesiredIdx = null;
@@ -503,15 +503,15 @@ function sunnyStep14() {
       }
       try {
         if (map && typeof map.stop === "function") map.stop();
-      } catch (eStop) {}
+      } catch (eStop) { keepFailure(eStop); }
     } else {
       tabHidden = false;
-      try { if (window.__sunnyFpsStart) window.__sunnyFpsStart(); } catch (eFps2) {}
+      try { if (window.__sunnyFpsStart) window.__sunnyFpsStart(); } catch (eFps2) { keepFailure(eFps2); }
       try {
         if (map && typeof map.resume === "function") map.resume();
         if (!radarOn()) setCloudFrame(cloudIndex);
         if (map && typeof map.triggerRepaint === "function") map.triggerRepaint();
-      } catch (eRes) {}
+      } catch (eRes) { keepFailure(eRes); }
       if (windOn) {
         scheduleWindFieldRefresh(true);
         startWindAnim();
@@ -533,9 +533,9 @@ function sunnyStep14() {
     if (typeof navigator !== "undefined" && navigator.serviceWorker) {
       try {
         navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then((reg) => {
-          try { reg.update(); } catch (eUp) {}
+          try { reg.update(); } catch (eUp) { keepFailure(eUp); }
         }).catch(() => {});
-      } catch (eSw) {}
+      } catch (eSw) { keepFailure(eSw); }
     }
-  } catch (eSw) {}
+  } catch (eSw) { keepFailure(eSw); }
 }
