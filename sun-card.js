@@ -40,10 +40,10 @@
   };
   var fetchWx = (lat, lng) => {
     var key = "sunwx-" + lat.toFixed(1) + "," + lng.toFixed(1), c = K.getStore(key);
-    if (c) return Promise.resolve(c);
-    return fetch("https://api.open-meteo.com/v1/forecast?latitude=" + lat.toFixed(2) + "&longitude=" + lng.toFixed(2) +
+    if (c && c.h && Array.isArray(c.h.time)) return Promise.resolve(c);
+    return window.SunnyAreaWx.weatherJson("https://api.open-meteo.com/v1/forecast?latitude=" + lat.toFixed(2) + "&longitude=" + lng.toFixed(2) +
       "&current=uv_index&hourly=uv_index,cloud_cover_low,cloud_cover_mid,cloud_cover_high&forecast_days=2&timezone=GMT&timeformat=unixtime")
-      .then((r) => { return r.json(); }).then((j) => {
+      .then((j) => {
         var d = { uv: j.current ? j.current.uv_index : null, h: j.hourly };
         K.putStore(key, d, 3600000);
         return d;
@@ -153,7 +153,7 @@
     if (L.isOn("goldenhour")) timer = setInterval(() => { draw(); render(); }, 60000);
     if (L.isOn("goldenhour") && here && (on("sunset") || on("uv")) && !wx) {
       var g = ++gen;
-      fetchWx(here.lat, here.lng).then((d) => { if (g === gen) { wx = d; render(); } }).catch((e) => { keepFailure(e); });
+      fetchWx(here.lat, here.lng).then((d) => { if (g === gen) { wx = d; render(); } }).catch((e) => { keepFailure(e, ["WeatherUnavailable"]); });
     }
     render();
   };

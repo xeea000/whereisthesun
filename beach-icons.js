@@ -188,7 +188,9 @@
   /* the area grid nodes for the beaches on screen; a repaint only when new nodes arrived */
   var fetchBatch = (list) => {
     if (!AW() || !list.length) return;
-    AW().need(list).then((n) => { if (n) { lastKey = ""; paint(lastList); } }).catch((e) => { keepFailure(e); });
+    AW().need(list).then((n) => { if (n) { lastKey = ""; paint(lastList); } }).catch((e) => {
+      if (!e || !e.weatherUnavailable) keepFailure(e);
+    });
   };
   var ensure = (m) => {
     if (!m.getSource("beach-suns")) m.addSource("beach-suns", { type: "geojson", data: { type: "FeatureCollection", features: [] } });

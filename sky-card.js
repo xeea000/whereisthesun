@@ -162,8 +162,9 @@
     var key = "cc-" + lat.toFixed(1) + "," + lng.toFixed(1);
     var c = K.getStore(key);
     if (c) return Promise.resolve(c);
-    return fetch("https://api.open-meteo.com/v1/forecast?latitude=" + lat.toFixed(2) + "&longitude=" + lng.toFixed(2) + "&hourly=cloud_cover&forecast_days=2&timezone=GMT&timeformat=unixtime")
-      .then((r) => { return r.json(); }).then((j) => {
+    return window.SunnyAreaWx.weatherJson("https://api.open-meteo.com/v1/forecast?latitude=" + lat.toFixed(2) + "&longitude=" + lng.toFixed(2) +
+      "&hourly=cloud_cover&forecast_days=2&timezone=GMT&timeformat=unixtime")
+      .then((j) => {
         var d = { t: j.hourly.time, c: j.hourly.cloud_cover };
         K.putStore(key, d, 3600000);
         return d;
@@ -197,7 +198,7 @@
       var darkTxt = lum == null ? "" : lum < 15 ? "dark sky" : lum < 60 ? "some light pollution" : "bright city sky";
       score = { v: Math.round(10 * clear * moon * dark), cloud: Math.round(cloud), moon: moonTxt, dark: darkTxt, at: start };
       render();
-    }).catch((e) => { keepFailure(e); });
+    }).catch((e) => { keepFailure(e, ["WeatherUnavailable"]); });
   }
   function scoreLines() {
     if (!score) return ["\u2b50 Night-sky score: working\u2026"];

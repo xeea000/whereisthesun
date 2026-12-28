@@ -22,14 +22,33 @@
     return [[a, o], [a, o + STEP], [a + STEP, o], [a + STEP, o + STEP]];
   };
   var sleep = (ms) => new Promise((r) => { setTimeout(r, ms); });
+  function weatherJson(url) {
+    var fail = (message) => {
+      var e = new Error(message);
+      e.name = "WeatherUnavailable";
+      throw e;
+    };
+    return fetch(url).then((r) => {
+      if (!r.ok) return fail("Weather unavailable: HTTP " + r.status);
+      return r.json();
+    }, (cause) => { return fail("Weather unavailable: " + cause.message); }).then((j) => {
+      if (!j || !j.hourly || !Array.isArray(j.hourly.time)) return fail("Weather unavailable: no hourly forecast");
+      return j;
+    });
+  }
   var ask = (list, tries) => {
     var u = API + "?latitude=" + list.map((n) => n[0].toFixed(2)).join(",") + "&longitude=" + list.map((n) => n[1].toFixed(2)).join(",") +
       "&hourly=cloud_cover,weather_code&forecast_hours=48&past_hours=1&timezone=GMT&timeformat=unixtime";
     count.requests++;
     var ctrl = new AbortController(), timer = setTimeout(() => { ctrl.abort(); }, 18000);
-    return fetch(u, { signal: ctrl.signal }).then((r) => {
+    var request = fetch(u, { signal: ctrl.signal }).then((r) => r, (cause) => {
+      cause.weatherUnavailable = true;
+      throw cause;
+    });
+    return request.then((r) => {
       if (r.status === 429 || r.status >= 500) {
         var e = new Error("busy " + r.status);
+        e.weatherUnavailable = true;
         var ra = r.headers.get("Retry-After");
         var waitMs = Math.max(0, Date.parse(ra) - Date.now());
         if (!isFinite(waitMs)) waitMs = 0;
@@ -37,7 +56,11 @@
         e.busy = true;
         throw e;
       }
-      if (!r.ok) throw new Error("Open-Meteo HTTP " + r.status);
+      if (!r.ok) {
+        var httpError = new Error("Open-Meteo HTTP " + r.status);
+        httpError.weatherUnavailable = true;
+        throw httpError;
+      }
       return r.json();
     }).then((j) => {
       var rows = Array.isArray(j) ? j : [j];
@@ -72,7 +95,7 @@
       let part = want.slice(i, i + MAX);
       var job = ask(part, 0);
       part.forEach((c) => { flying[key(c[0], c[1])] = job; });
-      job.catch((e) => { keepFailure(e); }).then(() => { part.forEach((c) => { delete flying[key(c[0], c[1])]; }); });
+      job.catch((e) => { if (!e || !e.weatherUnavailable) keepFailure(e); }).then(() => { part.forEach((c) => { delete flying[key(c[0], c[1])]; }); });
       wait.push(job);
     }
     var all = Promise.allSettled(wait);
@@ -157,5 +180,5 @@
     }
     return { elevation: Math.round(alt * 180 / Math.PI), daylight: left, clearUv: uvAt(now, lat, lon, 0), sunny: until };
   };
-  window.SunnyAreaWx = { need: need, at: at, hourly: hourly, current: current, sun: sun, stats: () => Object.assign({}, count) };
+  window.SunnyAreaWx = { weatherJson: weatherJson, need: need, at: at, hourly: hourly, current: current, sun: sun, stats: () => Object.assign({}, count) };
 })();

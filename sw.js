@@ -11,7 +11,7 @@
  *   vendor/lag-o-meter-1.7.0/sw-counter.js reads the worker's own timing entries and
  *   posts them to the page; the page itself reads 0 for every file this worker answers. */
 importScripts("vendor/lag-o-meter-1.7.0/sw-counter.js");
-var BUILD = "opt332"; /* deploy name, read by tools/write-version.js */
+var BUILD = "opt333"; /* deploy name, read by tools/write-version.js */
 self.SUNNY_BUILD = BUILD;
 var CACHE = "sunny-app-1";
 var STATIC = "sunny-static-1";
@@ -46,9 +46,9 @@ var PRECACHE = [
   "drag-kit.js?h=b91d2ada09",
   "plus-code.js?h=2de5aed8e0",
   "info-panel.js?h=7ea0281ed9",
-  "area-wx.js?h=80b09fc3d6",
+  "area-wx.js?h=2e14c8defe",
   "beach-card.js?h=9fe787cf2e",
-  "beach-icons.js?h=e7015e41b2",
+  "beach-icons.js?h=ae17f5e1cc",
   "data-saver.js?h=ec82e5ef8f",
   "label-tiers.js?h=a6c036b944",
   "vector-base.js?h=d458ef0e18",
@@ -93,7 +93,7 @@ var PRECACHE = [
   "app-cloud-frames.js?h=927d737a7d",
   "app-beach-store.js?h=d4c8a1335c",
   "app-beach-fetch.js?h=3d4841f01f",
-  "app-beach-search.js?h=7d12b72679",
+  "app-beach-search.js?h=a2a3aa3817",
   "app-wind-data.js?h=dbcc3e91b2",
   "app-wind-draw.js?h=2b1b1e5450",
   "app-radar.js?h=c652f09fd5",
@@ -128,7 +128,7 @@ var PRECACHE = [
   "storms.js?h=ff88957646",
   "tornadoes.js?h=59b71b3069",
   "golden-hour.js?h=71969c4dfc",
-  "sun-card.js?h=6645547ffa",
+  "sun-card.js?h=acee61a17d",
   "sun-hours.js?h=c78f793e29",
   "coord-grid.js?h=867f8c6557",
   "currents.js?h=2adff74145",
@@ -153,7 +153,7 @@ var PRECACHE = [
   "outdoor-layers.js?h=41260507f6",
   "mtg-stores.js?h=cce71f85ba",
   "parks-ca.js?h=dcaceca729",
-  "sky-card.js?h=0afccce234",
+  "sky-card.js?h=5c496878b3",
   "sats.js?h=3ad09b586a",
   "sky-draw.js?h=86928feaf8",
   "dark-spot.js?h=a4667f57b4",
