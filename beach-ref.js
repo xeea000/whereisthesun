@@ -24,7 +24,7 @@
     try { return localStorage.getItem(k); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); return null; }
   }
   function getMap() {
-    return typeof map !== "undefined" ? map : null;
+    return map == null ? null : map;
   }
   function ref() {
     var m = getMap();

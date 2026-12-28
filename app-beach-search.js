@@ -579,7 +579,7 @@
       searchBeachesFar(false);
     });
   }
-  function maybeLocalBeachForecast() {
+  function localBeachForecast() {
     if (!sunnyApp_origin || !nearbyBeaches.length) return;
     var closest = nearbyBeaches[0];
     if (closest.dist > 1.5) return;

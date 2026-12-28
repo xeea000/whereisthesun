@@ -74,7 +74,7 @@ var windCellCounts;
           var sunBit = nSunny === 0 ? "none look sunny right now" : (nSunny === 1 ? "1 looks sunny" : nSunny + " look sunny");
           var nBit = n === 1 ? "1 beach nearby, " : n + " beaches nearby, ";
           setStatus(nBit + sunBit + ". Hover or tap one for details.");
-          maybeLocalBeachForecast();
+          localBeachForecast();
         }).catch((err) => {
           var msg = (err && err.message) ? String(err.message) : "weather";
           console.warn("Weather:", msg);

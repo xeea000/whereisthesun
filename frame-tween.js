@@ -524,4 +524,4 @@
     createMotionEstimator: createMotionEstimator,
     createAnimatedRasterLayer: createAnimatedRasterLayer
   };
-})(typeof window !== "undefined" ? window : this);
+})(globalThis);

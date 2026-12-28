@@ -394,7 +394,7 @@ var GIBS_GEOCOLOR_NATIVE_M_PER_PX, GIBS_NATIVE_OVERSAMPLE;
     var cursor = 0;
     playWarmActive = true;
     playWarmHintShown = false;
-    function maybeCachingStatus(pendingLeft) {
+    function showCachingStatus(pendingLeft) {
       if (playWarmHintShown || cachingFramesHint) return;
       /* Don't spam during Play animation (playTimer is null between ticks) */
       if (!scrubbing && (playBusy || playTimer || isPlaying())) return;
@@ -501,7 +501,7 @@ var GIBS_GEOCOLOR_NATIVE_M_PER_PX, GIBS_NATIVE_OVERSAMPLE;
         finishWarm();
         return;
       }
-      maybeCachingStatus(countPlayTimelineMissing() + playWarmInFlight);
+      showCachingStatus(countPlayTimelineMissing() + playWarmInFlight);
       if (playWarmInFlight === 0 && cursor < order.length) {
         playWarmTimer = setTimeout(pump, 250);
       }

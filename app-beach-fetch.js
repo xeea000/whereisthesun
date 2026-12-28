@@ -574,10 +574,10 @@
     if (fromNominatim) {
       var addr = data.address || {};
       var cc = String((addr.country_code == null ? "" : addr.country_code)).toUpperCase();
-      if (!cc) return null;
+      if (cc.length === 0) return null;
       return { code: cc.slice(0, 2), name: addr.country || cc };
     }
     var code = String((data.countryCode == null ? "" : data.countryCode)).toUpperCase();
-    if (!code) return null;
+    if (code.length === 0) return null;
     return { code: code.slice(0, 2), name: data.countryName || code };
   }

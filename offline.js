@@ -23,7 +23,7 @@
     return bytes < 1e6 ? Math.max(0.1, bytes / 1e6).toFixed(1) + " MB" : (bytes / 1e6).toFixed(bytes < 1e7 ? 1 : 0) + " MB";
   }
   function savedInfo(id) {
-    try { return JSON.parse(localStorage.getItem("sunny-off-" + id) || "null"); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError", "SyntaxError"]); return null; }
+    try { return JSON.parse((localStorage.getItem("sunny-off-" + id) == null ? "null" : localStorage.getItem("sunny-off-" + id))); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError", "SyntaxError"]); return null; }
   }
   function setSaved(id, v) {
     try {

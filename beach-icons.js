@@ -39,7 +39,7 @@
   var DC = [47, 143, 255], DO = [240, 240, 240], NC = [0, 0, 0], NO = [58, 58, 58];
   var mix = (a, b, t) => [0, 1, 2].map((i) => { return a[i] + (b[i] - a[i]) * t; });
   var rgb = (c) => { return "rgb(" + c.map(Math.round).join(",") + ")"; };
-  var getMap = () => { return typeof map !== "undefined" ? map : null; };
+  var getMap = () => { return map == null ? null : map; };
   /* Daylight 0..1 at time t: full from 45 min after sunrise to 45 min before sunset. */
   var light = (t, lat, lon) => {
     if (!window.SunCalc) return 1;

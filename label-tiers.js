@@ -217,7 +217,9 @@
     var p = PAL[m];
     if (p && VECTOR[m] && layer.type === "line" && layer["source-layer"] === "transportation") {
       var o = (layer.paint || {})["line-opacity"];
-      if (o === undefined || typeof o === "number") layer.paint = Object.assign({}, layer.paint, { "line-opacity": (o === undefined ? 1 : o) * ROAD_DIM });
+      var op = o;
+      if (op === undefined) op = 1;
+      if (o === undefined || typeof o === "number") layer.paint = Object.assign({}, layer.paint, { "line-opacity": op * ROAD_DIM });
       return layer;
     }
     var role = ROLE[layer["source-layer"]];

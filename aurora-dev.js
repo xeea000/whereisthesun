@@ -13,7 +13,8 @@
       l.textContent = k[1];
       r.type = "range"; r.min = 0; r.max = 100; r.step = 1; r.style.flex = "1";
       r.setAttribute("aria-label", "Aurora " + k[1]);
-      r.value = localStorage.getItem(k[0]) || 50;
+      var savedAurora = localStorage.getItem(k[0]);
+      r.value = savedAurora == null ? 50 : savedAurora;
       r.addEventListener("input", () => { localStorage.setItem(k[0], r.value); if (window.SunnyAurora) window.SunnyAurora.redraw(); });
       l.appendChild(r);
       b.appendChild(l);
