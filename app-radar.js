@@ -187,7 +187,6 @@ var radarTweenSource;
     return Promise.resolve(applyRadarFrameAt(i));
   }
   function fetchAndApplyRadar(opts) {
-    opts = opts || {};
     if (!radarOn() || !map) return Promise.resolve(false);
     var gen = ++radarFetchGen;
     function onRadarManifest(data) {
@@ -196,16 +195,16 @@ var radarTweenSource;
       if (!past.length || !data.host) throw new Error("radar frame");
       radarHost = data.host;
       var keepTime = null;
-      if (!opts.jumpLatest && radarPast.length && radarIndex < radarSliderMax()) {
+      if (!(opts == null ? undefined : opts.jumpLatest) && radarPast.length && radarIndex < radarSliderMax()) {
         keepTime = radarPast[radarIndex] && radarPast[radarIndex].time;
       }
       radarPastAll = past;
       radarPast = radarPastForRange(past);
       /* opt58: keepMs (wall-time) wins -- never snap to latest on overlay toggle */
-      if (opts.jumpLatest) {
+      if ((opts == null ? undefined : opts.jumpLatest)) {
         radarIndex = radarSliderMax();
-      } else if (opts.keepMs != null && isFinite(Number(opts.keepMs))) {
-        radarIndex = nearestRadarIndexByMs(Number(opts.keepMs));
+      } else if ((opts == null ? undefined : opts.keepMs) != null && isFinite(Number((opts == null ? undefined : opts.keepMs)))) {
+        radarIndex = nearestRadarIndexByMs(Number((opts == null ? undefined : opts.keepMs)));
       } else if (keepTime != null) {
         var k, match = -1, older = 0;
         for (k = 0; k < radarPast.length; k++) {
@@ -221,8 +220,8 @@ var radarTweenSource;
       } else if (!radarPast.length) {
         radarIndex = 0;
       }
-      if (opts.keepLoopMs != null && isFinite(Number(opts.keepLoopMs)) && loopStartInited && radarPast.length) {
-        loopStartFrac = nearestRadarIndexByMs(Number(opts.keepLoopMs));
+      if ((opts == null ? undefined : opts.keepLoopMs) != null && isFinite(Number((opts == null ? undefined : opts.keepLoopMs))) && loopStartInited && radarPast.length) {
+        loopStartFrac = nearestRadarIndexByMs(Number((opts == null ? undefined : opts.keepLoopMs)));
         persistLoopStart();
       }
       if (radarPast.length && playheadFrac < loopStartFrac) {
@@ -236,7 +235,7 @@ var radarTweenSource;
       return true;
     }
     function onRadarFail() {
-      if (!opts.quiet && statusEl && radarOn()) {
+      if (!(opts == null ? undefined : opts.quiet) && statusEl && radarOn()) {
         try {
           statusEl.textContent = "Radar unavailable right now.";
         } catch (eSt) {}
@@ -430,10 +429,9 @@ var radarTweenSource;
     syncOverlaySeg();
   }
   function setOverlayMode(mode, opts) {
-    opts = opts || {};
     if (mode !== "clouds" && mode !== "radar") return;
     var prev = overlayMode;
-    if (mode === prev && !opts.force) {
+    if (mode === prev && !(opts == null ? undefined : opts.force)) {
       syncOverlaySeg();
       return;
     }
@@ -443,7 +441,10 @@ var radarTweenSource;
     try { keepMs = currentPlayheadMs(); } catch (eKm) {}
     try { keepLoopMs = loopStartInited ? loopStartMs() : NaN; } catch (eKl) {}
     /* Boot restore (force+silent) stays instant; user clicks crossfade. */
-    var instant = !!(opts.force && (opts.silent || opts.deferFetch)) || !!opts.instant || !map;
+    var force = opts == null ? undefined : opts.force;
+    var silent = opts == null ? undefined : opts.silent;
+    var deferFetch = opts == null ? undefined : opts.deferFetch;
+    var instant = !!(force && (silent || deferFetch)) || !!(opts == null ? undefined : opts.instant) || !map;
     if (mode !== prev) cancelOverlayXfade();
     if (mode !== "radar") { try { hideRadarCanvas(true); } catch (eRcm) {} }
     overlayMode = mode;
@@ -456,23 +457,23 @@ var radarTweenSource;
       freezeCloudPlayVisual();
       setCloudSliderDisabled(true);
       if (btnPlay) btnPlay.setAttribute("aria-label", "Play radar animation");
-      if (!opts.silent) setStatus("Radar on \u2014 Play loops rain.");
+      if (!(opts == null ? undefined : opts.silent)) setStatus("Radar on \u2014 Play loops rain.");
       function kickRadarFetch() {
         /* Never jumpLatest on overlay toggle -- map keepMs onto radar timeline */
         fetchAndApplyRadar({
-          quiet: !!opts.silent,
+          quiet: !!(opts == null ? undefined : opts.silent),
           jumpLatest: false,
           keepMs: keepMs,
           keepLoopMs: keepLoopMs
         }).then((ok) => {
           if (!radarOn()) return;
           if (ok && !tabHidden) startRadarRefresh();
-          if (!opts.silent && !ok) setStatus("Radar unavailable right now.");
+          if (!(opts == null ? undefined : opts.silent) && !ok) setStatus("Radar unavailable right now.");
         });
       }
       if (instant) {
         muteCloudsForRadar();
-        if (opts.deferFetch) afterMapBasicsReady(kickRadarFetch);
+        if ((opts == null ? undefined : opts.deferFetch)) afterMapBasicsReady(kickRadarFetch);
         else kickRadarFetch();
       } else {
         var fadePlay = playOverlayIsVisible();
@@ -511,7 +512,7 @@ var radarTweenSource;
       stopRadarRefresh();
       radarFetchGen += 1; /* invalidate in-flight radar so it cannot re-add during fade-out */
       if (btnPlay) btnPlay.setAttribute("aria-label", "Play cloud animation");
-      if (!opts.silent) setStatus("Clouds on.");
+      if (!(opts == null ? undefined : opts.silent)) setStatus("Clouds on.");
       function applyCloudPlayheadKeep() {
         /* Map preserved wall-time onto GOES index space; leave loop splitter mapped */
         if (isFinite(keepMs) && cloudTimes.length) {

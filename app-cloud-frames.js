@@ -133,7 +133,6 @@ var labelsIdleHealArmed, labelsHealBusy;
     endPlayMapLock();
   }
   function presentCloudUrl(url, opts) {
-    opts = opts || {};
     if (playMode) {
       /* Play path uses WMS images, not tile URLs */
       var iso = cloudTimes[cloudIndex];
@@ -143,8 +142,7 @@ var labelsIdleHealArmed, labelsHealBusy;
   }
   function setCloudFrame(i, opts) {
     if (!cloudTimes.length) return Promise.resolve();
-    opts = opts || {};
-    if (opts.frac != null && isFinite(Number(opts.frac))) playheadFrac = clampFrac(opts.frac);
+    if (opts != null && opts.frac != null && isFinite(Number(opts.frac))) playheadFrac = clampFrac(opts.frac);
     else playheadFrac = clampFrac(i);
     cloudIndex = clampIndex(Math.round(playheadFrac));
     syncSliderUi();

@@ -467,10 +467,9 @@ var radarTween, radarComp, radarCompOrder, RADAR_COMP_CAP, RADAR_COMP_MAX_SIDE, 
     try { map.setPaintProperty(RADAR_LAYER, "raster-fade-duration", n); } catch (eFd) {}
   }
   function ensureRadarLayer(url, opts) {
-    opts = opts || {};
     if (!map || !url) return;
     var before = radarStackBefore();
-    var fade = opts.fadeMs;
+    var fade = (opts == null ? undefined : opts.fadeMs);
     if (fade == null) {
       fade = (isPlaying() && radarOn()) ? playFadeMs() : 0;
     }
@@ -495,8 +494,8 @@ var radarTween, radarComp, radarCompOrder, RADAR_COMP_CAP, RADAR_COMP_MAX_SIDE, 
       }
     }
     var wantOp = RADAR_OPACITY;
-    if (opts.opacity != null && isFinite(Number(opts.opacity))) {
-      wantOp = Number(opts.opacity);
+    if ((opts == null ? undefined : opts.opacity) != null && isFinite(Number((opts == null ? undefined : opts.opacity)))) {
+      wantOp = Number((opts == null ? undefined : opts.opacity));
     } else if (overlayXfadeActive) {
       wantOp = 0;
       try {
@@ -522,7 +521,7 @@ var radarTween, radarComp, radarCompOrder, RADAR_COMP_CAP, RADAR_COMP_MAX_SIDE, 
       }, before);
     } else {
       try { map.setLayoutProperty(RADAR_LAYER, "visibility", "visible"); } catch (eVis) {}
-      if (!overlayXfadeActive || opts.opacity != null) {
+      if (!overlayXfadeActive || (opts == null ? undefined : opts.opacity) != null) {
         try { map.setPaintProperty(RADAR_LAYER, "raster-opacity", wantOp); } catch (eOp) {}
       }
       setRadarFadeDuration(fade);
@@ -562,13 +561,12 @@ var radarTween, radarComp, radarCompOrder, RADAR_COMP_CAP, RADAR_COMP_MAX_SIDE, 
     } catch (eSb2) {}
   }
   function applyRadarFrameAt(i, opts) {
-    opts = opts || {};
     if (!radarOn() || !radarPast.length || !radarHost) return false;
     radarIndex = clampRadarIndex(i);
     var frame = radarPast[radarIndex];
     if (!frame || !frame.path) return false;
     radarPath = frame.path;
-    var fade = opts.blend ? playFadeMs() : 0;
+    var fade = (opts == null ? undefined : opts.blend) ? playFadeMs() : 0;
     ensureRadarLayer(radarTileUrl(radarHost, frame.path), { fadeMs: fade });
     syncRadarTimelineUi();
     return true;

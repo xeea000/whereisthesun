@@ -342,7 +342,8 @@ var BEACH_DB_IDB, BEACH_DB_STORE, BEACH_DB_VER, beachWorker, beachWorkerSeq, bea
           files: manifest
         };
       } else {
-        beachManifest = manifest || {};
+        if (manifest == null || typeof manifest !== "object") throw new Error("beach manifest");
+        beachManifest = manifest;
         if (!beachManifest.regions && Array.isArray(beachManifest.files)) {
           /* flat shards */
         }

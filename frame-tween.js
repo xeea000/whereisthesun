@@ -77,12 +77,11 @@
     return { w: Math.max(64, Math.round(w * s)), h: Math.max(48, Math.round(h * s)) };
   }
   function createRenderer(canvas, opts) {
-    opts = opts || {};
-    var maxSide = opts.maxSide || 2560, maxPixels = opts.maxPixels || 2560 * 1600;
+    var maxSide = (opts == null ? undefined : opts.maxSide) || 2560, maxPixels = (opts == null ? undefined : opts.maxPixels) || 2560 * 1600;
     var gl = null, prog = null, loc = {}, lost = false, ctx2d = null;
     var texCache = new Map(); /* img -> {tex, key} (insertion order = LRU) */
-    var TEX_CAP = opts.texCap || 8;
-    if (!opts.force2d) {
+    var TEX_CAP = (opts == null ? undefined : opts.texCap) || 8;
+    if (!(opts == null ? undefined : opts.force2d)) {
       try {
         var ga = { alpha: true, premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: false };
         gl = canvas.getContext("webgl", ga) || canvas.getContext("experimental-webgl", ga);
@@ -201,7 +200,7 @@
             gl.uniform2f(loc.uGrid, 1, 1);
           }
           gl.uniform1f(loc.uT, t);
-          var ck = opts.cloudKey ? root.SunnyCloudKey : null;
+          var ck = (opts == null ? undefined : opts.cloudKey) ? root.SunnyCloudKey : null;
           gl.uniform1f(loc.uKey, ck ? 1 : 0);
           gl.uniform2f(loc.uKeyLoHi, ck ? ck.LO : 0, ck ? ck.HI : 1);
           var drew = 0;
@@ -249,7 +248,7 @@
           drew2++;
         }
         ctx2d.globalAlpha = 1;
-        if (drew2 > 0 && opts.cloudKey) keyCanvas2d(ctx2d, d); /* opt64: cloud-only in 2D too */
+        if (drew2 > 0 && (opts == null ? undefined : opts.cloudKey)) keyCanvas2d(ctx2d, d); /* opt64: cloud-only in 2D too */
         return drew2 > 0;
       } catch (e5) {
         return false;
@@ -269,15 +268,14 @@
   }
   /* Motion estimator (worker). */
   function createMotionEstimator(opts) {
-    opts = opts || {};
     var worker = null, seq = 0, pending = {}, cache = new Map(), inflight = {};
-    var CAP = opts.cap || 64;
-    var EST_W = opts.estWidth || 256;
+    var CAP = (opts == null ? undefined : opts.cap) || 64;
+    var EST_W = (opts == null ? undefined : opts.estWidth) || 256;
     var scratch = null;
     function getWorker() {
       if (worker || worker === false) return worker || null;
       try {
-        worker = new Worker(opts.workerUrl || "motion-worker.js");
+        worker = new Worker((opts == null ? undefined : opts.workerUrl) || "motion-worker.js");
         worker.onmessage = (ev) => {
           var m = ev.data || {};
           var p = pending[m.id];
@@ -317,7 +315,6 @@
     }
     /* prior: {dx, dy} in UV units (A->B), or null */
     function estimate(key, imgA, imgB, o) {
-      o = o || {};
       if (cache.has(key)) return Promise.resolve(get(key));
       if (inflight[key]) return inflight[key];
       var p = new Promise((resolve) => {
@@ -325,21 +322,21 @@
         if (!nw || !nh) { resolve(null); return; }
         var w = Math.min(EST_W, nw), h = Math.max(16, Math.round(w * nh / nw));
         var a, b;
-        try { a = channelOf(imgA, w, h, o.channel); b = channelOf(imgB, w, h, o.channel); }
-        catch (eT) { resolve(o.prior ? windOnly() : null); return; }
-        var prior = o.prior ? { dx: o.prior.dx * w, dy: o.prior.dy * h } : null;
+        try { a = channelOf(imgA, w, h, (o == null ? undefined : o.channel)); b = channelOf(imgB, w, h, (o == null ? undefined : o.channel)); }
+        catch (eT) { resolve((o == null ? undefined : o.prior) ? windOnly() : null); return; }
+        var prior = (o == null ? undefined : o.prior) ? { dx: (o == null ? undefined : o.prior).dx * w, dy: (o == null ? undefined : o.prior).dy * h } : null;
         function windOnly() {
-          var nc = o.cols || 4, nr = o.rows || 3, n = nc * nr, vv = new Float32Array(n * 2);
-          for (var k = 0; k < n; k++) { vv[k * 2] = o.prior.dx; vv[k * 2 + 1] = o.prior.dy; }
+          var nc = (o == null ? undefined : o.cols) || 4, nr = (o == null ? undefined : o.rows) || 3, n = nc * nr, vv = new Float32Array(n * 2);
+          for (var k = 0; k < n; k++) { vv[k * 2] = (o == null ? undefined : o.prior).dx; vv[k * 2 + 1] = (o == null ? undefined : o.prior).dy; }
           return { cols: nc, rows: nr, v: vv, conf: 0, source: "wind" };
         }
         var msg = {
           type: "motion", id: ++seq, w: w, h: h, a: a.buffer, b: b.buffer, prior: prior,
-          cols: o.cols || 4, rows: o.rows || 3, maxMag: (o.maxMagUv || 0.12) * w,
-          confK: o.confK || 4, minConf: o.minConf || 1.5
+          cols: (o == null ? undefined : o.cols) || 4, rows: (o == null ? undefined : o.rows) || 3, maxMag: ((o == null ? undefined : o.maxMagUv) || 0.12) * w,
+          confK: (o == null ? undefined : o.confK) || 4, minConf: (o == null ? undefined : o.minConf) || 1.5
         };
         var wk = getWorker();
-        if (!wk) { resolve(o.prior ? windOnly() : null); return; }
+        if (!wk) { resolve((o == null ? undefined : o.prior) ? windOnly() : null); return; }
         pending[msg.id] = (m) => {
           if (!m || !m.ok || !m.v) {
             /* no confident estimate: wind-only field when a prior exists */
@@ -351,7 +348,7 @@
           resolve({ cols: m.cols, rows: m.rows, v: uv, conf: m.conf, source: prior ? "wind+lk" : "lk",
                     global: [m.global[0] / w, m.global[1] / h] });
         };
-        try { wk.postMessage(msg, [msg.a, msg.b]); } catch (eP) { delete pending[msg.id]; resolve(o.prior ? windOnly() : null); }
+        try { wk.postMessage(msg, [msg.a, msg.b]); } catch (eP) { delete pending[msg.id]; resolve((o == null ? undefined : o.prior) ? windOnly() : null); }
       }).then((rec) => {
         delete inflight[key];
         if (rec) put(key, rec);
@@ -380,8 +377,8 @@
   }
   /* Generic animated raster layer. */
   function createAnimatedRasterLayer(o) {
-    var renderer = createRenderer(o.canvas, o.renderer || {});
-    var estimator = o.estimator || createMotionEstimator(o.estimatorOpts || {});
+    var renderer = createRenderer(o.canvas, o.renderer);
+    var estimator = o.estimator || createMotionEstimator(o.estimatorOpts);
     var src = o.source;
     var locks = new Map(); /* pairKey -> flow|null, frozen for the whole interval */
     var lastPair = "";

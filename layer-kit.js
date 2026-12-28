@@ -13,6 +13,10 @@
 (() => {
   "use strict";
   var popup = null;
+  function opt(o, key) {
+    if (o == null) return undefined;
+    return o[key];
+  }
   function text(s) {
     return s == null ? "" : s;
   }
@@ -176,11 +180,13 @@
    * reason: "ok" | "off" | "zoom" | "wide"
    * Also set layer minzoom (setMinZoom) when ALL of a layer's data is gated. */
   function zoomGate(map, opts) {
-    opts = opts || {};
-    if (opts.isOn && !opts.isOn()) return { show: false, reason: "off" };
-    var zMin = opts.minZoom == null ? 0 : opts.minZoom;
+    var isOn = opts == null ? undefined : opts.isOn;
+    if (isOn && !isOn()) return { show: false, reason: "off" };
+    var zMin = (opts == null ? undefined : opts.minZoom) == null ? 0 : (opts == null ? undefined : opts.minZoom);
     if (map && map.getZoom() < zMin) return { show: false, reason: "zoom" };
-    if (opts.tileCount != null && opts.tileCount > (opts.maxTiles == null ? 6 : opts.maxTiles)) {
+    var tileCount = opts == null ? undefined : opts.tileCount;
+    var maxTiles = opts == null ? undefined : opts.maxTiles;
+    if (tileCount != null && tileCount > (maxTiles == null ? 6 : maxTiles)) {
       return { show: false, reason: "wide" };
     }
     return { show: true, reason: "ok" };
@@ -336,11 +342,10 @@
   }
   /* Register a circle-radius / icon-size / text-size so live slider updates re-bake it. Returns scaled expr for addLayer. */
   function msBind(map, layerId, prop, base, opts) {
-    opts = opts || {};
-    var kind = opts.layout ? "layout" : "paint";
+    var kind = (opts == null ? undefined : opts.layout) ? "layout" : "paint";
     msTrack = msTrack.filter((t) => { return !(t.map === map && t.id === layerId && t.prop === prop); });
-    msTrack.push({ map: map, id: layerId, prop: prop, base: base, kind: kind, extra: opts.extra });
-    return msSize(base, typeof opts.extra === "function" ? opts.extra() : opts.extra);
+    msTrack.push({ map: map, id: layerId, prop: prop, base: base, kind: kind, extra: (opts == null ? undefined : opts.extra) });
+    return msSize(base, typeof (opts == null ? undefined : opts.extra) === "function" ? (opts == null ? undefined : opts.extra)() : (opts == null ? undefined : opts.extra));
   }
   /* opt210: one shared marker size curve for every point/circle/symbol layer and every LOD band.
    * Always returns an interpolate(zoom) (never ["*", k, interpolate] -- MapLibre 4.7.1 drops those).
@@ -349,19 +354,18 @@
    * opts: { lo, mid, hi } | { stops: [[z,r],...] } | { cluster: true|{ prop, max, coef } } | { exp: true }
    * Stop values are numbers or expressions (e.g. height). Pass through markerScale.bind for the slider. */
   function size(opts) {
-    opts = opts || {};
-    var lo = opts.lo != null ? opts.lo : 2.2;
-    var mid = opts.mid != null ? opts.mid : 4;
-    var hi = opts.hi != null ? opts.hi : 6.5;
-    var stops = opts.stops;
+    var lo = (opts == null ? undefined : opts.lo) != null ? (opts == null ? undefined : opts.lo) : 2.2;
+    var mid = (opts == null ? undefined : opts.mid) != null ? (opts == null ? undefined : opts.mid) : 4;
+    var hi = (opts == null ? undefined : opts.hi) != null ? (opts == null ? undefined : opts.hi) : 6.5;
+    var stops = (opts == null ? undefined : opts.stops);
     if (!stops) stops = [[2, lo], [8, mid], [14, hi]];
-    var cl = opts.cluster;
+    var cl = (opts == null ? undefined : opts.cluster);
     var prop = null, cmax = 1.6, ccoef = 0.15;
     if (cl) {
       if (cl === true) prop = "sites";
       else { prop = cl.prop || "sites"; cmax = cl.max != null ? cl.max : 1.6; ccoef = cl.coef != null ? cl.coef : 0.15; }
     }
-    var kind = opts.exp ? ["exponential", 1.4] : ["linear"];
+    var kind = (opts == null ? undefined : opts.exp) ? ["exponential", 1.4] : ["linear"];
     var boost = prop ? ["min", cmax, ["+", 1, ["*", ccoef, ["sqrt", ["max", 0, ["-", ["coalesce", ["get", prop], 1], 1]]]]]] : null;
     var out = ["interpolate", kind, ["zoom"]];
     for (var i = 0; i < stops.length; i++) {
@@ -375,7 +379,7 @@
    * MapLibre then overzooms (upscales the last tiles) past that zoom instead of requesting
    * missing high-z tiles (404 / empty MVT -> layer vanishes). Layer maxzoom stays 24 / unset. */
   function overzoom(src, nativeMax) {
-    src = src || {};
+    if (src == null) throw new Error("source");
     var z = nativeMax == null ? src.maxzoom : nativeMax;
     if (z != null && isFinite(+z)) src.maxzoom = +z;
     return src;
@@ -483,14 +487,13 @@
    * Input: image URL(s) + geographic bounds. Output: MapLibre image source + linear-resampled
    * raster layer. LOD swaps ov->hi by zoom. Measured point samples stay as circles elsewhere. */
   function field(opts) {
-    opts = opts || {};
-    var id = opts.id || "field";
+    var id = (opts == null ? undefined : opts.id) || "field";
     var srcId = id + "-src";
     var lyrId = id + "-raster";
-    var urls = opts.urls || {};
-    var bounds = opts.bounds || [-180, -90, 180, 90];
-    var cutZ = opts.cutZ != null ? opts.cutZ : 5;
-    var opacity = opts.opacity != null ? opts.opacity : 0.78;
+    var urls = opts == null ? undefined : opts.urls;
+    var bounds = (opts == null ? undefined : opts.bounds) || [-180, -90, 180, 90];
+    var cutZ = (opts == null ? undefined : opts.cutZ) != null ? (opts == null ? undefined : opts.cutZ) : 5;
+    var opacity = (opts == null ? undefined : opts.opacity) != null ? (opts == null ? undefined : opts.opacity) : 0.78;
     var band = null;
     function coords() {
       var w = bounds[0], s = bounds[1], e = bounds[2], n = bounds[3];
@@ -501,15 +504,17 @@
       try { return new URL(u, window.location.href).href; } catch (e) { return u; }
     }
     function pickUrl(z) {
-      if (urls.hi && z >= cutZ) return absUrl(urls.hi);
-      return absUrl(urls.ov || urls.hi);
+      var hi = urls == null ? undefined : urls.hi;
+      var ov = urls == null ? undefined : urls.ov;
+      if (hi && z >= cutZ) return absUrl(hi);
+      return absUrl(ov || hi);
     }
     function ensure(map) {
       if (!map) return;
       var z = map.getZoom ? map.getZoom() : 0;
       var url = pickUrl(z);
       if (!url) return;
-      var want = (urls.hi && z >= cutZ) ? "hi" : "ov";
+      var want = ((urls == null ? undefined : urls.hi) && z >= cutZ) ? "hi" : "ov";
       if (!map.getSource(srcId)) {
         map.addSource(srcId, { type: "image", url: url, coordinates: coords() });
         band = want;
@@ -524,7 +529,7 @@
             "raster-resampling": "linear",
             "raster-fade-duration": 0
           }
-        }, opts.before || before(map));
+        }, (opts == null ? undefined : opts.before) || before(map));
       } else {
         try { map.setPaintProperty(lyrId, "raster-opacity", opacity); } catch (e) {}
       }
@@ -533,7 +538,7 @@
     function syncZoom(map) {
       if (!map || !map.getSource(srcId)) return;
       var z = map.getZoom();
-      var want = (urls.hi && z >= cutZ) ? "hi" : "ov";
+      var want = ((urls == null ? undefined : urls.hi) && z >= cutZ) ? "hi" : "ov";
       if (want === band) return;
       var url = pickUrl(z);
       if (!url) return;
@@ -545,7 +550,7 @@
   /* opt230: magnitude -- true area-proportional circle sizing (area U+221D value from zero).
    * radius = max(floor, rMax*sqrt(v/vmax)) so areaU+221Dvalue and mid-range ratio ~ sqrt(v1/v2).
    * Domain max = visible max (no percentile clamp). Floor keeps tiny dots clickable; never
-   * raises the top. Default linear (no log size) unless opts.transform==="log". */
+   * raises the top. Default linear (no log size) unless (opts == null ? undefined : opts.transform)==="log". */
   var REL_KEY = "sunny-rel-size";
   var relOn = true;
   try { if (localStorage.getItem(REL_KEY) === "0") relOn = false; } catch (eRel) {}
@@ -598,8 +603,7 @@
   }
   /* Pure radius for value v given vmax (same math as paint). Used by legend + tests. */
   function magRadiusAtValue(v, vmax, opts) {
-    opts = opts || {};
-    var mode = opts.transform || "linear";
+    var mode = (opts == null ? undefined : opts.transform) || "linear";
     var px = magPx(opts);
     var px0 = px[0], px1 = px[1];
     var floor = magFloor(opts, px0);
@@ -678,13 +682,12 @@
     reg.timer = setTimeout(() => { magRefresh(id); }, 140);
   }
   function magBind(map, layerId, opts) {
-    opts = opts || {};
-    var id = opts.id || layerId;
+    var id = (opts == null ? undefined : opts.id) || layerId;
     var reg = { map: map, layerId: layerId, opts: opts, domain: [0, 1], rawDomain: [0, 1], hiRaw: 1, vmax: 1, timer: null };
     magRegs[id] = reg;
     magRecompute(reg);
     var base = magRadiusStops(reg);
-    return msBind(map, layerId, "circle-radius", base, opts.bindOpts || {});
+    return msBind(map, layerId, "circle-radius", base, opts == null ? undefined : opts.bindOpts);
   }
   function magSort(feats, prop) {
     prop = prop || "mag";
@@ -791,7 +794,7 @@
   window.SunnyKit = { legRamp: legRamp, legKeys: legKeys, grouped: grouped, gz: gz, kids: kids, markerScale: markerScale,
     mapBrightness: mapBrightness, field: field, magnitude: magnitude,
     size: size, overzoom: overzoom, uncapped: uncapped,
-    text: text, esc: esc, telHref: telHref, callBtn: callBtn, show: show, card: card, before: before, vis: vis, getStore: getStore, putStore: putStore,
+    opt: opt, text: text, esc: esc, telHref: telHref, callBtn: callBtn, show: show, card: card, before: before, vis: vis, getStore: getStore, putStore: putStore,
     loadJson: loadJson, tiles: tiles, overpass: overpass, overpassSecs: OVERPASS_S, fc: fc,
     zoomGate: zoomGate, setMinZoom: setMinZoom, zoomNote: zoomNote, lod: lod };
 })();

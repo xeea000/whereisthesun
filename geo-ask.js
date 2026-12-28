@@ -139,7 +139,6 @@
   }
   /* Resolves "allow" (caller then runs geolocation) or "skip" (tap-the-map fallback). */
   function ask(opts) {
-    opts = opts || {};
     if (!navigator.geolocation) return Promise.resolve("skip");
     if (sessionSkip()) return Promise.resolve("skip");
     if (allowedThisPage) return Promise.resolve("allow");

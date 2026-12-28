@@ -176,7 +176,6 @@ var PAUSE_ICO_HTML;
     loopStartInited = true;
   }
   function setLoopStartFrac(f, opts) {
-    opts = opts || {};
     ensureLoopStartInited();
     loopStartFrac = clampLoopStart(f);
     if (playheadFrac < loopStartFrac) {
@@ -187,7 +186,7 @@ var PAUSE_ICO_HTML;
         cloudIndex = clampIndex(Math.round(playheadFrac));
       }
     }
-    if (!opts.skipPersist) persistLoopStart();
+    if (!(opts == null ? undefined : opts.skipPersist)) persistLoopStart();
     syncLoopSplitter();
     syncSliderUi();
   }
@@ -267,7 +266,6 @@ var PAUSE_ICO_HTML;
   }
   function syncSliderUi(opts) {
     if (!slider) return;
-    opts = opts || {};
     ensureLoopStartInited();
     /* keep playhead from sitting left of splitter */
     if (playheadFrac < loopStartFrac) playheadFrac = loopStartFrac;
@@ -276,7 +274,7 @@ var PAUSE_ICO_HTML;
     slider.max = String(sliderUiMax());
     /* opt51: overlay thumb/splitter stay 60fps via left%; throttle native
        #time-slider.value so layout isn't thrashed every rAF while playing. */
-    var forceVal = !!opts.force || !playAnimating || scrubbing;
+    var forceVal = !!(opts == null ? undefined : opts.force) || !playAnimating || scrubbing;
     var nowMs = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
     if (forceVal || (nowMs - playSliderWriteMs) >= PLAY_SLIDER_THROTTLE_MS) {
       playSliderWriteMs = nowMs;

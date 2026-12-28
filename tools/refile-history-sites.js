@@ -83,13 +83,14 @@ function blob(tags, kind, name) {
   }).join(" ") : "")).toLowerCase();
 }
 function classify(code, kind, name, tags) {
-  var t = tags || {};
-  var h = (t.historic == null ? "" : t.historic);
-  var st = t.site_type || (t.fortification_type == null ? "" : t.fortification_type);
-  var civ = (t["historic:civilization"] == null ? "" : t["historic:civilization"]);
-  var meg = (t.megalith_type == null ? "" : t.megalith_type);
-  var tomb = (t.tomb == null ? "" : t.tomb);
-  var mem = (t.memorial == null ? "" : t.memorial);
+  var t = tags;
+  function tag(k) { return t == null || t[k] == null ? "" : t[k]; }
+  var h = tag("historic");
+  var st = t != null && t.site_type ? t.site_type : tag("fortification_type");
+  var civ = tag("historic:civilization");
+  var meg = tag("megalith_type");
+  var tomb = tag("tomb");
+  var mem = tag("memorial");
   var b = blob(t, kind, name);
   if (/wreck|shipwreck|sunken/.test(h + " " + ((kind == null ? "" : kind)) + " " + b) && /wreck/.test(b)) return { drop: "wreck" };
   if (mem === "war_memorial" || tomb === "war_grave" || /war memorial|war grave/.test(b)) return { drop: "wars" };
@@ -120,10 +121,10 @@ function classify(code, kind, name, tags) {
   }
   if (h === "castle" || /^(motte|bastle)$/.test(st) || /tower house|motte|bastle|peel tower|gatehouse fort/.test(b) ||
       /\bcastles?\b/.test(((kind == null ? "" : kind))) || /^castle\b|\bcastle$/.test(((name == null ? "" : name)).toLowerCase())) {
-    return { code: band(parseYear(t.start_date || (t["building:start_date"] == null ? "" : t["building:start_date"]))),
-      kind: (t.castle_type ? "castle \u00b7 " + t.castle_type : (st === "motte" ? "motte" : "castle")).replace(/_/g, " ") };
+    return { code: band(parseYear(t != null && t.start_date ? t.start_date : tag("building:start_date"))),
+      kind: (t != null && t.castle_type ? "castle \u00b7 " + t.castle_type : (st === "motte" ? "motte" : "castle")).replace(/_/g, " ") };
   }
-  if (h === "church" || (t.amenity === "place_of_worship" && /church|kirk/.test(b) && !/chapel|abbey|priory/.test(b)) ||
+  if (h === "church" || (t != null && t.amenity === "place_of_worship" && /church|kirk/.test(b) && !/chapel|abbey|priory/.test(b)) ||
       /\b(parish church|\bkirk\b|old kirk|church of)\b/.test(b)) {
     return { code: "kirk", kind: "parish church or kirk" };
   }
@@ -132,7 +133,7 @@ function classify(code, kind, name, tags) {
     return { code: "religious", kind: h === "wayside_cross" ? "wayside cross" : (/chapel/.test(b) ? "chapel" : "religious site") };
   }
   if (h === "tomb" || /tumulus|barrow|cist|mausoleum|necropolis|burial mound|graveyard|kirkyard|churchyard|cemetery|burial ground|\bcladh\b/.test(b) ||
-      /^(tumulus|mausoleum|vault|chest_tomb|cist)$/.test(tomb) || t.amenity === "grave_yard" || t.landuse === "cemetery") {
+      /^(tumulus|mausoleum|vault|chest_tomb|cist)$/.test(tomb) || (t != null && t.amenity === "grave_yard") || (t != null && t.landuse === "cemetery")) {
     return { code: "burial", kind: (tomb || h || "burial site").replace(/_/g, " ") };
   }
   if (h === "manor" || /^(manor|country house|estate)$/.test(((kind == null ? "" : kind)).toLowerCase()) ||
@@ -245,7 +246,7 @@ function main() {
   items.forEach((it) => {
     var tags = (it.osm && osmBy[it.osm]) ? osmBy[it.osm].tags : null;
     if (tags && tags.wikidata && !it.qid) it.qid = String(tags.wikidata).split("/").pop();
-    var name = displayName(it.name, tags || {});
+    var name = displayName(it.name, tags);
     /* only the "site" drawer is re-filed; other Heritage types keep their code */
     if (it.code !== "site") {
       if (!name) name = it.name;

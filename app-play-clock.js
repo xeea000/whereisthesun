@@ -107,10 +107,9 @@
     return NaN;
   }
   function setHoursBack(hours, opts) {
-    opts = opts || {};
     var h = Number(hours);
     if (h !== 6 && h !== 12 && h !== 24) h = 24;
-    if (h === HOURS_BACK && !opts.force) {
+    if (h === HOURS_BACK && !(opts != null && opts.force)) {
       syncRangeSeg();
       return;
     }
@@ -184,8 +183,7 @@
     }
   }
   function startRadarPlay(opts) {
-    opts = opts || {};
-    var resume = !!opts.resume;
+    var resume = !!(opts != null && opts.resume);
     if (!radarOn()) return;
     if (playTimer) { clearTimeout(playTimer); playTimer = null; }
     cancelPlayRaf();
@@ -322,7 +320,6 @@
     return "No GPS chip detected \u2014 WiFi location may be wrong (often an old address). Tap the map to drop a pin where you are.";
   }
   function applyLocateFix(pos, opts) {
-    opts = opts || {};
     var lat = pos.coords.latitude;
     var lon = pos.coords.longitude;
     var acc = pos.coords.accuracy;
@@ -351,8 +348,7 @@
       : "Location off. Tap the map to drop a pin.");
   }
   function locate(opts) {
-    opts = opts || {};
-    var boot = !!opts.boot;
+    var boot = !!(opts != null && opts.boot);
     if (!navigator.geolocation) {
       waitingForTap = true;
       try {
@@ -389,8 +385,7 @@
     });
   }
   function locateRun(opts) {
-    opts = opts || {};
-    var boot = !!opts.boot;
+    var boot = !!(opts != null && opts.boot);
     clearLocateWatch();
     /* Quiet on boot -- only show waiting HUD when user taps Locate. */
     if (!boot) setStatus("Waiting for device GPS\u2026");
@@ -486,8 +481,7 @@
     stopCloudPlayOnly();
   }
   function startPlay(opts) {
-    opts = opts || {};
-    var resume = !!opts.resume;
+    var resume = !!(opts != null && opts.resume);
     playBusy = false;
     radarPlayBusy = false;
     if (playTimer) { clearTimeout(playTimer); playTimer = null; }

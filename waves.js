@@ -85,8 +85,8 @@
    * Keep arrows on water: place on the request sample when it is water; else use the returned cell. */
   var accept = (reqLon, reqLat, o, cur) => {
     if (!cur || cur.wave_height == null) return null;
-    var glon = o.longitude != null ? o.longitude : reqLon, glat = o.latitude != null ? o.latitude : reqLat;
-    var elev = o.elevation, d = distKm(reqLon, reqLat, glon, glat);
+    var glon = o != null && o.longitude != null ? o.longitude : reqLon, glat = o != null && o.latitude != null ? o.latitude : reqLat;
+    var elev = o == null ? undefined : o.elevation, d = distKm(reqLon, reqLat, glon, glat);
     if (d > MAX_SNAP_KM) return null;
     if (typeof elev !== "number" || !isFinite(elev)) return null;
     var reqLake = isLake(reqLon, reqLat), gLake = isLake(glon, glat);
@@ -154,7 +154,7 @@
         (Array.isArray(j) ? j : [j]).forEach((o, i) => {
           var cur = o && o.current || {}, pt = need[i];
           if (!pt) return;
-          var ok = accept(pt[0], pt[1], o || {}, cur);
+          var ok = accept(pt[0], pt[1], o, cur);
           if (!ok) {
             seen[key(pt)] = { t: t, h: null, lon: pt[0], lat: pt[1] };
             return;

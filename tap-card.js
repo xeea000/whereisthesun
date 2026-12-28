@@ -63,7 +63,7 @@
     return txt ? txt : null;
   };
   var nice = (k) => { k = String(k).replace(/[_:]+/g, " "); return k.charAt(0).toUpperCase() + k.slice(1); };
-  var facts = (p) => Object.keys(p || {}).filter((k) => !SKIP.test(k) && /^(string|number)$/.test(typeof p[k]) && String(p[k]).length < 80 &&
+  var facts = (p) => (p == null ? [] : Object.keys(p)).filter((k) => !SKIP.test(k) && /^(string|number)$/.test(typeof p[k]) && String(p[k]).length < 80 &&
     String(p[k]) !== "" && !/^(name|n|title|NAME|Name|label|nm)$/.test(k)).slice(0, 5).map((k) => html`<small>${nice(k)}: ${p[k]}</small>`);
   var show = (m, ll, title, lines, src) => {
     var K = window.SunnyKit;
