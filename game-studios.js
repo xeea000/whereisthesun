@@ -11,8 +11,8 @@
     pub: "Publisher or holding company", aaa: "AAA / major studio", mid: "Mid-size studio", indie: "Indie / small studio",
     out: "Outsourcing & co-development", unk: "Size unknown", closed: "Closed studio", former: "Former location"
   };
-  var link = (u, t) => { return '<a href="' + K.esc(u) + '" target="_blank" rel="noopener">' + K.esc(t) + "</a>"; };
-  var wd = (q, t) => { return q ? link("https://www.wikidata.org/wiki/" + q, t) : K.esc(t); };
+  var link = (u, t) => html`<a data-href="${Html.url(u)}" target="_blank" rel="noopener">${t}</a>`;
+  var wd = (q, t) => { return q ? link("https://www.wikidata.org/wiki/" + q, t) : t; };
   /* opt308 (t442u): badge size by real headcount (default) or by real reported game revenue, log10 steps.
    * hl / rl in the points file are 10 x log10 of the headcount / revenue in USD; 0 means not known. */
   var L = window.SunnyLayers, MODE_KEY = "sunny-gamedev-scale";
@@ -34,14 +34,14 @@
   function sizeLegend() {
     var dot = (f) => {
       var d = Math.round(16 * f);
-      return '<span style="display:inline-block;width:' + d + "px;height:" + d + 'px;border-radius:50%;background:#c6c2b6;vertical-align:middle;margin:0 3px 0 6px"></span>';
+      return html`<span data-css="display:inline-block;width:${d}px;height:${d}px;border-radius:50%;background:#c6c2b6;vertical-align:middle;margin:0 3px 0 6px"></span>`;
     };
     if (mode === "rev") {
-      return '<div class="ls-row gd-scale-leg"><small>Size by game revenue:' + dot(1) + "$1M" + dot(1.3) + "$10M" + dot(1.65) + "$100M" + dot(2.05) + "$1B" + dot(2.5) +
-        "$10B+<br>Reported revenue from Wikipedia and Wikidata only. Studios with none recorded stay small and faded.</small></div>";
+      return html`<div class="ls-row gd-scale-leg"><small>Size by game revenue:${dot(1)}$1M${dot(1.3)}$10M${dot(1.65)}$100M${dot(2.05)}$1B${dot(2.5)}
+        $10B+<br>Reported revenue from Wikipedia and Wikidata only. Studios with none recorded stay small and faded.</small></div>`;
     }
-    return '<div class="ls-row gd-scale-leg"><small>Size by headcount:' + dot(1) + "10" + dot(1.3) + "100" + dot(1.65) + "1k" + dot(2) +
-      "10k+<br>Wikidata staff counts only. Unknown headcount stays base size.</small></div>";
+    return html`<div class="ls-row gd-scale-leg"><small>Size by headcount:${dot(1)}10${dot(1.3)}100${dot(1.65)}1k${dot(2)}
+      10k+<br>Wikidata staff counts only. Unknown headcount stays base size.</small></div>`;
   }
   function setMode(m) {
     mode = m === "rev" ? "rev" : "head";
@@ -50,7 +50,7 @@
     var box = document.querySelector(".gd-scale");
     if (box) [].forEach.call(box.querySelectorAll("button"), (b) => { b.classList.toggle("is-on", b.dataset.m === mode); });
     var d = L && L.defs ? L.defs().find((x) => { return x.id === "gamedev"; }) : null;
-    if (d && d._legEl && typeof d.legend === "function") d._legEl.innerHTML = d.legend() || "";
+    if (d && d._legEl && typeof d.legend === "function") Html.fill(d._legEl, d.legend());
     document.dispatchEvent(new Event("change"));
   }
   function mountUi() {
@@ -74,28 +74,30 @@
     var where = [r.city, r.country].filter(Boolean).map(K.esc).join(", ");
     var out = [];
     if (k === "former") {
-      out.push(K.esc(r.note || "Former location"));
+      out.push((r.note || "Former location"));
     } else {
       var why = String(r.why || "").replace(/(^| \u00b7 )[\d,]+ employees \([^)]*\)/, "");
-      out.push("<b>" + TIER[k] + "</b>" + (why ? " \u00b7 " + K.esc(why) : ""));
+      out.push(html`<b>${TIER[k]}</b>${why ? " \u00b7 " + why : ""}`);
     }
-    if (r.emp !== "" && r.emp != null) out.push("Headcount <b>" + (+r.emp).toLocaleString("en-US") + "</b> " + (r.empy ? "(" + K.esc(r.empy) + ", Wikidata)" : "(year not stated, Wikidata)"));
+    if (r.emp !== "" && r.emp != null) out.push(html`Headcount <b>${(+r.emp).toLocaleString("en-US")}</b> 
+      ${r.empy ? "(" + r.empy + ", Wikidata)" : "(year not stated, Wikidata)"}`);
     if (r.rev !== "" && r.rev != null) {
-      out.push("Game revenue <b>" + money(r.rev) + "</b>" + (r.revg ? " \u00b7 " + K.esc(String(r.revg).split("|").join(", ")) : ""));
-      out.push("<small>Revenue source: " + (r.revu ? link(r.revu, r.revs) : K.esc(r.revs)) + "</small>");
+      out.push(html`Game revenue <b>${money(r.rev)}</b>${r.revg ? " \u00b7 " + String(r.revg).split("|").join(", ") : ""}`);
+      out.push(html`<small>Revenue source: ${r.revu ? link(r.revu, r.revs) : r.revs}</small>`);
     }
-    if (where) out.push(where + (r.prec === "c" ? " <small>(city-level pin)</small>" : ""));
+    if (where) out.push(html`${where}${r.prec === "c" ? html` <small>(city-level pin)</small>` : ""}`);
     if (r.parent) out.push((k === "former" ? "Company: " : "Part of ") + wd(r.pq, r.parent));
-    if (k !== "former" && r.note) out.push(K.esc(r.note));
-    if (r.founded) out.push("Founded " + K.esc(r.founded));
-    if (r.formerly) out.push("Formerly " + K.esc(String(r.formerly).split("|").join(", ")));
-    if (r.games) out.push("Games include: " + K.esc(String(r.games).split("|").join(", ")));
+    if (k !== "former" && r.note) out.push((r.note));
+    if (r.founded) out.push("Founded " + (r.founded));
+    if (r.formerly) out.push("Formerly " + (String(r.formerly).split("|").join(", ")));
+    if (r.games) out.push("Games include: " + (String(r.games).split("|").join(", ")));
     if (r.web) out.push(link(r.web, host(r.web)));
     out.push(WK.wikiLine(r));
     return out;
   }
   var layer = {
-    id: "gamedev", file: "gamedev", v: "opt310", scale: scale, fade: fade, /* bump when tools/build-game-studios.py output changes */ name: "Game dev studios", icon: "\ud83c\udfae", group: "Fun & Games", kids: true,
+    id: "gamedev", file: "gamedev", v: "opt310", scale: scale, fade: fade, /* bump when tools/build-game-studios.py output changes */ 
+    name: "Game dev studios", icon: "\ud83c\udfae", group: "Fun & Games", kids: true,
     tip: "Video game developers, publishers and outsourcing houses worldwide, sized by real headcount or reported game revenue",
     attrib: 'Game studios: <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a>, ' +
       '<a href="https://en.wikipedia.org/wiki/List_of_video_game_developers" target="_blank" rel="noopener">Wikipedia</a>, ' +
@@ -118,10 +120,11 @@
       { id: "gd-former", codes: ["former"], color: "#9aa3ad", emoji: "\ud83d\udce6", name: "Former locations", dflt: false, opacity: 0.55 }
     ],
     foot: () => {
-      return '<div class="ls-row"><small>Publishers: game publishers with 3+ subsidiaries on Wikidata or 1,000+ staff, and groups that own 3+ studios on this map, at their head offices. ' +
-        "AAA: 250+ staff, or owned by a major publisher. Mid-size: 50\u2013249 staff. Indie: under 50 staff. " +
-        "Staff counts are Wikidata's latest. Outsourcing: art, porting, localisation, QA and co-development houses. " +
-        "No stated size goes to Size unknown. Former locations are faded and come with their years.</small></div>" + sizeLegend();
+      return html`<div class="ls-row"><small>Publishers: game publishers with 3+ subsidiaries on Wikidata or 1,000+ staff,
+        and groups that own 3+ studios on this map, at their head offices.
+        AAA: 250+ staff, or owned by a major publisher. Mid-size: 50\u2013249 staff. Indie: under 50 staff. 
+        Staff counts are Wikidata's latest. Outsourcing: art, porting, localisation, QA and co-development houses. 
+        No stated size goes to Size unknown. Former locations are faded and come with their years.</small></div>${sizeLegend()}`;
     },
     title: (r) => { return r.name || "Game studio"; },
     lines: lines

@@ -97,10 +97,10 @@
     var az = Math.atan2(-Math.sin(ha), Math.tan(de) * Math.cos(la) - Math.sin(la) * Math.cos(ha));
     return { az: (az / D2R + 360) % 360, alt: alt / D2R };
   }
-  function label(ll, html, cls) {
+  function label(ll, markup, cls) {
     var el = document.createElement("div");
     el.className = "sky-lbl " + (cls || "");
-    el.innerHTML = html;
+    Html.fill(el, markup);
     labels.push(new window.maplibregl.Marker({ element: el, anchor: "left", offset: [6, 0] }).setLngLat(ll).addTo(map));
   }
   function clearLabels() {
@@ -128,7 +128,7 @@
       out = out.concat(lines(arc, "pass"));
       if (top) {
         out.push({ type: "Feature", properties: { k: "pass-link" }, geometry: { type: "LineString", coordinates: [[h.lng, h.lat], [top.lng, top.lat]] } });
-        label([top.lng, top.lat], "\ud83d\udef0\ufe0f " + K.esc(p.name) + " " + K.esc(sky.fmtTime(p.start)) + ", " + Math.round(p.max) + "\u00b0 high", "sky-pass");
+        label([top.lng, top.lat], html`\ud83d\udef0\ufe0f ${p.name} ${sky.fmtTime(p.start)}, ${Math.round(p.max)}\u00b0 high`, "sky-pass");
       }
     }
     return out;
@@ -144,7 +144,7 @@
       f.push(night(now));
       var mp = subPoint(moonRaDec(now), now);
       f.push({ type: "Feature", properties: { k: "moon" }, geometry: { type: "Point", coordinates: mp } });
-      label(mp, "\ud83c\udf19 Moon overhead here", "sky-moon");
+      label(mp, html`\ud83c\udf19 Moon overhead here`, "sky-moon");
       if (h && window.SunCalc) {
         var mt = window.SunCalc.getMoonTimes(now, h.lat, h.lng);
         [["rise", mt.rise, "Moonrise"], ["set", mt.set, "Moonset"]].forEach((r) => {
@@ -152,7 +152,7 @@
           var az = window.SunCalc.getMoonPosition(r[1], h.lat, h.lng).azimuth / D2R + 180;
           var g = ray(h, az, 350, "moon-" + r[0]);
           f.push(g);
-          label(g.geometry.coordinates[10], K.esc(r[2]) + " " + K.esc(sky.fmtTime(r[1])) + " " + sky.compass(az), "sky-moon");
+          label(g.geometry.coordinates[10], html`${r[2]} ${sky.fmtTime(r[1])} ${sky.compass(az)}`, "sky-moon");
         });
       }
     }
@@ -165,8 +165,7 @@
       var g2 = ray(h, aa.az, 280, "radiant");
       f.push(g2);
       var when = sh.d.toLocaleDateString([], { month: "short", day: "numeric" });
-      label(g2.geometry.coordinates[10], "\u2604\ufe0f " + K.esc(sh.n) + " radiant, peak " + K.esc(when) + "<br>" + sky.compass(aa.az) + ", " +
-        Math.max(0, Math.round(aa.alt)) + "\u00b0 up at 2 AM", "sky-met");
+      label(g2.geometry.coordinates[10], html`\u2604\ufe0f ${sh.n} radiant, peak ${when}<br>${sky.compass(aa.az)}, ${Math.max(0, Math.round(aa.alt))}\u00b0 up at 2 AM`, "sky-met");
     }
     if (L.isOn("sats") && sky.sats().length) f = f.concat(satFeats(h, now));
     try {

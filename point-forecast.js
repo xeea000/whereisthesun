@@ -36,14 +36,8 @@
     }
     var C = window.SunnyCurrents; /* the current only while Currents is on */
     if (C && C.on() && c.ocean_current_velocity != null) out.push(C.text({ v: c.ocean_current_velocity, dir: c.ocean_current_direction }));
-    var src = ' <span class="pf-src">(<a href="https://open-meteo.com/en/docs/marine-weather-api" target="_blank" rel="noopener">Open-Meteo Marine</a>)</span>';
-    return out.length ? '<div class="pf-sea">' + esc(out.join(" \u00b7 ")) + src + "</div>" : "";
-  }
-  function esc(s) {
-    return String(s).replace(/[&<>"]/g, escChar);
-  }
-  function escChar(c) {
-    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    var src = html` <span class="pf-src">(<a href="https://open-meteo.com/en/docs/marine-weather-api" target="_blank" rel="noopener">Open-Meteo Marine</a>)</span>`;
+    return out.length ? html`<div class="pf-sea">${out.join(" \u00b7 ")}${src}</div>` : "";
   }
   function url(lat, lon) {
     return API + "?latitude=" + lat.toFixed(3) + "&longitude=" + lon.toFixed(3) +
@@ -73,41 +67,41 @@
     var hi = Math.max.apply(null, t);
     var span = Math.max(1, hi - lo);
     var dx = W / (n - 1);
-    var out = ['<svg class="pf-chart" viewBox="0 0 ' + W + " " + (H + 12) + '" width="' + W + '" height="' + (H + 12) + '" aria-hidden="true">'];
+    var out = [html`<svg class="pf-chart" viewBox="0 0 ${W} ${H + 12}" width="${W}" height="${H + 12}" aria-hidden="true">`];
     var i;
     for (i = 0; i < n - 1; i++) {
       var cc = (h.cloud_cover[i] || 0) / 100;
-      out.push('<rect x="' + (i * dx).toFixed(1) + '" y="0" width="' + (dx + 0.3).toFixed(1) + '" height="8" fill="rgba(220,228,240,' + (0.08 + 0.8 * cc).toFixed(2) + ')"/>');
+      out.push(html`<rect x="${(i * dx).toFixed(1)}" y="0" width="${(dx + 0.3).toFixed(1)}" height="8" fill="rgba(220,228,240,${(0.08 + 0.8 * cc).toFixed(2)})"/>`);
       var pr = Math.min(1, (h.precipitation[i] || 0) / (US ? 0.2 : 5));
-      if (pr > 0) out.push('<rect x="' + (i * dx + 1).toFixed(1) + '" y="' + (H - 16 * pr).toFixed(1) + '" width="' + (dx - 2).toFixed(1) + '" height="' + (16 * pr).toFixed(1) + '" fill="#4ea3ff"/>');
+        out.push(html`<rect x="${(i * dx + 1).toFixed(1)}" y="${(H - 16 * pr).toFixed(1)}" width="${(dx - 2).toFixed(1)}" height="${(16 * pr).toFixed(1)}" fill="#4ea3ff"/>`);
     }
     var pts = [];
     for (i = 0; i < n; i++) pts.push((i * dx).toFixed(1) + "," + (14 + (1 - (t[i] - lo) / span) * (H - 34)).toFixed(1));
-    out.push('<polyline points="' + pts.join(" ") + '" fill="none" stroke="#ffc94a" stroke-width="2" stroke-linejoin="round"/>');
+    out.push(html`<polyline points="${pts.join(" ")}" fill="none" stroke="#ffc94a" stroke-width="2" stroke-linejoin="round"/>`);
     for (i = 0; i < n; i += 6) {
-      out.push('<text x="' + Math.min(W - 10, i * dx + 1).toFixed(1) + '" y="' + (H + 10) + '">' + esc(hourLabel(h.time[i])) + "</text>");
+      out.push(html`<text x="${Math.min(W - 10, i * dx + 1).toFixed(1)}" y="${H + 10}">${hourLabel(h.time[i])}</text>`);
     }
-    out.push('<text x="' + (W - 2) + '" y="22" text-anchor="end">' + Math.round(hi) + "\u00b0</text>");
-    out.push("</svg>");
-    return out.join("");
+    out.push(html`<text x="${W - 2}" y="22" text-anchor="end">${Math.round(hi)}\u00b0</text>`);
+    out.push(html`</svg>`);
+    return out;
   }
   function card(d) {
     var h = d.hourly;
     var u = d.hourly_units || {};
     var rain = Math.max.apply(null, h.precipitation_probability.slice(0, 24).map(Number));
-    return '<div class="pf-now"><span class="pf-temp">' + Math.round(h.temperature_2m[0]) + "\u00b0</span>" +
-      '<span class="pf-facts">Cloud ' + Math.round(h.cloud_cover[0]) + "%<br>Wind " + Math.round(h.wind_speed_10m[0]) + " " +
-      esc((u.wind_speed_10m || "").replace("mp/h", "mph")) + " " + compass(h.wind_direction_10m[0]) + "<br>Rain chance up to " + rain + "% (24 h)</span></div>" +
-      chart(h) + '<div class="pf-src">Source: <a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener">Open-Meteo forecast</a></div>';
+    return html`<div class="pf-now"><span class="pf-temp">${Math.round(h.temperature_2m[0])}\u00b0</span>
+      <span class="pf-facts">Cloud ${Math.round(h.cloud_cover[0])}%
+      <br>Wind ${Math.round(h.wind_speed_10m[0])} ${(u.wind_speed_10m || "").replace("mp/h", "mph")} ${compass(h.wind_direction_10m[0])}<br>Rain chance up to ${rain}% (24 h)</span></div>
+      ${chart(h)}<div class="pf-src">Source: <a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener">Open-Meteo forecast</a></div>`;
   }
-  function show(lngLat, html) {
-    popup.setLngLat(lngLat).setHTML(html);
+  function show(lngLat, markup) {
+    popup.setLngLat(lngLat).setHTML(markup);
     if (!popup.isOpen()) popup.addTo(popup._sunnyMap);
   }
   function onData(lngLat, my, d) {
     if (my !== gen) return;
     var extra = { sea: "", air: "" };
-    var put = () => { if (my === gen) show(lngLat, card(d) + extra.sea + extra.air); };
+    var put = () => { if (my === gen) show(lngLat, html`${card(d)}${extra.sea}${extra.air}`); };
     show(lngLat, card(d));
     marine(lngLat.lat, lngLat.lng).then((m) => { extra.sea = seaRow(m); if (extra.sea) put(); });
     var S = window.SunnySmoke; /* air quality only while Smoke & air quality is on */
@@ -120,11 +114,11 @@
     show(lngLat, wxBtn(busy ? "Weather service busy (free limit reached). Try again in a minute." : "Forecast unavailable right now."));
   }
   function wxBtn(note) {
-    return '<div class="pf-src">' + esc(note) + "</div>";
+    return html`<div class="pf-src">${note}</div>`;
   }
   function load(lngLat, my, tries) {
     var k = lngLat.lat.toFixed(2) + "," + lngLat.lng.toFixed(2);
-    show(lngLat, '<div class="pf-src">Loading forecast\u2026</div>');
+    show(lngLat, html`<div class="pf-src">Loading forecast\u2026</div>`);
     if (!cache[k]) cache[k] = fetch(url(lngLat.lat, lngLat.lng)).then(readJson);
     cache[k].then(onData.bind(null, lngLat, my), (err) => {
       if (tries > 0 && my === gen) { delete cache[k]; setTimeout(() => { if (my === gen) load(lngLat, my, tries - 1); }, 4000); return; }
@@ -138,9 +132,9 @@
     if (pop && !pop.hidden) return;
     var layers = BEACH_LAYERS.concat(window.SunnyLayers ? window.SunnyLayers.tapIds() : []).filter(map.getLayer.bind(map));
     if (layers.length && map.queryRenderedFeatures(e.point, { layers: layers }).length) return;
-    var my = ++gen;
+    ++gen;
     var ll = e.lngLat;
-    show(ll, '<div class="pf-src">Dropped pin</div>');
+    show(ll, html`<div class="pf-src">Dropped pin</div>`);
   }
   function onDoc(e) {
     var b = e.target && e.target.closest && e.target.closest(".pf-wx");

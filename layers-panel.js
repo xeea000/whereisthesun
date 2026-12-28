@@ -22,8 +22,8 @@
   var unlocked = (d) => { try { return !d.lock || localStorage.getItem("sunny-unlock-" + d.id) === "1"; } catch (e) { return false; } };
   function askLock(d, done) {
     var bg = el("div", "lp-lock-bg"), box = el("form", "lp-lock");
-    box.innerHTML = '<b>' + d.name + '</b><small>Type the password to show this layer.</small><input type="password" autocomplete="off" aria-label="Password">' +
-      '<span class="lp-lock-err" hidden>Wrong password</span><span class="lp-lock-btns"><button type="button" class="lp-lock-no">Cancel</button><button type="submit">Unlock</button></span>';
+    box.innerHTML = html`<b>${d.name}</b><small>Type the password to show this layer.</small><input type="password" autocomplete="off" aria-label="Password">
+      <span class="lp-lock-err" hidden>Wrong password</span><span class="lp-lock-btns"><button type="button" class="lp-lock-no">Cancel</button><button type="submit">Unlock</button></span>`;
     bg.appendChild(box); document.body.appendChild(bg);
     var inp = box.querySelector("input"), close = (ok) => { bg.remove(); done(ok); };
     box.querySelector(".lp-lock-no").addEventListener("click", () => { close(false); });
@@ -160,7 +160,7 @@
           try { localStorage.setItem("sunny-L-" + k.id, ki.checked ? "1" : "0"); } catch (e) {}
           if (ki.checked && !isOn(d)) setOn(d, true);
           if (d.kidSet) d.kidSet();
-          if (d._legEl && typeof d.legend === "function") d._legEl.innerHTML = d.legend() || "";
+          if (d._legEl && typeof d.legend === "function") Html.fill(d._legEl, d.legend());
         });
         kl.appendChild(ki);
         kl.appendChild(document.createTextNode(" " + k.name));
@@ -169,7 +169,7 @@
     }
     if (d.legend) {
       var lg = el("div", "lp-leg");
-      lg.innerHTML = typeof d.legend === "function" ? (d.legend() || "") : d.legend;
+      Html.fill(lg, typeof d.legend === "function" ? d.legend() : d.legend);
       box.appendChild(lg);
       d._legEl = lg;
     }
@@ -222,7 +222,7 @@
       });
     }
     if (d.kidSet) d.kidSet();
-    if (d._legEl && typeof d.legend === "function") d._legEl.innerHTML = d.legend() || "";
+    if (d._legEl && typeof d.legend === "function") Html.fill(d._legEl, d.legend());
   }
   /* opt297: one switch per section; off clears every layer and kid in that section, and does not restore them */
   function setSection(path, on) {
@@ -453,7 +453,7 @@
     defs.forEach((d) => {
       if (!d.kids || !d.kids.some((k) => { return k.id === kidId; })) return;
       if (d.kidSet) d.kidSet();
-      if (d._legEl && typeof d.legend === "function") d._legEl.innerHTML = d.legend() || "";
+      if (d._legEl && typeof d.legend === "function") Html.fill(d._legEl, d.legend());
     });
     refresh();
   }, ctrlHost: (id) => {

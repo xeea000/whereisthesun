@@ -18,6 +18,6 @@
     layers: SPACE.map((x) => { return { id: "space-" + x[0], codes: [x[0]], color: x[3], emoji: x[2], name: x[1] }; }),
     title: (r) => { return r.name || NAME.pad; },
     lines: (r, k) => {
-      return [K.esc(NAME[k] || ""), r.year ? "Since " + K.esc(r.year) : "", r.op ? "Run by " + K.esc(r.op) : "", WK.place(r), WK.wikiLine(r)];
+      return [(NAME[k] || ""), r.year ? "Since " + (r.year) : "", r.op ? "Run by " + (r.op) : "", WK.place(r), WK.wikiLine(r)];
     } });
 })();

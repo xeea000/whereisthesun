@@ -62,9 +62,9 @@
     title: (r) => { return r.name || "Smell source"; },
     layers: SMELL.map((s) => { return { id: "smell-" + s[0], codes: [s[0]], color: s[3], emoji: s[2], name: s[1] + " \u00b7 " + "\u25cf".repeat(s[4]) }; }),
     foot: () => {
-      return '<div class="ls-row"><small>\u25cf strength is typical for the type, estimated, not measured. Plumes (zoom ' + PLUME_Z +
+      return html`<div class="ls-row"><small>\u25cf strength is typical for the type, estimated, not measured. Plumes (zoom ${PLUME_Z}
         " and in) are a rough guide: they point where the current wind blows, longer for stronger types and in stronger wind, " +
-        "rounder in calm air, and fade with distance; real smells depend on the day</small></div>";
+        "rounder in calm air, and fade with distance; real smells depend on the day</small></div>`;
     },
     extraIds: ["smell-plume-fill"],
     extra: (map) => {
@@ -80,7 +80,7 @@
     },
     lines: (r, k) => {
       var s = SMELL.filter((x) => { return x[0] === k; })[0] || SMELL[0];
-      return [K.esc(cap(String(r.kind || s[1]).replace(/_/g, " "))), "Typical smell strength " + s[4] + " of 5 (estimated by type)",
-        r.op ? "Run by " + K.esc(r.op) : "", place(r), wikiLine(r)];
+      return [(cap(String(r.kind || s[1]).replace(/_/g, " "))), "Typical smell strength " + s[4] + " of 5 (estimated by type)",
+        r.op ? "Run by " + (r.op) : "", place(r), wikiLine(r)];
     } });
 })();

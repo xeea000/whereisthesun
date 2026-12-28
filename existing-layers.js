@@ -44,9 +44,9 @@
         ["observatories-stargaze", "#ffd34d", "stargazing site or planetarium (137)"]
       ];
       var list = rows.map((r) => { return { id: r[0], dflt: true, color: r[1], name: r[2] }; });
-      var html = K.kids.legKeys(list, (k) => { return [k.color, "dot", k.name]; });
-      if (!html) return "";
-      return html + K.legKeys([["rgba(123,92,255,0.55)", "dot", "group (number inside)"]]);
+      var keys = K.kids.legKeys(list, (k) => { return [k.color, "dot", k.name]; });
+      if (!keys.length) return "";
+      return html`${keys}${K.legKeys([["rgba(123,92,255,0.55)", "dot", "group (number inside)"]])}`;
     },
     craters: K.legKeys([["#ff9a3c", "area", "crater rim at true size"], ["#ff9a3c", "dot", "centre"]]),
     crown: K.legKeys([["rgb(30,170,60)", "area", "Crown land policy area"]])

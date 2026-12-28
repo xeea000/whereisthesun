@@ -28,7 +28,7 @@
     var mem = {};
     var loading = {};
     var shown = "";
-    var ov = null, ovLoading = false, band = null;
+    var ov = null, ovLoading = false;
     var cuts = o.cuts || K.lod.CUT_PACK;
     var metas = {};
     var built = "";
@@ -84,7 +84,6 @@
     function refresh(map) {
       if (!want()) { if (map.getSource(src)) map.getSource(src).setData(K.fc([])); shown = ""; return; }
       var next = curBand(map);
-      band = next;
       if (next === "ov") {
         loadOv().then(() => { if (want() && curBand(map) === "ov") setOv(map); });
         return;
@@ -153,7 +152,7 @@
     return t ? "https://www.openstreetmap.org/" + t + "/" + String(id).slice(1) : "https://www.openstreetmap.org/";
   }
   function link(u, txt) {
-    return /^https?:/.test(u || "") ? '<a href="' + K.esc(u) + '" target="_blank" rel="noopener">' + txt + "</a>" : "";
+    return /^https?:/.test(u || "") ? html`<a data-href="${Html.url(u)}" target="_blank" rel="noopener">${txt}</a>` : "";
   }
   var OSM_ATTR = '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">\u00a9 OpenStreetMap</a>';
   var CAMP_KIDS = [
@@ -173,7 +172,7 @@
     html: (p) => {
       var kind = p.kind === "r" || p.src === "r" ? "RV / trailer park" : (+p.backcountry ? "Backcountry campsite" : "Campground");
       return K.card(p.name || (p.kind === "r" || p.src === "r" ? "RV / trailer park" : "Campsite"),
-        [kind, p.operator ? "Run by " + K.esc(p.operator) : "", p.fee ? "Fee: " + K.esc(p.fee) : "", link(p.website, "Website")],
+        [kind, p.operator ? "Run by " + (p.operator) : "", p.fee ? "Fee: " + (p.fee) : "", link(p.website, "Website")],
         ["OpenStreetMap (ODbL)", osmUrl(p.osm)]);
     } });
   packLayer({ id: "lookouts", file: "camps", name: "Lookouts & viewpoints", icon: "\ud83c\udf04", group: "Outdoors", cuts: K.lod.CUT_PACK,
@@ -185,13 +184,13 @@
       "circle-color": ["match", ["get", "k"], "v", "#2a7de0", "#e0482a"],
       "circle-stroke-color": "#fff", "circle-stroke-width": 1.2 },
     legend: () => {
-      var html = K.legKeys([["#e0482a", "dot", "Lookout tower"], ["#2a7de0", "dot", "Viewpoint"]]);
-      return html + (window.SunnyFireLook ? window.SunnyFireLook.legend : "");
+      var keys = K.legKeys([["#e0482a", "dot", "Lookout tower"], ["#2a7de0", "dot", "Viewpoint"]]);
+      return html`${keys}${window.SunnyFireLook ? window.SunnyFireLook.legend : ""}`;
     },
     label: (k) => { return k === "v" ? "Viewpoint" : "Lookout tower"; },
     html: (p) => {
       var kind = p.kind === "v" || p.src === "v" ? "Viewpoint" : "Lookout tower";
-      return K.card(p.name || kind, [kind, p.operator ? "Run by " + K.esc(p.operator) : "", link(p.website, "Website")],
+      return K.card(p.name || kind, [kind, p.operator ? "Run by " + (p.operator) : "", link(p.website, "Website")],
         ["OpenStreetMap (ODbL)", osmUrl(p.osm)]);
     },
     extra: (map, on) => { if (window.SunnyFireLook) window.SunnyFireLook.apply(); },
@@ -209,7 +208,7 @@
     html: (p) => {
       var kind = String(p.kind || "").replace(/_/g, " ");
       var src = p.src === "o" ? ["OpenStreetMap (ODbL)", osmUrl(p.osm)] : [PLQ_SRC[p.src][0], p.website];
-      return K.card(p.name || "Historic plaque", [kind ? K.esc(kind.charAt(0).toUpperCase() + kind.slice(1)) : "", p.date ? "Date " + K.esc(p.date) : "",
-        p.inscription ? '<i class="lp-inscr">' + K.esc(p.inscription) + "</i>" : "", p.src === "o" ? link(p.website, "More") : ""], src);
+      return K.card(p.name || "Historic plaque", [kind ? (kind.charAt(0).toUpperCase() + kind.slice(1)) : "", p.date ? "Date " + (p.date) : "",
+        p.inscription ? html`<i class="lp-inscr">${p.inscription}</i>` : "", p.src === "o" ? link(p.website, "More") : ""], src);
     } });
 })();

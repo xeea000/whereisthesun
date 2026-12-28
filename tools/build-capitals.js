@@ -328,7 +328,6 @@ function ingestWd(rows, code) {
     }
     if (rec.code === "adm1") {
       /* do not also list a national capital as a first-level seat */
-      const nearNat = findNear(rec, "nat", 25, (o) => { return norm(o.name) === norm(rec.name) || true && km(rec, o) < 15; });
       /* the `true &&` above is too loose -- only skip when the name matches or it is the same city very close with same country */
     }
     const nearNat = findNear(rec, "nat", 20, (o) => {

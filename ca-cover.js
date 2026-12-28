@@ -129,9 +129,9 @@
     if (!host || host.querySelector(".cov-blur")) return;
     var box = document.createElement("div");
     box.className = "hi-year-range cov-blur";
-    box.innerHTML = '<span class="hi-year-range-lab">Blur</span><div class="hi-year-range-track"><div class="hi-year-range-fill"></div>' +
-      '<input class="hi-year-lo" type="range" min="0.5" max="2.5" step="0.1" value="' + blur + '" aria-label="Coverage blur"></div>' +
-      '<span class="hi-year-range-val">' + blur.toFixed(1) + "x</span>";
+    box.innerHTML = html`<span class="hi-year-range-lab">Blur</span><div class="hi-year-range-track"><div class="hi-year-range-fill"></div>
+      <input class="hi-year-lo" type="range" min="0.5" max="2.5" step="0.1" value="${blur}" aria-label="Coverage blur"></div>
+      <span class="hi-year-range-val">${blur.toFixed(1)}x</span>`;
     host.appendChild(box);
     box.querySelector("input").addEventListener("input", (e) => { setBlur(e.target.value); });
   }

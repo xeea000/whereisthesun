@@ -24,14 +24,14 @@
     });
     cs = cs.filter((c, i) => { return cs.indexOf(c) === i; }).slice(0, 6);
     if (!cs.length) cs = ["#9aa4b2"];
-    return cs.map((c) => { return '<i class="ls-sw ls-' + shape + '" style="background:' + c + '"></i>'; }).join("");
+    return cs.map((c) => html`<i class="ls-sw ls-${shape}" data-css="background:${c}"></i>`);
   };
   function init(map) {
     var L = window.SunnyLayers;
     if (!L || !L.list || !map || document.getElementById("legend-stack")) return;
     var box = document.createElement("div");
     box.id = "legend-stack"; box.className = "legend-stack";
-    box.innerHTML = '<button type="button" class="ls-head"></button><div class="ls-body"></div>';
+    box.innerHTML = html`<button type="button" class="ls-head"></button><div class="ls-body"></div>`;
     document.body.appendChild(box);
     var head = box.firstChild, body = box.lastChild, open = get("sunny-leg-open", window.innerWidth < 700 ? "0" : "1") === "1", last = "";
     var draw = () => {
@@ -40,13 +40,14 @@
       head.textContent = "Legend (" + on.length + ") " + (open ? "\u25be" : "\u25b8");
       body.hidden = !open;
       if (!open) return;
-      var html = on.map((d) => {
+      var rows = on.map((d) => {
         var leg = typeof d.legend === "function" ? d.legend() : d.legend;
-        var inner = leg ? '<div class="ls-own">' + leg + "</div>" : '<span class="ls-auto">' + auto(map, d) + "</span>";
-        return '<div class="ls-row"><b>' + (d.icon || "") + " " + d.name + "</b>" + inner + "</div>";
-      }).join("");
-      if (window.SunnyFamousOn && window.SunnyFamousOn()) html += '<div class="ls-row"><b style="color:#ffd34d">\u2605</b> Famous</div>';
-      if (html !== last) { body.innerHTML = html; last = html; }
+        var inner = leg ? html`<div class="ls-own">${leg}</div>` : html`<span class="ls-auto">${auto(map, d)}</span>`;
+        return html`<div class="ls-row"><b>${d.icon ? d.icon + " " : ""}${d.name}</b>${inner}</div>`;
+      });
+      if (window.SunnyFamousOn && window.SunnyFamousOn()) rows.push(html`<div class="ls-row"><b data-css="color:#ffd34d">\u2605</b> Famous</div>`);
+      var text = String(html`${rows}`);
+      if (text !== last) { Html.fill(body, rows); last = text; }
     };
     head.addEventListener("click", () => { open = !open; put("sunny-leg-open", open ? "1" : "0"); last = ""; draw(); });
     var t = null, soon = () => { clearTimeout(t); t = setTimeout(draw, 150); };

@@ -64,15 +64,15 @@
     if (!host || host.querySelector(".sc-year-range")) return;
     var box = document.createElement("div");
     box.className = "hi-year-range sc-year-range";
-    box.innerHTML =
-      '<div class="hi-year-range-lab">Event years <span class="hi-year-range-val">' + yearLabel() + "</span></div>" +
-      '<div class="hi-year-range-track" aria-hidden="true"><div class="hi-year-range-fill"></div></div>' +
-      '<div class="hi-year-range-inputs">' +
-      '<input type="range" class="hi-year-lo" min="' + Y0 + '" max="' + Y1 + '" step="1" value="' + yearMin + '" aria-label="Earliest event year">' +
-      '<input type="range" class="hi-year-hi" min="' + Y0 + '" max="' + Y1 + '" step="1" value="' + yearMax + '" aria-label="Latest event year">' +
-      "</div>" +
-      '<div class="hi-year-range-ticks" aria-hidden="true"><span>' + Y0 + "</span><span>" + Y1 + "</span></div>" +
-      '<div class="hi-year-hint">Documented reentries &amp; breakups. Rings = approximate published debris/recovery scales.</div>';
+    box.innerHTML = html`
+      <div class="hi-year-range-lab">Event years <span class="hi-year-range-val">${yearLabel()}</span></div>
+      <div class="hi-year-range-track" aria-hidden="true"><div class="hi-year-range-fill"></div></div>
+      <div class="hi-year-range-inputs">
+      <input type="range" class="hi-year-lo" min="${Y0}" max="${Y1}" step="1" value="${yearMin}" aria-label="Earliest event year">
+      <input type="range" class="hi-year-hi" min="${Y0}" max="${Y1}" step="1" value="${yearMax}" aria-label="Latest event year">
+      </div>
+      <div class="hi-year-range-ticks" aria-hidden="true"><span>${Y0}</span><span>${Y1}</span></div>
+      <div class="hi-year-hint">Documented reentries &amp; breakups. Rings = approximate published debris/recovery scales.</div>`;
     host.appendChild(box);
     var onSlide = () => {
       var loEl = box.querySelector(".hi-year-lo");
@@ -224,10 +224,10 @@
     id: "spacecraft", name: "Spacecraft & debris", icon: "\ud83d\udef0\ufe0f", group: "Sky & Space",
     dflt: false, taps: [DOT, FILL, LINE],
     tip: "Documented spacecraft reentries, breakups, and debris fields. Rings are approximate published recovery scales when known",
-    legend: K.legKeys([
+    legend: html`${K.legKeys([
       ["#e2e8f0", "dot", "Event location"],
       ["#94a3b8", "area", "Approximate debris / recovery field"]
-    ]) + '<div class="ls-row"><small>Curated public reports. On-orbit collisions = point only.</small></div>',
+    ])}<div class="ls-row"><small>Curated public reports. On-orbit collisions = point only.</small></div>`,
     note: () => { return L.isOn("spacecraft") ? yearLabel() : ""; },
     apply: apply,
     attach: (map, on) => {

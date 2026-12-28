@@ -68,11 +68,11 @@
   L.add({ id: "goldenhour", name: "Sun & golden hour", icon: "\ud83c\udf05", group: "Sky & Space", taps: ["gold-fill"], dflt: true, apply: apply,
     kids: KIDS.map((k) => { return { id: "goldenhour-" + k[0], name: k[1], dflt: true }; }),
     kidSet: () => { if (gmap) apply(gmap, L.isOn("goldenhour")); },
-    legend: K.legKeys(BANDS.slice().reverse().map((c) => { return [c[2], "area", c[3] + " (sun " + c[0] + "\u00b0 to " + c[1] + "\u00b0)"]; })
+    legend: html`${K.legKeys(BANDS.slice().reverse().map((c) => { return [c[2], "area", c[3] + " (sun " + c[0] + "\u00b0 to " + c[1] + "\u00b0)"]; })
       .concat([[SC.path, "line", "Sun path (further from the map centre = lower)"], [SC.now, "line", "Sun direction now"],
-        [SC.shadow, "line", "Shadow direction now"], [SC.rise, "line", "Sunrise and sunset directions"]])) +
-      '<div class="ls-row"><small>Sunset score = 10 \u00d7 (1 \u2212 low cloud) \u00d7 (0.4 + 0.6 \u00d7 closeness of mid or high cloud to 50 %). ' +
-      "UV burn minutes = skin MED \u00f7 (1.5 \u00d7 UV index), MED 250 J/m\u00b2 fair, 300 J/m\u00b2 medium. Rough guides</small></div>",
+        [SC.shadow, "line", "Shadow direction now"], [SC.rise, "line", "Sunrise and sunset directions"]]))}
+      <div class="ls-row"><small>Sunset score = 10 \u00d7 (1 \u2212 low cloud) \u00d7 (0.4 + 0.6 \u00d7 closeness of mid or high cloud to 50 %). 
+      UV burn minutes = skin MED \u00f7 (1.5 \u00d7 UV index), MED 250 J/m\u00b2 fair, 300 J/m\u00b2 medium. Rough guides</small></div>`,
     tip: "The sun at the map centre: golden and blue hour bands on the map, the sun path and shadow direction, a sunset score " +
       "(10 \u00d7 (1 \u2212 low cloud) \u00d7 (0.4 + 0.6 \u00d7 closeness of mid or high cloud to 50 %), Open-Meteo) and a UV burn timer " +
       "(minutes = skin MED \u00f7 (1.5 \u00d7 UV index), Open-Meteo UV). Times and numbers in the info panel",

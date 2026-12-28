@@ -13,7 +13,7 @@
   var DATA = "data/mtg-stores.json?v=8632afbb";
   var SETS = "data/mtg-sets.json?v=e1fa40d6";
   var meta = null, setCat = null, pMap = null, filterSet = "";
-  var panelEl = null, scheduleBtn = null;
+  var panelEl = null;
   var KIDS = [
     { id: "mtg-pre", name: "Prerelease (WPN partners)", dflt: true, kind: "pre" },
     { id: "mtg-past", name: "Hosted a past prerelease", dflt: true, kind: "past" },
@@ -160,13 +160,13 @@
     loadAll().then(() => { redraw(map); mountScheduleBtn(); }).catch(() => {});
   }
   function chip(text, cls) {
-    return '<span class="mtg-chip' + (cls ? " " + cls : "") + '">' + text + "</span>";
+    return html`<span class="mtg-chip${cls ? " " + cls : ""}">${text}</span>`;
   }
   function thumbHtml(set, big) {
     if (!set) return "";
     var src = set.thumb || set.icon;
-    if (!src) return '<span class="mtg-thumb mtg-thumb-empty" aria-hidden="true"></span>';
-    return '<img class="mtg-thumb' + (big ? " mtg-thumb-lg" : "") + '" src="' + K.esc(src) + '" alt="" loading="lazy" decoding="async" width="' + (big ? 96 : 48) + '" height="' + (big ? 50 : 26) + '"/>';
+    if (!src) return html`<span class="mtg-thumb mtg-thumb-empty" aria-hidden="true"></span>`;
+    return html`<img class="mtg-thumb${big ? " mtg-thumb-lg" : ""}" data-src="${src}" alt="" loading="lazy" decoding="async" width="${big ? 96 : 48}" height="${big ? 50 : 26}"/>`;
   }
   function fmtDate(iso) {
     if (!iso) return "";
@@ -204,24 +204,24 @@
     var u = SRC_OK.test(e.src || "") ? e.src : "", lab = "Source", tip = "Wizards event listing";
     if (!u && /^\d{1,12}$/.test(String(storeId || ""))) { u = "https://locator.wizards.com/en/store/" + storeId; lab = "Wizards store listing"; tip = lab; }
     if (!u) return "";
-    var out = '<a class="mtg-src" href="' + K.esc(u) + '" target="_blank" rel="noopener noreferrer" title="' + tip + '">' + lab + " \u2197</a>";
+    var out = [html`<a class="mtg-src" data-href="${Html.url(u)}" target="_blank" rel="noopener noreferrer" title="${tip}">${lab} \u2197</a>`];
     var o = e.off || {};
     if (STORE_OK.test(o.url || "")) {
-      out += '<a class="mtg-src" href="' + K.esc(o.url) + '" target="_blank" rel="noopener noreferrer" title="' + K.esc((o.match === "conflict" ? "Store page differs: " : "Store page agrees: ") + (o.evidence || "")) + '">Store page \u2197</a>';
+      out.push(html`<a class="mtg-src" data-href="${Html.url(o.url)}" target="_blank" rel="noopener noreferrer" title="${(o.match === "conflict" ? "Store page differs: " : "Store page agrees: ") + (o.evidence || "")}">Store page \u2197</a>`);
     }
     return out;
   }
   function preRow(e, storeId) {
     var bits = [];
-    if (e.format && e.format !== "Other" && e.format !== "Not listed") bits.push(chip(K.esc(e.format), "mtg-chip-fmt"));
+    if (e.format && e.format !== "Other" && e.format !== "Not listed") bits.push(chip((e.format), "mtg-chip-fmt"));
     if (e.teams) {
       var sure = /^Two-Headed Giant( \u00b7 store page)?$/.test(e.teams) || /^Teams of \d+$/.test(e.teams);
-      bits.push('<span class="mtg-chip mtg-chip-fmt mtg-chip-team' + (sure ? "" : " mtg-chip-unsure") + '" title="' + K.esc(e.teamEv || "") + '">' + K.esc(e.teams) + "</span>");
+      bits.push(html`<span class="mtg-chip mtg-chip-fmt mtg-chip-team${sure ? "" : " mtg-chip-unsure"}" title="${e.teamEv || ""}">${e.teams}</span>`);
     }
-    (e.notes || []).forEach((n) => { bits.push(chip(K.esc(n), "mtg-chip-note")); });
-    if (e.fee) bits.push(chip(K.esc(e.fee) + " entry" + (e.feeStore ? " (Wizards) \u00b7 store page " + K.esc(e.feeStore) : ""), "mtg-chip-note"));
-    if (!bits.length) bits.push('<span class="mtg-muted">Format not listed</span>');
-    return '<div class="mtg-prow"><span class="mtg-pwhen">' + K.esc(e.time || "Time not listed") + "</span>" + bits.join("") + srcLink(e, storeId) + "</div>";
+    (e.notes || []).forEach((n) => { bits.push(chip((n), "mtg-chip-note")); });
+    if (e.fee) bits.push(chip((e.fee) + " entry" + (e.feeStore ? " (Wizards) \u00b7 store page " + (e.feeStore) : ""), "mtg-chip-note"));
+    if (!bits.length) bits.push(html`<span class="mtg-muted">Format not listed</span>`);
+    return html`<div class="mtg-prow"><span class="mtg-pwhen">${e.time || "Time not listed"}</span>${bits}${srcLink(e, storeId)}</div>`;
   }
   function preDays(rows, storeId) {
     var list = rows.map((e, i) => { var d = preDay(e); return { e: e, d: d, i: i }; });
@@ -232,8 +232,8 @@
       cur.rows.push(x.e);
     });
     return out.map((g) => {
-      return '<div class="mtg-pday"><div class="mtg-pday-h">' + K.esc(g.label) + "</div>" + g.rows.map((e) => { return preRow(e, storeId); }).join("") + "</div>";
-    }).join("");
+      return html`<div class="mtg-pday"><div class="mtg-pday-h">${g.label}</div>${g.rows.map((e) => preRow(e, storeId))}</div>`;
+    });
   }
   function cardHtml(p) {
     var pre = parseJson(p.preJson);
@@ -242,20 +242,20 @@
     var chips = [];
     if (p.partner) chips.push(chip("WPN", "mtg-chip-wpn"));
     if (p.legendary) chips.push(chip("\u2605 Legendary", "mtg-chip-leg"));
-    if (p.fnm) chips.push(chip("FNM" + (p.formats ? " \u00b7 " + K.esc(p.formats) : ""), "mtg-chip-fnm"));
+    if (p.fnm) chips.push(chip("FNM" + (p.formats ? " \u00b7 " + (p.formats) : ""), "mtg-chip-fnm"));
     var busy = null;
     try { busy = JSON.parse(p.busyJson || "null"); } catch (e) { busy = null; }
     if (busy && busy.level) {
-      chips.push(chip(K.esc(busy.level), "mtg-chip-busy mtg-chip-busy-" + (busy.rank != null ? busy.rank : "x")));
+      chips.push(chip((busy.level), "mtg-chip-busy mtg-chip-busy-" + (busy.rank != null ? busy.rank : "x")));
     }
     var blocks = [];
-    blocks.push('<div class="mtg-chips">' + chips.join("") + "</div>");
+    blocks.push(html`<div class="mtg-chips">${chips}</div>`);
     if (past.length) {
       var pastChips = past.slice(0, 2).map((e) => {
         var label = ((e.name || e.set || "Set") + (e.date ? " \u00b7 " + e.date : "")).trim();
-        return chip(K.esc(label), "mtg-chip-host-past");
+        return chip(label, "mtg-chip-host-past");
       });
-      blocks.push('<div class="mtg-past-row" title="Last prereleases this store hosted (from Wizards locator listings)"><span class="mtg-past-label">Past</span>' + pastChips.join("") + "</div>");
+      blocks.push(html`<div class="mtg-past-row" title="Last prereleases this store hosted (from Wizards locator listings)"><span class="mtg-past-label">Past</span>${pastChips}</div>`);
     }
     /* Group prerelease rows by set */
     var bySet = {};
@@ -265,45 +265,37 @@
     });
     var codes = Object.keys(bySet);
     if (codes.length) {
-      blocks.push('<div class="mtg-sec"><button type="button" class="mtg-sec-h" aria-expanded="true">Prerelease \u25be</button><div class="mtg-sec-b">');
-      codes.forEach((code) => {
-        var set = setByCode(code);
-        var rows = bySet[code];
-        var name = set ? set.name : (rows[0] && rows[0].title) || "Prerelease";
-        blocks.push('<div class="mtg-pre">');
-        blocks.push(thumbHtml(set, false));
-        blocks.push('<div class="mtg-pre-body">');
-        blocks.push('<div class="mtg-pre-name">' + K.esc(name) + (set && set.released ? '<span class="mtg-pre-rel"> \u00b7 ' + K.esc(fmtDate(set.released)) + "</span>" : "") + "</div>");
-        blocks.push(preDays(rows.slice(0, 8), p.id));
-        if (set && set.wizards) {
-          blocks.push('<a class="mtg-link" href="' + K.esc(set.wizards) + '" target="_blank" rel="noopener">Wizards set page \u2197</a>');
-        }
-        blocks.push("</div></div>");
-      });
-      blocks.push("</div></div>");
+      blocks.push(html`<div class="mtg-sec"><button type="button" class="mtg-sec-h" aria-expanded="true">Prerelease \u25be</button><div class="mtg-sec-b">
+        ${codes.map((code) => {
+          var set = setByCode(code);
+          var rows = bySet[code];
+          var name = set ? set.name : (rows[0] && rows[0].title) || "Prerelease";
+          return html`<div class="mtg-pre">${thumbHtml(set, false)}<div class="mtg-pre-body">
+            <div class="mtg-pre-name">${name}${set && set.released ? html`<span class="mtg-pre-rel"> \u00b7 ${fmtDate(set.released)}</span>` : ""}</div>
+            ${preDays(rows.slice(0, 8), p.id)}
+            ${set && set.wizards ? html`<a class="mtg-link" data-href="${Html.url(set.wizards)}" target="_blank" rel="noopener">Wizards set page \u2197</a>` : ""}
+          </div></div>`;
+        })}</div></div>`);
     } else if (p.prerelease && !past.length) {
-      blocks.push('<div class="mtg-muted">Prerelease partner \u2014 set not named in the locator snapshot.</div>');
+      blocks.push(html`<div class="mtg-muted">Prerelease partner \u2014 set not named in the locator snapshot.</div>`);
     }
     if (fnm.length || p.fnm) {
-      blocks.push('<div class="mtg-sec"><button type="button" class="mtg-sec-h" aria-expanded="false">Friday Night Magic \u25b8</button><div class="mtg-sec-b" hidden>');
-      if (p.formats) blocks.push('<div class="mtg-chips">' + String(p.formats).split(", ").filter(Boolean).map((f) => { return chip(K.esc(f), "mtg-chip-fnm"); }).join("") + "</div>");
-      fnm.slice(0, 4).forEach((e) => {
-        blocks.push('<div class="mtg-row">' + K.esc(e.title || "FNM") +
-          '<span class="mtg-row-meta">' + K.esc(((e.date || "") + " " + (e.time || "")).trim()) + "</span></div>");
-      });
-      blocks.push("</div></div>");
+      blocks.push(html`<div class="mtg-sec"><button type="button" class="mtg-sec-h" aria-expanded="false">Friday Night Magic \u25b8</button><div class="mtg-sec-b" hidden>
+        ${p.formats ? html`<div class="mtg-chips">${String(p.formats).split(", ").filter(Boolean).map((f) => chip(f, "mtg-chip-fnm"))}</div>` : ""}
+        ${fnm.slice(0, 4).map((e) => html`<div class="mtg-row">${e.title || "FNM"}<span class="mtg-row-meta">${((e.date || "") + " " + (e.time || "")).trim()}</span></div>`)}
+      </div></div>`);
     }
-    if (p.addr) blocks.push('<div class="mtg-addr">' + K.esc(p.addr) + "</div>");
-    if (p.web) blocks.push('<a class="mtg-link" href="' + K.esc(p.web) + '" target="_blank" rel="noopener">Store website \u2197</a>');
+    if (p.addr) blocks.push(html`<div class="mtg-addr">${p.addr}</div>`);
+    if (p.web) blocks.push(html`<a class="mtg-link" data-href="${Html.url(p.web)}" target="_blank" rel="noopener">Store website \u2197</a>`);
     var built = meta && meta.built ? meta.built : "";
     var call = p.phone && K.callBtn ? K.callBtn(p.phone, p.name) : "";
-    return '<div class="mtg-card"><div class="mtg-card-head"><div class="mtg-card-title">' + K.esc(p.name || "Magic store") + "</div>" + call + "</div>" +
-      blocks.join("") +
-      '<div class="pf-src">Source: <a href="https://locator.wizards.com/" target="_blank" rel="noopener">Wizards locator</a>' +
-      (built ? " \u00b7 snapshot " + K.esc(built) : "") +
-      (past.length ? "; past = listed prereleases whose day has gone by" : "") +
-      (setCat && setCat.source ? '; sets <a href="https://scryfall.com/sets" target="_blank" rel="noopener">Scryfall</a>' : "") +
-      "</div></div>";
+    return html`<div class="mtg-card"><div class="mtg-card-head"><div class="mtg-card-title">${p.name || "Magic store"}</div>${call}</div>
+      ${blocks}
+      <div class="pf-src">Source: <a href="https://locator.wizards.com/" target="_blank" rel="noopener">Wizards locator</a>
+      ${built ? " \u00b7 snapshot " + built : ""}
+      ${past.length ? "; past = listed prereleases whose day has gone by" : ""}
+      ${setCat && setCat.source ? html`; sets <a href="https://scryfall.com/sets" target="_blank" rel="noopener">Scryfall</a>` : ""}
+      </div></div>`;
   }
   function bindCardToggles(root) {
     if (!root) return;
@@ -373,21 +365,21 @@
       b.textContent = "Prerelease schedule";
       b.addEventListener("click", (ev) => { ev.preventDefault(); ev.stopPropagation(); toggleSchedule(); });
       wrap.appendChild(b);
-      scheduleBtn = b;
     }
     if (!wrap.querySelector(".mtg-busy-range")) {
       var box = document.createElement("div");
       box.className = "mtg-busy-range";
-      box.innerHTML =
-        '<div class="mtg-busy-range-lab">Busyness <span class="mtg-busy-range-val">' + busyLabel() + "</span></div>" +
-        '<div class="mtg-busy-range-track" aria-hidden="true"><div class="mtg-busy-range-fill"></div></div>' +
-        '<div class="mtg-busy-range-inputs">' +
-        '<input type="range" class="mtg-busy-lo" min="0" max="4" step="1" value="' + busyMin + '" aria-label="Minimum busyness">' +
-        '<input type="range" class="mtg-busy-hi" min="0" max="4" step="1" value="' + busyMax + '" aria-label="Maximum busyness">' +
-        "</div>" +
-        '<div class="mtg-busy-range-ticks" aria-hidden="true">' +
-        BUSY_LEVELS.map((n, i) => { return '<span style="color:' + BUSY_COLORS[i] + '">' + n[0] + "</span>"; }).join("") +
-        "</div>";
+      box.innerHTML = html`
+        <div class="mtg-busy-range-lab">Busyness <span class="mtg-busy-range-val">${busyLabel()}</span></div>
+        <div class="mtg-busy-range-track" aria-hidden="true"><div class="mtg-busy-range-fill"></div></div>
+        <div class="mtg-busy-range-inputs">
+        <input type="range" class="mtg-busy-lo" min="0" max="4" step="1" value="${busyMin}" aria-label="Minimum busyness">
+        <input type="range" class="mtg-busy-hi" min="0" max="4" step="1" value="${busyMax}" aria-label="Maximum busyness">
+        </div>
+        <div class="mtg-busy-range-ticks" aria-hidden="true">
+        ${BUSY_LEVELS.map((n, i) => html`<span data-css="color:${BUSY_COLORS[i]}">${n[0]}</span>`)}
+        </div>`;
+      Html.dress(box);
       wrap.appendChild(box);
       var onSlide = () => {
         var loEl = box.querySelector(".mtg-busy-lo");
@@ -448,8 +440,8 @@
     }
     var set = setByCode(filterSet);
     bar.hidden = false;
-    bar.innerHTML = '<span>Showing: <b>' + K.esc(set ? set.name : filterSet) + "</b> prerelease</span>" +
-      '<button type="button" class="mtg-clear">Clear</button>';
+    bar.innerHTML = html`<span>Showing: <b>${set ? set.name : filterSet}</b> prerelease</span>
+      <button type="button" class="mtg-clear">Clear</button>`;
     bar.querySelector(".mtg-clear").onclick = () => { setFilter(""); };
   }
   function renderSchedule() {
@@ -471,12 +463,11 @@
       row.className = "mtg-sched-row" + (filterSet === set.code ? " is-on" : "");
       var stores = set.stores || 0;
       var soon = set.released >= today;
-      row.innerHTML = thumbHtml(set, true) +
-        '<span class="mtg-sched-main"><span class="mtg-sched-name">' + K.esc(set.name) +
-        (soon ? "" : ' <span class="mtg-chip mtg-chip-past">released</span>') + "</span>" +
-        '<span class="mtg-sched-meta">Prerelease ' + K.esc(weekendLabel(set) || "\u2014") + "</span>" +
-        '<span class="mtg-sched-meta">Release ' + K.esc(fmtDate(set.released)) +
-        (stores ? " \u00b7 " + stores + " CA events in snapshot" : "") + "</span></span>";
+      row.innerHTML = html`${thumbHtml(set, true)}
+        <span class="mtg-sched-main"><span class="mtg-sched-name">${set.name}${soon ? "" : html` <span class="mtg-chip mtg-chip-past">released</span>`}</span>
+        <span class="mtg-sched-meta">Prerelease ${weekendLabel(set) || "\u2014"}</span>
+        <span class="mtg-sched-meta">Release ${fmtDate(set.released)}${stores ? " \u00b7 " + stores + " CA events in snapshot" : ""}</span></span>`;
+      Html.dress(row);
       row.addEventListener("click", () => {
         if (!L.isOn("mtg")) {
           /* turn the layer on so the filter is visible */

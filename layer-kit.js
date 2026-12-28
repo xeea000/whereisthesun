@@ -21,19 +21,16 @@
   /* src is "text" or ["text", "https://record-or-dataset-page"]; every card ends with a link */
   function srcHtml(src) {
     var s = Array.isArray(src) ? src : [src, ""];
-    var a = s[1] ? '<a href="' + esc(s[1]) + '" target="_blank" rel="noopener">' + esc(s[0]) + "</a>" : esc(s[0]);
-    return '<div class="pf-src">Source: ' + a + "</div>";
+    var a = s[1] ? html`<a data-href="${Html.url(s[1])}" target="_blank" rel="noopener">${s[0]}</a>` : s[0];
+    return html`<div class="pf-src">Source: ${a}</div>`;
   }
   function card(title, lines, src) {
-    return '<div class="pf-now"><span class="pf-facts"><b>' + esc(title) + "</b>" +
-      lines.filter(Boolean).map((l) => { return "<br>" + l; }).join("") + "</span></div>" + srcHtml(src);
+    return html`<div class="pf-now"><span class="pf-facts"><b>${title}</b>${lines.filter(Boolean).map((l) => html`<br>${l}`)}</span></div>${srcHtml(src)}`;
   }
   function show(map, lngLat, title, lines, src) {
-    var html = '<div class="pf-now"><span class="pf-facts"><b>' + esc(title) + "</b>" +
-      lines.filter(Boolean).map((l) => { return "<br>" + l; }).join("") +
-      '</span></div>' + srcHtml(src);
+    var markup = html`<div class="pf-now"><span class="pf-facts"><b>${title}</b>${lines.filter(Boolean).map((l) => html`<br>${l}`)}</span></div>${srcHtml(src)}`;
     popup = new window.maplibregl.Popup({ closeButton: true, maxWidth: "280px", className: "pf-popup", offset: 8 });
-    popup.setLngLat(lngLat).setHTML(html).addTo(map);
+    popup.setLngLat(lngLat).setHTML(markup).addTo(map);
     if (!map._sunnyGone) {
       map._sunnyGone = true; /* opt165: a card whose place has left the screen closes */
       map.on("moveend", () => {
@@ -216,11 +213,11 @@
   var gz = (z) => { return grouped() ? z : 0; };
   /* opt110: legend html helpers. ramp: gradient bar with end labels; keys: [[colour, "dot"|"line"|"area", label], ...] */
   var legRamp = (grad, lo, mid, hi) => {
-    return '<div class="sat-leg"><div class="sat-ramp" style="background:linear-gradient(90deg,' + grad + ')"></div>' +
-      '<div class="sat-rl"><span>' + lo + "</span><span>" + (mid || "") + "</span><span>" + hi + "</span></div></div>";
+    return html`<div class="sat-leg"><div class="sat-ramp" data-css="background:linear-gradient(90deg,${grad})"></div>
+      <div class="sat-rl"><span>${lo}</span><span>${mid == null ? "" : mid}</span><span>${hi}</span></div></div>`;
   };
   var legKeys = (rows) => {
-    return rows.map((r) => { return '<span class="ls-k"><i class="ls-sw ls-' + r[1] + '" style="background:' + r[0] + '"></i>' + r[2] + "</span>"; }).join("");
+    return rows.map((r) => html`<span class="ls-k"><i class="ls-sw ls-${r[1]}" data-css="background:${r[0]}"></i>${r[2]}</span>`);
   };
   /* opt199: shared parent/kids visibility.
    * Subset kids (default): a feature shows only when it matches >=1 checked kid;
@@ -711,7 +708,6 @@
   }
   function magNiceTicks(vmax) {
     if (!(vmax > 0)) return [0, 1];
-    var targets = [0.1, 0.25, 0.5, 1].map((f) => { return vmax * f; });
     /* round-ish ticks when values are large */
     function nice(v) {
       if (!(v > 0)) return 0;
@@ -738,16 +734,14 @@
     if (!ticks || !ticks.length) ticks = [vmaxRaw];
     function dot(r) {
       var s = Math.max(6, Math.round(r));
-      return '<span class="mag-dot" style="width:' + s + 'px;height:' + s + 'px;border-radius:50%;background:#c6c2b6;display:inline-block;vertical-align:middle;margin:0 4px 0 2px"></span>';
+      return html`<span class="mag-dot" data-css="width:${s}px;height:${s}px;border-radius:50%;background:#c6c2b6;display:inline-block;vertical-align:middle;margin:0 4px 0 2px"></span>`;
     }
     var parts = [];
     ticks.forEach((val) => {
       var r = magRadiusAtValue(val, vmaxX, o);
-      parts.push(dot(r) + esc(fmt(val)));
+      parts.push(html`${dot(r)}${fmt(val)}`);
     });
-    return '<div class="mag-leg ls-row"><small>Size' + (relOn ? " (relative)" : "") + ": "
-      + parts.join(" \u00b7 ")
-      + (o.unit ? " " + esc(o.unit) : "") + "</small></div>";
+    return html`<div class="mag-leg ls-row"><small>Size${relOn ? " (relative)" : ""}: ${parts.map((p, i) => i ? html` \u00b7 ${p}` : p)}${o.unit ? html` ${o.unit}` : ""}</small></div>`;
   }
   function magGetRelative() { return relOn; }
   function magSetRelative(on) {
@@ -787,7 +781,7 @@
     var h = telHref(phone);
     if (!h) return "";
     var lab = "Call " + (name ? String(name) : String(phone).trim());
-    return '<a class="sk-call" href="' + esc(h) + '" aria-label="' + esc(lab) + '" title="' + esc(lab) + '"><span class="sk-call-ico" aria-hidden="true">\ud83d\udcde</span></a>';
+    return html`<a class="sk-call" data-href="${h}" aria-label="${lab}" title="${lab}"><span class="sk-call-ico" aria-hidden="true">\ud83d\udcde</span></a>`;
   }
   var markerScale = { KEY: MS_KEY, MIN: MS_MIN, MAX: MS_MAX, DEF: MS_DEF,
     get: msGet, set: msSet, onChange: msOnChange, size: msSize, bind: msBind, refresh: msRefresh };

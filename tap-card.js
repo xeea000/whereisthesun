@@ -64,7 +64,7 @@
   };
   var nice = (k) => { k = String(k).replace(/[_:]+/g, " "); return k.charAt(0).toUpperCase() + k.slice(1); };
   var facts = (p) => Object.keys(p || {}).filter((k) => !SKIP.test(k) && /^(string|number)$/.test(typeof p[k]) && String(p[k]).length < 80 &&
-    String(p[k]) !== "" && !/^(name|n|title|NAME|Name|label|nm)$/.test(k)).slice(0, 5).map((k) => "<small>" + esc(nice(k)) + ": " + esc(p[k]) + "</small>");
+    String(p[k]) !== "" && !/^(name|n|title|NAME|Name|label|nm)$/.test(k)).slice(0, 5).map((k) => html`<small>${nice(k)}: ${p[k]}</small>`);
   var show = (m, ll, title, lines, src) => {
     var K = window.SunnyKit;
     return K ? K.show(m, ll, title, lines, src || "named in the text above") : null;
@@ -98,7 +98,7 @@
       if (!ls.length || !ls.some((l) => FIELD[l.type])) return;
       var val = window.SunnyTapValue && window.SunnyTapValue[d.id] ? window.SunnyTapValue[d.id](ll) : "";
       var fl = ls.filter((l) => FIELD[l.type])[0];
-      show(m, ll, d.name, [val ? "<b>" + esc(val) + "</b>" : "", d.tip ? esc(d.tip) : "What this layer shows"], fl ? srcOf(m, fl.source) : null);
+      show(m, ll, d.name, [val ? html`<b>${val}</b>` : "", d.tip ? esc(d.tip) : "What this layer shows"], fl ? srcOf(m, fl.source) : null);
       n++;
     });
     return n;
@@ -127,7 +127,7 @@
       if (!canvasOn(el)) return;
       var val = window.SunnyTapValue && window.SunnyTapValue[d.id] ? window.SunnyTapValue[d.id](ll) : "";
       var spec = CANVAS[d.id];
-      show(m, ll, d.name, [val ? "<b>" + esc(val) + "</b>" : "", d.tip ? esc(d.tip) : "What this layer shows"], spec ? spec.src : null);
+      show(m, ll, d.name, [val ? html`<b>${val}</b>` : "", d.tip ? esc(d.tip) : "What this layer shows"], spec ? spec.src : null);
       n++;
     });
     return n;

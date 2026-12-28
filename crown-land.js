@@ -46,12 +46,6 @@
     }
     if (map.getLayer(LAYER)) map.setLayoutProperty(LAYER, "visibility", on ? "visible" : "none");
   }
-  function esc(s) {
-    return String(s == null ? "" : s).replace(/[&<>"]/g, escChar);
-  }
-  function escChar(c) {
-    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
-  }
   function readJson(res) {
     return res.json();
   }
@@ -63,10 +57,10 @@
     var r = data && data.results && data.results[0];
     if (!r) return;
     var a = r.attributes || {};
-    var html = '<div class="pf-now"><span class="pf-facts"><b>' + esc(a.NAME_ENG) + "</b><br>" + esc(a.DESIGNATION_ENG) +
-      (a.POLICY_IDENT ? "<br>Policy " + esc(a.POLICY_IDENT) : "") + '</span></div><div class="pf-src">Source: <a href="https://geohub.lio.gov.on.ca/datasets/crown-land-use-policy-area" target="_blank" rel="noopener">Ontario CLUPA (LIO), OGL-Ontario</a></div>';
+    var markup = html`<div class="pf-now"><span class="pf-facts"><b>${a.NAME_ENG}</b><br>${a.DESIGNATION_ENG}
+      ${a.POLICY_IDENT ? html`<br>Policy ${a.POLICY_IDENT}` : ""}</span></div><div class="pf-src">Source: <a href="https://geohub.lio.gov.on.ca/datasets/crown-land-use-policy-area" target="_blank" rel="noopener">Ontario CLUPA (LIO), OGL-Ontario</a></div>`;
     if (!popup) popup = new window.maplibregl.Popup({ closeButton: true, maxWidth: "260px", className: "pf-popup", offset: 8 });
-    popup.setLngLat(lngLat).setHTML(html).addTo(map);
+    popup.setLngLat(lngLat).setHTML(markup).addTo(map);
   }
   function onClick(e) {
     if (!on || map.queryRenderedFeatures(e.point).some(isMarker)) return;

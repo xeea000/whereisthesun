@@ -103,10 +103,9 @@
     var I = window.SunnyInfo;
     if (!I) return;
     if (!L.isOn("goldenhour") || !here || !window.SunCalc) { I.section("sun", "", ""); return; }
-    var srcs = ['<a href="https://github.com/mourner/suncalc">SunCalc</a>'];
-    if (on("sunset") || on("uv")) srcs.push('<a href="https://open-meteo.com/en/docs">Open-Meteo clouds and UV</a>');
-    I.section("sun", "Sun here (map centre)", lines().map((l) => { return "<div>" + K.esc(l) + "</div>"; }).join("") +
-      '<div class="pf-src">Source: ' + srcs.join(" \u00b7 ") + "</div>");
+    var srcs = [html`<a href="https://github.com/mourner/suncalc">SunCalc</a>`];
+    if (on("sunset") || on("uv")) srcs.push(html`<a href="https://open-meteo.com/en/docs">Open-Meteo clouds and UV</a>`);
+    I.section("sun", "Sun here (map centre)", html`${lines().map((l) => html`<div>${l}</div>`)}${html`<div class="pf-src">Source: ${srcs.flatMap((x, i) => i ? [" \u00b7 ", x] : [x])}</div>`}`);
   };
   /* sky dome round the map centre: distance from the centre = (90 - altitude) / 90 x 30 % of the shorter screen side */
   var dome = (az, alt) => {

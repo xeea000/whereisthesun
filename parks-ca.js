@@ -26,7 +26,7 @@
     return NOTE[r[3] + r[4]] || (r[4] === "u" ? "Operating status not in open data" : ""); };
   var row = (p) => { return data.r[p.i]; };
   var title = (r) => { return r[2]; };
-  var lines = (r) => { return ["<b>" + K.esc(SS[r[4]][0]) + "</b>", K.esc(PV[r[3]] || r[3]), K.esc(r[5]),
+  var lines = (r) => { return [html`<b>${SS[r[4]][0]}</b>`, (PV[r[3]] || r[3]), (r[5]),
     r[6] ? "Area " + Number(r[6]).toLocaleString() + " ha" : "", r[8] ? "Established " + r[8] : "",
     stNote(r)]; };
   var SRC = ["CPCAD 2025 (ECCC, OGL-Canada)", "https://www.canada.ca/en/environment-climate-change/services/national-wildlife-areas/protected-conserved-areas-database.html"];

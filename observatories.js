@@ -135,12 +135,6 @@
     refresh();
   }
   function noop() {}
-  function esc(s) {
-    return String(s).replace(/[&<>"]/g, escChar);
-  }
-  function escChar(c) {
-    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
-  }
   var CAT_TEXT = { optical: "Optical", radio: "Radio astronomy", neutrino: "Neutrino detector",
     "gravitational-wave": "Gravitational-wave detector", "cosmic-ray": "Cosmic-ray detector" };
   var KIND_NO_CAT = { planetarium: 1, "dark-sky": 1, "observing-site": 1 };
@@ -154,22 +148,21 @@
     return "Telescope";
   }
   function popupHtml(p) {
-    var rows = ["<b>" + esc(p.name || "Unnamed " + kindText(p).toLowerCase()) + "</b>", kindText(p)];
+    var rows = [html`<b>${p.name || "Unnamed " + kindText(p).toLowerCase()}</b>`, kindText(p)];
     if ((p.cat === "radio" || p.cat === "optical") && !KIND_NO_CAT[p.kind]) rows.push("Kind: " + CAT_TEXT[p.cat]);
-    if (p.type) rows.push("Type: " + esc(p.type));
-    if (p.note) rows.push("<i>" + esc(p.note) + "</i>");
-    if (p.diameter_m && p.diameter_m !== "null") rows.push("Largest dish/mirror: " + esc(p.diameter_m) + " m");
-    if (p.scopes > 1) rows.push(esc(p.scopes) + " telescopes mapped here");
-    if (p.operator) rows.push("Operator: " + esc(p.operator));
-    if (p.link) rows.push('<a href="' + esc(p.link) + '" target="_blank" rel="noopener">More info</a>');
-    return '<div class="pf-now"><span class="pf-facts">' + rows.join("<br>") + "</span></div>" + srcHtml(p);
+    if (p.type) rows.push("Type: " + p.type);
+    if (p.note) rows.push(html`<i>${p.note}</i>`);
+    if (p.diameter_m && p.diameter_m !== "null") rows.push("Largest dish/mirror: " + p.diameter_m + " m");
+    if (p.scopes > 1) rows.push(p.scopes + " telescopes mapped here");
+    if (p.operator) rows.push("Operator: " + p.operator);
+    if (p.link) rows.push(html`<a data-href="${Html.url(p.link)}" target="_blank" rel="noopener">More info</a>`);
+    return html`<div class="pf-now"><span class="pf-facts">${rows.flatMap((r, i) => i ? [html`<br>`, r] : [r])}</span></div>${srcHtml(p)}`;
   }
   function srcHtml(p) {
-    var a = '" target="_blank" rel="noopener">';
-    var s = p.qid ? '<a href="https://www.wikidata.org/wiki/' + esc(p.qid) + a + "Wikidata " + esc(p.qid) + "</a>"
-      : p.link ? '<a href="' + esc(p.link) + a + "Site record</a>"
-      : '<a href="https://www.openstreetmap.org/#map=17/' + (+p.lat).toFixed(5) + "/" + (+p.lon).toFixed(5) + a + "OpenStreetMap</a>";
-    return '<div class="pf-src">Source: ' + s + "</div>";
+    var s = p.qid ? html`<a data-href="https://www.wikidata.org/wiki/${p.qid}" target="_blank" rel="noopener">Wikidata ${p.qid}</a>`
+      : p.link ? html`<a data-href="${Html.url(p.link)}" target="_blank" rel="noopener">Site record</a>`
+      : html`<a data-href="https://www.openstreetmap.org/#map=17/${(+p.lat).toFixed(5)}/${(+p.lon).toFixed(5)}" target="_blank" rel="noopener">OpenStreetMap</a>`;
+    return html`<div class="pf-src">Source: ${s}</div>`;
   }
   function onClick(e) {
     var f = e.features && e.features[0];
@@ -181,7 +174,7 @@
       d.lon = ll[0];
       d.lat = ll[1];
       if (pp.isOpen()) pp.setHTML(popupHtml(d));
-    }).catch(() => { if (pp.isOpen()) pp.setHTML('<div class="pf-now">Could not load details. Tap again when online.</div>'); });
+    }).catch(() => { if (pp.isOpen()) pp.setHTML(html`<div class="pf-now">Could not load details. Tap again when online.</div>`); });
   }
   function onCluster(e) {
     var f = e.features && e.features[0];
@@ -205,8 +198,8 @@
       if (!f.layer || f.layer.id !== "obs-point") return prev ? prev(f, upd) : null;
       var c = CLS.find((x) => { return x[0] === f.properties.cat; }), hint = c ? c[1].split(" (")[0] : "Observatory";
       if (meta) window.SunnyPoints.detail(BASE, meta, f.properties.i, "opt96").then((d) => {
-        upd("<b>" + esc(d.name || hint) + "</b><br><small>" + esc(hint + (d.type && d.type !== hint ? " \u00b7 " + d.type : "")) + "</small>"); }).catch(() => {});
-      return "<b>" + esc(hint) + "</b>";
+        upd(html`<b>${d.name || hint}</b><br><small>${hint + (d.type && d.type !== hint ? " \u00b7 " + d.type : "")}</small>`); }).catch(() => {});
+      return html`<b>${hint}</b>`;
     };
     map.on("click", "obs-point", onClick);
     map.on("click", "obs-cluster", onCluster);

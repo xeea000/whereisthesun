@@ -25,13 +25,13 @@
     layers: KIDS.map((g, i) => {
       return { id: "crw-" + i, codes: g[0].map((n) => { return "crw" + n; }), color: ALERT[g[0][g[0].length - 1]][1], r: 3.4, name: g[1] };
     }),
-    foot: () => { return '<div class="ls-row"><small>Alert from the last 7 days of sea heat, as of the map build; tap a region for the date</small></div>'; },
+    foot: () => { return html`<div class="ls-row"><small>Alert from the last 7 days of sea heat, as of the map build; tap a region for the date</small></div>`; },
     lines: (r) => {
       var c = crwOf(r);
       return [ALERT[c.alert][0] + " (bleaching alert, 7-day maximum)",
         isNaN(c.sst) ? "" : "Sea surface " + c.sst.toFixed(1) + " \u00b0C, " + (c.ssta >= 0 ? "+" : "") + c.ssta.toFixed(1) + " \u00b0C from normal",
         isNaN(c.dhw) ? "" : "Heat stress " + c.dhw.toFixed(1) + " degree heating weeks (4 or more: bleaching likely, 8 or more: deaths likely)",
-        c.date ? "As of " + K.esc(c.date) + " (snapshot; the NOAA page has today's)" : ""];
+        c.date ? "As of " + (c.date) + " (snapshot; the NOAA page has today's)" : ""];
     } });
   var REEF = [["coral", "Coral reef (barrier, fringing or sponge)", "\ud83e\udeb8", "#ff8a80"], ["atoll", "Atoll", "\ud83c\udfdd\ufe0f", "#4dd0e1"],
     ["reef", "Other reef with a Wikipedia article", "\ud83e\udea8", "#90a4ae"], ["hole", "Blue hole or sea cave", "\ud83d\udd73\ufe0f", "#1e88e5"]];
@@ -43,5 +43,5 @@
     attrib: RA, src: ["Wikidata", "https://www.wikidata.org/"], srcOf: WK.srcOf,
     layers: REEF.map((x) => { return { id: "reef-" + x[0], codes: [x[0]], color: x[3], emoji: x[2], name: x[1] }; }),
     title: (r) => { return r.name || "Reef"; },
-    lines: (r, k) => { return [K.esc(NAME[k] || "Reef"), WK.place(r), WK.wikiLine(r)]; } });
+    lines: (r, k) => { return [(NAME[k] || "Reef"), WK.place(r), WK.wikiLine(r)]; } });
 })();

@@ -36,7 +36,6 @@ function nearFire(lat, lon) {
 function loadPack(id) {
   var base = path.join(PACKS, id, "camps");
   var j = JSON.parse(fs.readFileSync(base + ".p.json", "utf8"));
-  var cols = j.cols.split(",");
   var items = [], a = 0, o = 0;
   for (var i = 0; i < j.n; i++) {
     a += j.lat[i]; o += j.lon[i];

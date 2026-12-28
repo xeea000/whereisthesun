@@ -62,15 +62,15 @@
     if (!host || host.querySelector(".oil-year-range")) return;
     var box = document.createElement("div");
     box.className = "hi-year-range oil-year-range";
-    box.innerHTML =
-      '<div class="hi-year-range-lab">Spill years <span class="hi-year-range-val">' + yearLabel() + "</span></div>" +
-      '<div class="hi-year-range-track" aria-hidden="true"><div class="hi-year-range-fill"></div></div>' +
-      '<div class="hi-year-range-inputs">' +
-      '<input type="range" class="hi-year-lo" min="' + Y0 + '" max="' + Y1 + '" step="1" value="' + yearMin + '" aria-label="Earliest spill year">' +
-      '<input type="range" class="hi-year-hi" min="' + Y0 + '" max="' + Y1 + '" step="1" value="' + yearMax + '" aria-label="Latest spill year">' +
-      "</div>" +
-      '<div class="hi-year-range-ticks" aria-hidden="true"><span>' + Y0 + "</span><span>" + Y1 + "</span></div>" +
-      '<div class="hi-year-hint">NOAA IncidentNews oil incidents with coordinates. Size \u221d volume (max potential); area scales with barrels (when known).</div>';
+    box.innerHTML = html`
+      <div class="hi-year-range-lab">Spill years <span class="hi-year-range-val">${yearLabel()}</span></div>
+      <div class="hi-year-range-track" aria-hidden="true"><div class="hi-year-range-fill"></div></div>
+      <div class="hi-year-range-inputs">
+      <input type="range" class="hi-year-lo" min="${Y0}" max="${Y1}" step="1" value="${yearMin}" aria-label="Earliest spill year">
+      <input type="range" class="hi-year-hi" min="${Y0}" max="${Y1}" step="1" value="${yearMax}" aria-label="Latest spill year">
+      </div>
+      <div class="hi-year-range-ticks" aria-hidden="true"><span>${Y0}</span><span>${Y1}</span></div>
+      <div class="hi-year-hint">NOAA IncidentNews oil incidents with coordinates. Size \u221d volume (max potential); area scales with barrels (when known).</div>`;
     host.appendChild(box);
     var onSlide = () => {
       var loEl = box.querySelector(".hi-year-lo");
@@ -136,7 +136,6 @@
   }
   function pushData(map) {
     if (!map.getSource(SRC) || !feats) return;
-    var pack = null;
     if (K.magnitude) {
       /* mark outliers vs current domain after refresh */
       K.magnitude.refresh("oilspills");
@@ -225,13 +224,13 @@
     dflt: false, taps: [LYR],
     tip: "Oil incidents from NOAA IncidentNews (mostly US/response cases). Dot size by gallons (relative when enabled); filter by year",
     legend: () => {
-      return K.legKeys([
+      var keys = K.legKeys([
         ["#5c3a1e", "dot", "1960s\u201380s"],
         ["#a05a20", "dot", "1990s"],
         ["#d97820", "dot", "2000s"],
         ["#ffb347", "dot", "2010s\u2013now"]
-      ]) + (K.magnitude ? K.magnitude.legend("oilspills") : "") +
-        '<div class="ls-row"><small>Bigger \u221d barrels (area). Data = NOAA max potential gallons \u00f7 42. Halo = near-max.</small></div>';
+      ]);
+      return html`${keys}${K.magnitude ? K.magnitude.legend("oilspills") : ""}<div class="ls-row"><small>Bigger \u221d barrels (area). Data = NOAA max potential gallons \u00f7 42. Halo = near-max.</small></div>`;
     },
     note: () => { return L.isOn("oilspills") ? yearLabel() : ""; },
     apply: apply,

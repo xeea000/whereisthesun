@@ -66,8 +66,8 @@
     tip: "Volcanoes active in the last 12,000 years (Smithsonian GVP), coloured by last eruption (magenta: erupting or erupted in the 12 months " +
       "before the data build), sized by biggest eruption",
     legend: () => {
-      return K.legKeys([[RECENT, "dot", "erupting, or an eruption ended in the 12 months before " + (built || "the data build")]]
-        .concat(CLS.map((c) => { return [c[0], "dot", c[1]]; }))) + '<div class="ls-row"><small>Bigger dot = bigger known eruption (VEI)</small></div>';
+      return html`${K.legKeys([[RECENT, "dot", "erupting, or an eruption ended in the 12 months before " + (built || "the data build")]]
+        .concat(CLS.map((c) => { return [c[0], "dot", c[1]]; })))}<div class="ls-row"><small>Bigger dot = bigger known eruption (VEI)</small></div>`;
     },
     attach: (map, on) => {
       map.on("idle", () => { if (L.isOn("volcanoes") && !map.getLayer("volc-dot")) apply(map, true); });
@@ -76,8 +76,8 @@
     } });
   L.add({ id: "volcdue", name: "Volcanoes past their average gap", icon: "\u23f0", group: "Earth", taps: ["volc-due"], dflt: true, apply: dueApply,
     tip: "Rough: years since the last eruption divided by the average gap since 1500, for volcanoes with 5+ eruptions since then. Not a forecast",
-    legend: K.legKeys([["#ffe066", "dot", "1 to 2 times its average gap"], ["#ff9f1c", "dot", "2 to 5 times"], ["#e63946", "dot", "over 5 times"]]) +
-      '<div class="ls-row"><small>Rough ratio, not a forecast</small></div>',
+    legend: html`${K.legKeys([["#ffe066", "dot", "1 to 2 times its average gap"], ["#ff9f1c", "dot", "2 to 5 times"], ["#e63946", "dot", "over 5 times"]])}
+      <div class="ls-row"><small>Rough ratio, not a forecast</small></div>`,
     attach: (map, on) => {
       map.on("click", "volc-due", (e) => { card(map, e); });
       (window.SunnyHoverName = window.SunnyHoverName || {})["volc-due"] = (f) => Promise.resolve([f.properties.name, "time since last \u00f7 average gap " + f.properties.due]);

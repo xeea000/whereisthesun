@@ -415,32 +415,27 @@
     var m = /^([a-z-]{2,12}):(.+)$/.exec(String(b.wiki));
     var lang = m ? m[1] : "en";
     var t = m ? m[2] : String(b.wiki);
-    return ' \u00b7 <a href="https://' + lang + ".wikipedia.org/wiki/" + encodeURIComponent(t.replace(/ /g, "_")) + '" target="_blank" rel="noopener">Wikipedia</a>';
+    return html` \u00b7 <a data-data-href="https://${lang}.wikipedia.org/wiki/${encodeURIComponent(t.replace(/ /g, "_"))}" target="_blank" rel="noopener">Wikipedia</a>`;
   }
   function popupHtml(b, extra, imgUrl) {
-    var lines = [];
-    lines.push("<div class=\"popup\"><h2>" + escapeHtml(b.name) + "</h2>");
-    if (b.dist != null) lines.push("<p>" + formatKm(b.dist) + (window.SunnyBeachRef ? " " + window.SunnyBeachRef.words() : "") + "</p>");
-    if (b.brief) lines.push("<p>" + escapeHtml(b.brief) + "</p>");
-    if (b.cloud != null && b.cloud >= 0) {
-      lines.push("<p>" + Math.round(b.cloud) + "% cloudy" + (b.isDay ? "" : ", and it's night") + "</p>");
-    }
-    if (extra) lines.push("<p class=\"sunline\">" + escapeHtml(extra) + "</p>");
-    if (imgUrl) lines.push("<img class=\"thumb\" alt=\"\" src=\"" + escapeHtml(imgUrl) + "\">");
     var osm = /^(node|way|relation)\/\d+$/.test(String(b.id)) ? "https://www.openstreetmap.org/" + b.id : "https://www.openstreetmap.org/";
-    lines.push('<div class="pf-src">Source: <a href="' + osm + '" target="_blank" rel="noopener">OpenStreetMap</a>' +
-      ' \u00b7 cloud <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>' + wikiLink(b) + "</div>");
-    lines.push("</div>");
-    return lines.join("");
+    return html`<div class="popup"><h2>${b.name}</h2>
+      ${b.dist != null ? html`<p>${formatKm(b.dist)}${window.SunnyBeachRef ? " " + window.SunnyBeachRef.words() : ""}</p>` : ""}
+      ${b.brief ? html`<p>${b.brief}</p>` : ""}
+      ${b.cloud != null && b.cloud >= 0 ? html`<p>${Math.round(b.cloud)}% cloudy${b.isDay ? "" : ", and it's night"}</p>` : ""}
+      ${extra ? html`<p class="sunline">${extra}</p>` : ""}
+      ${imgUrl ? html`<img class="thumb" alt="" data-src="${imgUrl}">` : ""}
+      ${ringOf(b)}
+      <div class="pf-src">Source: <a data-href="${osm}" target="_blank" rel="noopener">OpenStreetMap</a>
+       \u00b7 cloud <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>${wikiLink(b)}</div></div>`;
   }
+  function ringOf(b) { return window.SunnyBeachCard ? window.SunnyBeachCard.html(b) : ""; }
   function showPopup(b, lngLat, extra, imgUrl) {
     var ll = lngLat || [b.lon, b.lat];
-    var html = popupHtml(b, extra, imgUrl);
-    var ring = window.SunnyBeachCard ? window.SunnyBeachCard.html(b) : "";
-    if (ring) html = html.replace(/(<div class="pf-src">)/, ring + "$1");
+    var markup = popupHtml(b, extra, imgUrl);
     if (popup) {
       try {
-        popup.setLngLat(ll).setHTML(html);
+        popup.setLngLat(ll).setHTML(markup);
         if (typeof popup.isOpen === "function" && !popup.isOpen()) popup.addTo(map);
         else if (typeof popup.isOpen !== "function") popup.addTo(map);
         return;
@@ -451,7 +446,7 @@
     }
     popup = new maplibregl.Popup({ offset: 14, closeButton: true, maxWidth: "280px" })
       .setLngLat(ll)
-      .setHTML(html)
+      .setHTML(markup)
       .addTo(map);
   }
   function beachById(id) {

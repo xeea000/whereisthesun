@@ -114,22 +114,16 @@
     setVisible(true);
   }
   function noop() {}
-  function esc(s) {
-    return String(s).replace(/[&<>"]/g, escChar);
-  }
-  function escChar(c) {
-    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
-  }
   function onClick(e) {
     var f = e.features && e.features[0];
     if (!f) return;
     var p = f.properties;
-    var html = '<div class="pf-now"><span class="pf-facts"><b>' + esc(p.name) + "</b> impact crater<br>" +
-      esc(p.diameter_km) + " km across<br>Age: " + esc(p.age) + (p.country ? "<br>" + esc(p.country) : "") +
-      '</span></div><div class="pf-src">Source: <a href="https://en.wikipedia.org/wiki/Special:Search?search=' + encodeURIComponent(p.name + " crater") +
-      '" target="_blank" rel="noopener">Wikipedia</a> \u00b7 <a href="https://en.wikipedia.org/wiki/List_of_impact_structures_on_Earth" target="_blank" rel="noopener">impact list</a></div>';
+    var markup = html`<div class="pf-now"><span class="pf-facts"><b>${p.name}</b> impact crater<br>
+      ${p.diameter_km} km across<br>Age: ${p.age}${p.country ? html`<br>${p.country}` : ""}
+      </span></div><div class="pf-src">Source: <a data-href="https://en.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(p.name + " crater")}"
+      target="_blank" rel="noopener">Wikipedia</a> \u00b7 <a href="https://en.wikipedia.org/wiki/List_of_impact_structures_on_Earth" target="_blank" rel="noopener">impact list</a></div>`;
     if (!popup) popup = new window.maplibregl.Popup({ closeButton: true, maxWidth: "260px", className: "pf-popup", offset: 8 });
-    popup.setLngLat(e.lngLat).setHTML(html).addTo(map);
+    popup.setLngLat(e.lngLat).setHTML(markup).addTo(map);
   }
   function onIdle() {
     if (!isOn()) {

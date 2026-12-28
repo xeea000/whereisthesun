@@ -227,9 +227,9 @@
   function satLegend() {
     if (!K.kids.anyOn(SAT_KIDS)) return "";
     var groups = K.kids.legKeys(SAT_KIDS, (k) => { return [k.color, "dot", k.name]; });
-    return '<div class="sat-leg"><div class="sat-ramp"></div><div class="sat-rl"><span>faint +6</span><span>mag</span><span>-4 bright</span></div>' +
-      '<div>Grey = magnitude unknown \u00b7 dim = in Earth\'s shadow</div><div>\u2605 = crewed or major object; bigger star = more crew (crewed) or bigger craft</div>' +
-      (groups || "") + '</div>';
+    return html`<div class="sat-leg"><div class="sat-ramp"></div><div class="sat-rl"><span>faint +6</span><span>mag</span><span>-4 bright</span></div>
+      <div>Grey = magnitude unknown \u00b7 dim = in Earth's shadow</div><div>\u2605 = crewed or major object; bigger star = more crew (crewed) or bigger craft</div>
+      ${groups}</div>`;
   }
   L.add({ id: "sats", name: "Satellites", icon: "\ud83d\udef0\ufe0f", group: "Sky & Space", taps: ["sat-dot", "sat-star"], apply: apply,
     tip: "Live satellites with projected ground tracks, by type (CelesTrak orbits, kept a day)",
@@ -242,7 +242,7 @@
         var id = f.layer && f.layer.id;
         if (id !== "sat-dot" && id !== "sat-star") return prev ? prev(f, upd) : null;
         var s = find(f.properties.id);
-        return s ? "<b>" + K.esc(s.name) + "</b><br><small>Brightness: " + K.esc(bright(s, new Date()).txt) + "</small>" : null;
+        return s ? html`<b>${s.name}</b><br><small>Brightness: ${bright(s, new Date()).txt}</small>` : null;
       };
       var tapAt = 0; /* the star (crewed or major) wins over a docked ship under it */
       map.on("click", "sat-star", (e) => { tapAt = Date.now(); card(e.features[0].properties.id, e.lngLat); });

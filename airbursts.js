@@ -67,15 +67,15 @@
     if (!host || host.querySelector(".air-year-range")) return;
     var box = document.createElement("div");
     box.className = "hi-year-range air-year-range";
-    box.innerHTML =
-      '<div class="hi-year-range-lab">CNEOS years <span class="hi-year-range-val">' + yearLabel() + "</span></div>" +
-      '<div class="hi-year-range-track" aria-hidden="true"><div class="hi-year-range-fill" style="background:linear-gradient(90deg,#6b5cff,#c4b5fd,#fde68a)"></div></div>' +
-      '<div class="hi-year-range-inputs">' +
-      '<input type="range" class="hi-year-lo" min="' + Y0 + '" max="' + Y1 + '" step="1" value="' + yearMin + '" aria-label="Earliest airburst year">' +
-      '<input type="range" class="hi-year-hi" min="' + Y0 + '" max="' + Y1 + '" step="1" value="' + yearMax + '" aria-label="Latest airburst year">' +
-      "</div>" +
-      '<div class="hi-year-range-ticks" aria-hidden="true"><span>' + Y0 + "</span><span>" + Y1 + "</span></div>" +
-      '<div class="hi-year-hint">NASA CNEOS fireballs. Tunguska approximate extent stays on. Size \u2248 log impact energy.</div>';
+    box.innerHTML = html`
+      <div class="hi-year-range-lab">CNEOS years <span class="hi-year-range-val">${yearLabel()}</span></div>
+      <div class="hi-year-range-track" aria-hidden="true"><div class="hi-year-range-fill" style="background:linear-gradient(90deg,#6b5cff,#c4b5fd,#fde68a)"></div></div>
+      <div class="hi-year-range-inputs">
+      <input type="range" class="hi-year-lo" min="${Y0}" max="${Y1}" step="1" value="${yearMin}" aria-label="Earliest airburst year">
+      <input type="range" class="hi-year-hi" min="${Y0}" max="${Y1}" step="1" value="${yearMax}" aria-label="Latest airburst year">
+      </div>
+      <div class="hi-year-range-ticks" aria-hidden="true"><span>${Y0}</span><span>${Y1}</span></div>
+      <div class="hi-year-hint">NASA CNEOS fireballs. Tunguska approximate extent stays on. Size \u2248 log impact energy.</div>`;
     host.appendChild(box);
     var onSlide = () => {
       var loEl = box.querySelector(".hi-year-lo");
@@ -282,13 +282,13 @@
     dflt: false, taps: [DOT, FILL, LINE],
     tip: "NASA CNEOS fireball airbursts (1988\u2013now), sized by impact energy, plus Tunguska 1908 approximate forest-fall extent",
     legend: () => {
-      return K.legKeys([
+      var keys = K.legKeys([
         ["#6b5cff", "dot", "Lower energy fireball"],
         ["#a78bfa", "dot", "Mid energy"],
         ["#fde68a", "dot", "Higher energy / Tunguska"],
         ["#c4b5fd", "area", "Tunguska approximate extent"]
-      ]) + (K.magnitude ? K.magnitude.legend("airbursts") : "") +
-        '<div class="ls-row"><small>CNEOS PD \u00b7 Tunguska ellipse \u2248 published ~2150 km\u00b2 butterfly (approximate).</small></div>';
+      ]);
+      return html`${keys}${K.magnitude ? K.magnitude.legend("airbursts") : ""}<div class="ls-row"><small>CNEOS PD \u00b7 Tunguska ellipse \u2248 published ~2150 km\u00b2 butterfly (approximate).</small></div>`;
     },
     note: () => { return L.isOn("airbursts") ? yearLabel() + " \u00b7 +Tunguska" : ""; },
     apply: apply,

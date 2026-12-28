@@ -12,9 +12,9 @@
   };
   var role = (r, k) => {
     var of = r.of || r.country || "", country = r.country || "";
-    if (k === "nat") return of ? "National capital of " + K.esc(of) : "National capital";
-    if (of && country && of !== country) return "Capital of " + K.esc(of) + ", " + K.esc(country);
-    if (of) return "Capital of " + K.esc(of);
+    if (k === "nat") return of ? "National capital of " + (of) : "National capital";
+    if (of && country && of !== country) return "Capital of " + (of) + ", " + (country);
+    if (of) return "Capital of " + (of);
     return "Provincial, state or district capital";
   };
   WK.pointLayer({
@@ -75,10 +75,10 @@
     if (!host || host.querySelector(".popdens-opa")) return;
     var box = document.createElement("div");
     box.className = "hi-year-range popdens-opa";
-    box.innerHTML = '<span class="hi-year-range-lab">Opacity</span><div class="hi-year-range-track"><div class="hi-year-range-fill"></div>' +
-      '<input class="hi-year-lo" type="range" min="0" max="' + (OPA.length - 1) + '" step="1" value="' + opa +
-      '" aria-label="Population density opacity"></div>' +
-      '<span class="hi-year-range-val">' + Math.round(OPA[opa] * 100) + "%</span>";
+    box.innerHTML = html`<span class="hi-year-range-lab">Opacity</span><div class="hi-year-range-track"><div class="hi-year-range-fill"></div>
+      <input class="hi-year-lo" type="range" min="0" max="${OPA.length - 1}" step="1" value="${opa}"
+      aria-label="Population density opacity"></div>
+      <span class="hi-year-range-val">${Math.round(OPA[opa] * 100)}%</span>`;
     host.appendChild(box);
     box.querySelector("input").addEventListener("input", (e) => { setOpa(+e.target.value); });
   }
@@ -87,7 +87,7 @@
   }
   function addLayer(map) {
     var url = absUrl(URL);
-    if (!map.getSource(SRC)) map.addSource(SRC, { type: "image", url: url, coordinates: COORDS });
+    if (!map.getSource(SRC)) map.addSource(SRC, { type: "image", url: url, coordinates: COORDS, attribution: ATTRIB });
     if (!map.getLayer(LYR)) {
       map.addLayer({
         id: LYR, type: "raster", source: SRC,
@@ -112,9 +112,9 @@
     tip: "People per square kilometre worldwide, 2020, from the European Commission's GHSL GHS-POP 1 km grid",
     apply: apply,
     legend: () => {
-      return K.legRamp(GRAD, "1", "100", "10,000+") +
-        '<div class="ls-row"><small>People per km\u00b2 in 2020, log colour scale. GHSL GHS-POP R2023A, 1 km cells, European Commission, CC BY 4.0. ' +
-        "The picture is that grid averaged to about 10 km at the equator.</small></div>";
+      return html`${K.legRamp(GRAD, "1", "100", "10,000+")}
+        <div class="ls-row"><small>People per km\u00b2 in 2020, log colour scale. GHSL GHS-POP R2023A, 1 km cells, European Commission, CC BY 4.0. 
+        The picture is that grid averaged to about 10 km at the equator.</small></div>`;
     },
     attach: (map, on) => {
       pMap = map;

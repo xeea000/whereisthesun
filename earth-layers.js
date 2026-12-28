@@ -59,9 +59,9 @@
       var d = (x) => { return x.toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" }); };
       var days = Math.max(1, Math.round((t1 - t0) / DAY));
       var ago = Math.round((Date.now() - t1) / DAY);
-      K.show(map, e.lngLat, "Fire perimeter", ["Burned area mapped from satellite hotspots", "First seen " + K.esc(d(t0)), "Last seen " + K.esc(d(t1)) + (ago > 0 ? " (" + ago + " days ago)" : " (today)"),
+      K.show(map, e.lngLat, "Fire perimeter", ["Burned area mapped from satellite hotspots", "First seen " + (d(t0)), "Last seen " + (d(t1)) + (ago > 0 ? " (" + ago + " days ago)" : " (today)"),
         "Burned for about " + days + " day" + (days === 1 ? "" : "s"), p.area != null ? "Area " + Math.round(p.area).toLocaleString() + " ha" : "",
-        p.hcount ? K.esc(p.hcount) + " hotspots" : ""], ["CWFIS fire M3 perimeters, NRCan", "https://cwfis.cfs.nrcan.gc.ca/interactive-map"]);
+        p.hcount ? (p.hcount) + " hotspots" : ""], ["CWFIS fire M3 perimeters, NRCan", "https://cwfis.cfs.nrcan.gc.ca/interactive-map"]);
     }).catch(() => {});
   }
   var hotOn = (on) => { return K.kids.layerOn(on, "fires-hot", true); };
@@ -89,9 +89,7 @@
   }
   var smokeLeg = () => {
     var S = window.SunnySmoke;
-    return S ? K.legRamp(S.ramp.join(","), "0 clear", "0.3 hazy", "0.7+ thick smoke or dust") +
-      '<div class="ls-row"><small>Smoke and haze: aerosol optical depth, how much sunlight the air column blocks (no unit). ' +
-      "NASA MODIS, the day before; blank where clouds hid the ground. Tap a spot, then Weather, for PM2.5 and the air quality index there</small></div>" : "";
+    return S ? html`${K.legRamp(S.ramp.join(","), "0 clear", "0.3 hazy", "0.7+ thick smoke or dust")}<div class="ls-row"><small>Smoke and haze: aerosol optical depth, how much sunlight the air column blocks (no unit). NASA MODIS, the day before; blank where clouds hid the ground. Tap a spot, then Weather, for PM2.5 and the air quality index there</small></div>` : "";
   };
   L.add({ id: "fires", name: "Wildfires & smoke", icon: "\ud83d\udd25", group: "Weather", taps: ["fire-dot"],
     tip: "Fire perimeters this season and satellite hotspots from the last 24 hours, North America (CWFIS, NRCan); smoke and haze from space " +
@@ -99,7 +97,7 @@
     apply: fireApply,
     kids: [{ id: "fires-hot", name: "Fires & hotspots", dflt: true }, { id: "fires-smoke", name: "Smoke & air quality", dflt: true }],
     kidSet: () => { if (fmap) fireApply(fmap, L.isOn("fires")); },
-    legend: K.legKeys([["#ff5a00", "dot", "Fire hotspot, last 24 hours (redder = more fire power)"], ["#222", "area", "Burned area this season (zoom 3+)"]]) + smokeLeg(),
+    legend: () => html`${K.legKeys([["#ff5a00", "dot", "Fire hotspot, last 24 hours (redder = more fire power)"], ["#222", "area", "Burned area this season (zoom 3+)"]])}${smokeLeg()}`,
     attach: (map, on) => {
       fmap = map;
       idleAdd(map, "fires", "fire-dot", fireApply);
@@ -111,7 +109,7 @@
       map.on("click", "fire-dot", (e) => {
         var p = e.features[0].properties;
         var t = p.t ? new Date(p.t).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "";
-        K.show(map, e.lngLat, "Fire hotspot", ["Seen " + K.esc(t) + " by " + K.esc(p.sat), p.frp ? "Fire power " + K.esc(p.frp) + " MW" : "", p.ag ? "Agency " + K.esc(p.ag) : ""], ["CWFIS, Natural Resources Canada", "https://cwfis.cfs.nrcan.gc.ca/interactive-map"]);
+        K.show(map, e.lngLat, "Fire hotspot", ["Seen " + (t) + " by " + (p.sat), p.frp ? "Fire power " + (p.frp) + " MW" : "", p.ag ? "Agency " + (p.ag) : ""], ["CWFIS, Natural Resources Canada", "https://cwfis.cfs.nrcan.gc.ca/interactive-map"]);
       });
       fireApply(map, on);
     } });
@@ -158,7 +156,7 @@
   }
   L.add({ id: "meteorites", name: "Meteorites", icon: "\ud83e\udea8", group: "Earth", taps: ["meteor-dot"],
     tip: "Meteorites seen falling, plus finds of 1 kg or more, worldwide (Meteoritical Society, NASA), sized by mass",
-    legend: () => { return (K.magnitude ? K.magnitude.legend("meteorites") : "") + '<div class="ls-row"><small>Bigger \u2248 heavier find/fall</small></div>'; },
+    legend: () => { return html`${K.magnitude ? K.magnitude.legend("meteorites") : ""}<div class="ls-row"><small>Bigger \u2248 heavier find/fall</small></div>`; },
     apply: metApply,
     attach: (map, on) => {
       idleAdd(map, "meteorites", "meteor-dot", metApply);
@@ -173,7 +171,7 @@
         window.SunnyPoints.detail(MET, metMeta, e.features[0].properties.i, "opt99").then((p) => {
           var rec = "https://www.lpi.usra.edu/meteor/metbull.php?sea=" + encodeURIComponent(p.n) + "&srt=name&lrec=50";
                     var yrs = p.y ? new Date().getFullYear() - +p.y : 0;
-          if (pp.isOpen()) pp.setHTML(K.card(p.n + " meteorite", [(fell ? "Seen falling" : "Found") + (p.y ? " in " + K.esc(p.y) + (yrs > 0 ? " \u00b7 " + yrs + " years ago" : "") : ""), "Type " + K.esc(p.c),
+          if (pp.isOpen()) pp.setHTML(K.card(p.n + " meteorite", [(fell ? "Seen falling" : "Found") + (p.y ? " in " + (p.y) + (yrs > 0 ? " \u00b7 " + yrs + " years ago" : "") : ""), "Type " + (p.c),
             p.m != null && p.m !== "" ? "Found: " + mass(+p.m) : ""], ["Meteoritical Bulletin record", rec]));
         }).catch(() => { if (pp.isOpen()) pp.setHTML(K.card("Meteorite fall", ["Could not load details. Tap again when online."], "Meteoritical Bulletin")); });
       });
@@ -206,14 +204,14 @@
       idleAdd(map, "geology", "geo-fill", geoApply);
       map.on("click", "geo-fill", (e) => {
         var p = e.features[0].properties;
-        var lines = [K.esc([p.lith_class1, p.lith_type1, p.lith_type2].filter(Boolean).join(", ")), age(p)];
+        var lines = [([p.lith_class1, p.lith_type1, p.lith_type2].filter(Boolean).join(", ")), age(p)];
         var mlink = "https://macrostrat.org/map/loc/" + e.lngLat.lng.toFixed(4) + "/" + e.lngLat.lat.toFixed(4);
         K.show(map, e.lngLat, "Bedrock", lines, ["Macrostrat", mlink]);
         var q = "https://macrostrat.org/api/v2/mobile/map_query?lat=" + e.lngLat.lat.toFixed(4) + "&lng=" + e.lngLat.lng.toFixed(4) + "&z=" + Math.round(map.getZoom());
         fetch(q).then((r) => { return r.json(); }).then((j) => {
           var b = j.success && j.success.data && j.success.data.burwell && j.success.data.burwell[0];
           if (!b) return;
-          K.show(map, e.lngLat, b.name || "Bedrock", [b.lith ? "Rock: " + K.esc(b.lith) : lines[0], age(p), b.descrip ? K.esc(b.descrip).slice(0, 200) : ""], ["Macrostrat map unit (CC BY 4.0)", mlink]);
+          K.show(map, e.lngLat, b.name || "Bedrock", [b.lith ? "Rock: " + (b.lith) : lines[0], age(p), b.descrip ? (b.descrip).slice(0, 200) : ""], ["Macrostrat map unit (CC BY 4.0)", mlink]);
         }).catch(() => {});
       });
       geoApply(map, on);
@@ -246,7 +244,7 @@
       idleAdd(map, "rockage", "age-fill", ageApply);
       map.on("click", "age-fill", (e) => {
         var p = e.features[0].properties;
-        K.show(map, e.lngLat, icsName(+p.best_age_bottom || 0) + " rock", [age(p), K.esc([p.lith_class1, p.lith_type1].filter(Boolean).join(", "))],
+        K.show(map, e.lngLat, icsName(+p.best_age_bottom || 0) + " rock", [age(p), ([p.lith_class1, p.lith_type1].filter(Boolean).join(", "))],
           ["Macrostrat (CC BY 4.0)", "https://macrostrat.org/map/loc/" + e.lngLat.lng.toFixed(4) + "/" + e.lngLat.lat.toFixed(4)]);
       });
       ageApply(map, on);
@@ -273,8 +271,8 @@
       idleAdd(map, "cratons", "craton-fill", cratonApply);
       map.on("click", "craton-fill", (e) => {
         var p = e.features[0].properties;
-        K.show(map, e.lngLat, p.n, ["Age: older than 2.5 Ga (Archean)", K.esc(p.t ? p.t.charAt(0).toUpperCase() + p.t.slice(1) : "") + (p.c ? " \u00b7 " + K.esc(p.c) : ""),
-          p.w ? "Reworked later" + (p.o && p.o !== "cratonic" ? " (" + K.esc(p.o) + ")" : "") : "Stable since the Archean"], CR_SRC);
+        K.show(map, e.lngLat, p.n, ["Age: older than 2.5 Ga (Archean)", (p.t ? p.t.charAt(0).toUpperCase() + p.t.slice(1) : "") + (p.c ? " \u00b7 " + (p.c) : ""),
+          p.w ? "Reworked later" + (p.o && p.o !== "cratonic" ? " (" + (p.o) + ")" : "") : "Stable since the Archean"], CR_SRC);
       });
       cratonApply(map, on);
     } });

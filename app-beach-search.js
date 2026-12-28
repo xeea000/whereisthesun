@@ -246,9 +246,7 @@
       spans[1].textContent = formatKm(b.dist);
       spans[2].textContent = "#" + (idx + 1) + " \u00b7 " + cloud;
     } else {
-      btn.innerHTML = "<span>" + escapeHtml(label) + "</span>" +
-        "<span class=\"dist\">" + escapeHtml(formatKm(b.dist)) + "</span>" +
-        "<span class=\"meta\">#" + (idx + 1) + " \u00b7 " + escapeHtml(cloud) + "</span>";
+      btn.innerHTML = html`<span>${label}</span><span class="dist">${formatKm(b.dist)}</span><span class="meta">#${idx + 1} \\u00b7 ${cloud}</span>`;
     }
     btn.title = b.name || "Beach";
     btn._beach = b;

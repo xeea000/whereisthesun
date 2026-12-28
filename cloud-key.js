@@ -153,7 +153,7 @@
     var out = new Uint8ClampedArray(w * h);
     var tmp = new Uint16Array(w * h);
     var r = radius < 1 ? 1 : radius;
-    var x, y, i, s, n, k, row;
+    var x, y, s, n, k, row;
     for (y = 0; y < h; y++) {
       row = y * w;
       s = 0;

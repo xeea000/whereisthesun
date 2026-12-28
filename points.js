@@ -30,8 +30,8 @@
     });
   };
   var skeleton = (title) => {
-    return '<div class="pf-now"><span class="pf-facts"><b>' + (title || "") + '</b><span class="sk-line"></span><span class="sk-line sk-short"></span>' +
-      '<span class="sk-line"></span></span></div>';
+    return html`<div class="pf-now"><span class="pf-facts"><b>${title ? title : ""}</b><span class="sk-line"></span><span class="sk-line sk-short"></span>
+      <span class="sk-line"></span></span></div>`;
   };
   window.SunnyPoints = { toFeatures: toFeatures, load: load, detail: detail, skeleton: skeleton };
 })();

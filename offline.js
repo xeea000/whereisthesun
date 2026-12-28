@@ -146,10 +146,11 @@
     var panel = document.getElementById("layers-panel");
     if (!panel || box) return;
     box = el("details", "lp-off");
-    box.innerHTML = "<summary>\ud83d\udce5 Save for offline</summary><p class=\"off-tip\">Saves campsites, plaques and sky data for a region so they work with no signal. " +
-      "Nothing downloads until you tap Download.</p><label class=\"off-map\"><input type=\"checkbox\"> Also save the map (OpenFreeMap vector map, zoomed-out levels)</label>" +
-      '<div class="off-list"></div><p class="off-tip">Map data \u00a9 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, ' +
-      '<a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a>. Built ' + ix.built + ".</p>";
+    box.innerHTML = html`<summary>\ud83d\udce5 Save for offline</summary>
+      <p class="off-tip">Saves campsites, plaques and sky data for a region so they work with no signal. Nothing downloads until you tap Download.</p>
+      <label class="off-map"><input type="checkbox"> Also save the map (OpenFreeMap vector map, zoomed-out levels)</label>
+      <div class="off-list"></div><p class="off-tip">Map data \u00a9 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>,
+      <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a>. Built ${ix.built}.</p>`;
     box.querySelector(".off-map input").addEventListener("change", () => { render(ix); });
     panel.insertBefore(box, document.getElementById("lp-tab"));
     render(ix);

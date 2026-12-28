@@ -17,7 +17,7 @@ var playWarmActive, playWarmTimer, playWarmInFlight, playWarmHintShown, playTime
 var PAUSE_ICO_HTML;
   function rebuildTimeTicks() {
     if (!timeTicksEl) return;
-    var max, i, ix, frac, lab, edge, html, sig, idxs, fr;
+    var max, i, ix, frac, lab, edge, ticks, sig, idxs, fr;
     if (typeof radarOn === "function" && radarOn() && radarPast && radarPast.length) {
       max = radarSliderMax();
       sig = "r|" + max + "|" + (radarPast[0] && radarPast[0].time) + "|" + (radarPast[max] && radarPast[max].time);
@@ -33,7 +33,7 @@ var PAUSE_ICO_HTML;
     if (sig === timeTicksSig) return;
     timeTicksSig = sig;
     idxs = pickTickIndices(max);
-    html = "";
+    ticks = [];
     for (i = 0; i < idxs.length; i++) {
       ix = idxs[i];
       frac = max <= 0 ? 0 : (100 * ix / max);
@@ -44,10 +44,10 @@ var PAUSE_ICO_HTML;
       } else {
         lab = formatTickClock(cloudTimes[ix]);
       }
-      html += '<span class="time-tick' + edge + '" style="left:' + frac.toFixed(2) + '%">';
-      html += '<span class="time-tick-mark"></span><span class="time-tick-lab">' + lab + "</span></span>";
+      ticks.push(html`<span class="time-tick${edge}" data-css="left:${frac.toFixed(2)}%"><span class="time-tick-mark"></span><span class="time-tick-lab">${lab}</span></span>`);
     }
-    timeTicksEl.innerHTML = html;
+    timeTicksEl.innerHTML = html`${ticks}`;
+    Html.dress(timeTicksEl);
   }
   function sliderMax() {
     return Math.max(0, cloudTimes.length - 1);
@@ -415,7 +415,9 @@ var PAUSE_ICO_HTML;
     }
     var ico = btnPlay.querySelector(".tbtn-ico");
     if (ico && typeof PAUSE_ICO_HTML === "string" && typeof PLAY_ICO_HTML === "string") {
-      ico.innerHTML = playing ? PAUSE_ICO_HTML : PLAY_ICO_HTML;
+      ico.innerHTML = playing
+        ? html`<rect x="7" y="5.5" width="3.4" height="13" rx="1" fill="currentColor"/><rect x="13.6" y="5.5" width="3.4" height="13" rx="1" fill="currentColor"/>`
+        : html`<path d="M8.2 5.6v12.8l11-6.4z" fill="currentColor"/>`;
     }
     var kind = (typeof radarOn === "function" && radarOn()) ? "radar" : "cloud";
     var label = playing ? ("Pause " + kind + " animation") : ("Play " + kind + " animation");

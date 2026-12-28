@@ -12,8 +12,8 @@
   var src = (p) => { var r = String(p.r); return r.indexOf("wd:") === 0 ? ["Wikidata " + r.slice(3), "https://www.wikidata.org/wiki/" + r.slice(3)]
     : ["OpenStreetMap", "https://www.openstreetmap.org/" + ({ n: "node", w: "way", r: "relation" }[r[0]] || "node") + "/" + r.slice(1)]; };
   var title = (p) => { return p.n || "Fire lookout tower"; };
-  var lines = (p) => { return ["<b>" + K.esc((SS[p.s] || SS.a)[0]) + "</b>", p.h ? "Height " + K.esc(p.h) + " m" : "",
-    p.e ? "Elevation " + K.esc(p.e) + " m" : "", p.o ? "Operator " + K.esc(p.o) : "", p.c === "CA" ? "Canada" : K.esc(p.c || "")]; };
+  var lines = (p) => { return [html`<b>${(SS[p.s] || SS.a)[0]}</b>`, p.h ? "Height " + (p.h) + " m" : "",
+    p.e ? "Elevation " + (p.e) + " m" : "", p.o ? "Operator " + (p.o) : "", p.c === "CA" ? "Canada" : (p.c || "")]; };
   var add = () => {
     if (map.getSource("fire-look")) return;
     map.addSource("fire-look", { type: "geojson", data: K.fc(rows.map((r) => { return { type: "Feature", geometry: { type: "Point", coordinates: [r[1], r[0]] },

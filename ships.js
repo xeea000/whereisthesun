@@ -49,15 +49,14 @@
     var pp = K.show(map, ll, "Ship " + p.m, [move, "Position at " + seen], SRC);
     fetch(API + "vessels/" + p.m, HDR).then((r) => { return r.ok ? r.json() : null; }).then((v) => {
       if (!v || !pp.isOpen()) return;
-      pp.setHTML(K.card(K.esc(v.name || "Ship " + p.m), [typeName(v.shipType), move, v.destination ? "Heading for " + K.esc(v.destination) : "",
+      pp.setHTML(K.card((v.name || "Ship " + p.m), [typeName(v.shipType), move, v.destination ? "Heading for " + (v.destination) : "",
         "Position at " + seen, "MMSI " + p.m], SRC));
     }).catch(() => {});
   };
   L.add({ id: "ships", name: "Ships (live, Finnish waters)", icon: "\ud83d\udea2", group: "Ocean", taps: [ID], apply: apply,
     tip: "Live ship positions from AIS, Finnish waters and the nearby Baltic only (Digitraffic, free). No free keyless feed covers Canada " +
       "or the open ocean, so ships elsewhere are not shown. Refreshed each minute",
-    legend: K.legKeys([[COL.move, "dot", "Moving (over half a knot)"], [COL.still, "dot", "Stopped or moored"]]) +
-      '<div class="ls-row"><small>Coverage: Finland and the nearby Baltic only</small></div>',
+    legend: html`${K.legKeys([[COL.move, "dot", "Moving (over half a knot)"], [COL.still, "dot", "Stopped or moored"]])}<div class="ls-row"><small>Coverage: Finland and the nearby Baltic only</small></div>`,
     attach: (m, on) => {
       map = m;
       map.on("click", ID, card);

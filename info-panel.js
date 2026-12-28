@@ -15,7 +15,7 @@
   var sections = {};
   var KEY = "sunny-ip-open";
   /* opt98: a red map pin marks the tapped spot while its card is open; the card shows the same pin and coordinates. */
-  var PIN = '<svg class="tp-svg" viewBox="0 0 24 34" aria-hidden="true"><path d="M12 1C6 1 1.5 5.5 1.5 11.3 1.5 19 12 33 12 33S22.5 19 22.5 11.3C22.5 5.5 18 1 12 1z" fill="#ea4335" stroke="#a50e0e" stroke-width="1.2"/><circle cx="12" cy="11.5" r="4" fill="#7a0b0b"/></svg>';
+  var PIN = html`<svg class="tp-svg" viewBox="0 0 24 34" aria-hidden="true"><path d="M12 1C6 1 1.5 5.5 1.5 11.3 1.5 19 12 33 12 33S22.5 19 22.5 11.3C22.5 5.5 18 1 12 1z" fill="#ea4335" stroke="#a50e0e" stroke-width="1.2"/><circle cx="12" cy="11.5" r="4" fill="#7a0b0b"/></svg>`;
   var PIN_KEY = "sunny-tap-pin";
   var pinOn = localStorage.getItem(PIN_KEY) !== "0";
   var pin = null;
@@ -23,15 +23,25 @@
     var c = cards.filter((x) => { return x.html && (x.p._sLL || x.p._lngLat); })[0];
     return c ? c.p : null;
   }
+  function frag(markup) {
+    var d = document.createDocumentFragment(), t = document.createElement("div");
+    Html.fill(t, markup);
+    while (t.firstChild) d.appendChild(t.firstChild);
+    return d;
+  }
+  function putMarkup(el, m) {
+    if (m && m.nodeType) { el.textContent = ""; var c = m.cloneNode(true); while (c.firstChild) el.appendChild(c.firstChild); return el; }
+    return Html.fill(el, m);
+  }
   function coordHtml() {
     var p = where();
     if (!p) return "";
     var ll = p._sLL || p._lngLat;
     var w = ll.lat.toFixed(4) + "," + ll.lng.toFixed(4);
-    var at = pinOn ? PIN + " " + ll.lat.toFixed(4) + "\u00b0, " + ll.lng.toFixed(4) + "\u00b0 " : ""; /* Weather stays in every tap card; pin and coordinates follow the switch */
+    var at = pinOn ? html`${PIN} ${ll.lat.toFixed(4)}\u00b0, ${ll.lng.toFixed(4)}\u00b0 ` : ""; /* Weather stays in every tap card; pin and coordinates follow the switch */
     var pc = window.SunnyPlusCode ? window.SunnyPlusCode(ll.lat, ll.lng) : ""; /* opt157: Plus Code with Copy */
-    var pcH = pc ? '<span class="pc-code" title="Plus Code (Open Location Code)">' + pc + '</span><button type="button" class="pc-copy" data-c="' + pc + '" title="Copy Plus Code" aria-label="Copy Plus Code"><svg class="pc-ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.6"/><path d="M11 3.5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h.5"/></svg></button>' : "";
-    return '<div class="tp-ll">' + at + '<button type="button" class="pf-wx" data-ll="' + w + '">Weather</button>' + pcH + '</div>';
+    var pcH = pc ? html`<span class="pc-code" title="Plus Code (Open Location Code)">${pc}</span><button type="button" class="pc-copy" data-c="${pc}" title="Copy Plus Code" aria-label="Copy Plus Code"><svg class="pc-ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.6"/><path d="M11 3.5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h.5"/></svg></button>` : "";
+    return html`<div class="tp-ll">${at}<button type="button" class="pf-wx" data-ll="${w}">Weather</button>${pcH}</div>`;
   }
   /* t410u: the last tapped place, for layers that measure from it (Flight time from pin); an event when it moves */
   var lastTap = "";
@@ -50,7 +60,7 @@
     }
     if (!pin) {
       var e = el("div", "tap-pin");
-      e.innerHTML = PIN;
+      Html.fill(e, PIN);
       pin = new window.maplibregl.Marker({ element: e, anchor: "bottom" });
     }
     pin.setLngLat(p._sLL || p._lngLat).addTo(p._map);
@@ -59,7 +69,7 @@
     var pop = document.getElementById("settings-pop");
     if (!pop || document.getElementById("toggle-tap-pin")) return;
     var row = el("div", "set-row");
-    row.innerHTML = '<label class="sun-opt"><input id="toggle-tap-pin" type="checkbox"> Pin where I tap</label>';
+    row.innerHTML = html`<label class="sun-opt"><input id="toggle-tap-pin" type="checkbox"> Pin where I tap</label>`;
     var cb = row.querySelector("input");
     cb.checked = pinOn;
     cb.addEventListener("change", () => {
@@ -103,7 +113,7 @@
   /* t409u: a bare dropped-pin card goes last, behind the card of the thing that was tapped */
   var BROAD = /Aurora chance|Night-sky score|solar eclipse|lunar eclipse/, PIN_ONLY = /^<div class="pf-src">(Dropped pin|Loading forecast\u2026)<\/div>$/;
   function order(list) {
-    var rank = (c) => { return PIN_ONLY.test(c.html) ? 2 : BROAD.test(c.html) ? 1 : 0; };
+    var rank = (c) => { return PIN_ONLY.test(String(c.html)) ? 2 : BROAD.test(String(c.html)) ? 1 : 0; };
     return list.map((c, i) => { return [rank(c), i, c]; }).sort((a, b) => { return a[0] - b[0] || a[1] - b[1]; }).map((r) => { return r[2]; });
   }
   function renderPeek() {
@@ -115,15 +125,17 @@
     var live = order(cards.filter((c) => { return c.html; }));
     if (!live.length || isOpen()) { peek.hidden = true; return; }
     var tmp = el("div");
-    tmp.innerHTML = live[0].html;
+    putMarkup(tmp, live[0].html);
     var src = tmp.querySelector(".pf-src");
     if (src) src.remove();
-    peek.innerHTML = '<div class="pk-body"></div><div class="pk-foot"><span class="pk-src"></span>' +
-      '<button type="button" class="pk-more">More \u203a</button><button type="button" class="pk-x" aria-label="Close">\u00d7</button></div>';
+    peek.innerHTML = html`<div class="pk-body"></div><div class="pk-foot"><span class="pk-src"></span>
+      <button type="button" class="pk-more">More \u203a</button><button type="button" class="pk-x" aria-label="Close">\u00d7</button></div>`;
     var ring = tmp.querySelector(".bx-ring"), h2 = tmp.querySelector("h2");
     peek.classList.toggle("pk-tall", !!ring);
-    peek.querySelector(".pk-body").innerHTML = ring ? (h2 ? h2.outerHTML : "") + ring.outerHTML : tmp.innerHTML;
-    peek.querySelector(".pk-body").insertAdjacentHTML("afterbegin", coordHtml());
+    var pkBody = peek.querySelector(".pk-body");
+    if (ring) { pkBody.textContent = ""; if (h2) pkBody.appendChild(h2); pkBody.appendChild(ring); }
+    else while (tmp.firstChild) pkBody.appendChild(tmp.firstChild);
+    pkBody.insertBefore(frag(coordHtml()), pkBody.firstChild);
     if (src) peek.querySelector(".pk-src").appendChild(src);
     if (live.length > 1) peek.querySelector(".pk-more").textContent = "More (+" + (live.length - 1) + ") \u203a";
     peek.querySelectorAll("a:not([href^=\"tel:\"])").forEach((a) => { a.target = "_blank"; a.rel = "noopener noreferrer"; });
@@ -175,7 +187,7 @@
     var live = order(cards.filter((c) => { return c.html; }));
     if (!live.length) return;
     var box = el("div", "ip-card");
-    box.insertAdjacentHTML("beforeend", coordHtml());
+    box.appendChild(frag(coordHtml()));
     var x = el("button", "ip-x", "\u00d7");
     x.type = "button";
     x.setAttribute("aria-label", "Close");
@@ -184,7 +196,7 @@
     live.forEach((c, i) => {
       var part = el("div", "ip-part");
       if (i) part.classList.add("ip-more");
-      part.innerHTML = c.html;
+      putMarkup(part, c.html);
       part.querySelectorAll("a:not([href^=\"tel:\"])").forEach((a) => { a.target = "_blank"; a.rel = "noopener noreferrer"; });
       box.appendChild(part);
     });
@@ -256,12 +268,12 @@
         return this;
       },
       setText(t) {
-        return this.setHTML(String(t).replace(/[&<>]/g, (c) => { return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]; }));
+        return this.setHTML(html`${String(t)}`);
       },
       setDOMContent(n) {
         var d = document.createElement("div");
         d.appendChild(n);
-        return this.setHTML(d.innerHTML);
+        return this.setHTML(d);
       },
       addTo(map) {
         this._map = map;
@@ -284,10 +296,10 @@
       }
     });
   }
-  function section(id, title, html) {
+  function section(id, title, markup) {
     if (!panel) build();
     var s = sections[id];
-    if (!html) {
+    if (!markup) {
       if (s) { s.remove(); delete sections[id]; }
       return;
     }
@@ -296,16 +308,17 @@
       sections[id] = s;
       secEl.appendChild(s);
     }
-    var next = (title ? "<h3>" + title + "</h3>" : "") + html;
-    if (s._h === next) return;
+    var next = html`${title ? html`<h3>${title}</h3>` : ""}${markup}`;
+    var text = String(next);
+    if (s._h === text) return;
     var first = s._h == null;
-    s._h = next;
-    s.innerHTML = next;
+    s._h = text;
+    Html.fill(s, next);
     s.querySelectorAll("a").forEach((a) => { a.target = "_blank"; a.rel = "noopener noreferrer"; });
     if (first) news();
   }
   function srcLink(text, url) {
-    return '<div class="pf-src">Source: <a href="' + String(url).replace(/"/g, "&quot;") + '" target="_blank" rel="noopener">' + text + "</a></div>";
+    return html`<div class="pf-src">Source: <a data-href="${Html.url(url)}" target="_blank" rel="noopener">${text}</a></div>`;
   }
   patch();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { patch(); if (!panel) build(); });

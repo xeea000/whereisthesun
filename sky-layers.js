@@ -130,7 +130,7 @@
         if (window.SunnyTapSnap && window.SunnyTapSnap.hit(e)) return;
         var v = window.SunnyAurora.at(e.lngLat.lng, e.lngLat.lat);
         if (v < 5) return;
-        K.show(map, e.lngLat, "Aurora chance " + Math.round(v) + " %", ["Chance of aurora overhead", aurTime ? "Forecast for " + K.esc(aurTime) + " UTC" : ""], ["NOAA SWPC OVATION aurora forecast", "https://www.swpc.noaa.gov/products/aurora-30-minute-forecast"]);
+        K.show(map, e.lngLat, "Aurora chance " + Math.round(v) + " %", ["Chance of aurora overhead", aurTime ? "Forecast for " + (aurTime) + " UTC" : ""], ["NOAA SWPC OVATION aurora forecast", "https://www.swpc.noaa.gov/products/aurora-30-minute-forecast"]);
       });
       aurApply(map, on);
     } });
@@ -173,8 +173,8 @@
       map.on("idle", () => { if (L.isOn("eclipses") && !map.getLayer("eclipse-fill")) eclApply(map, true); });
       var eclCard = (feats) => {
         var fs = feats.slice(0, 3).map((f) => { return f.properties; }), p = fs[0];
-        return [p.kind + " solar eclipse", [K.esc(p.date), "Longest " + K.esc(p.dur) + " on the centre line",
-          fs.length > 1 ? "Also here: " + fs.slice(1).map((q) => { return K.esc(q.date); }).join(", ") : ""], ["NASA GSFC eclipse page", eclUrl(p.date)]];
+        return [p.kind + " solar eclipse", [(p.date), "Longest " + (p.dur) + " on the centre line",
+          fs.length > 1 ? "Also here: " + fs.slice(1).map((q) => { return (q.date); }).join(", ") : ""], ["NASA GSFC eclipse page", eclUrl(p.date)]];
       };
       map.on("click", "eclipse-fill", (e) => { var c = eclCard(e.features); K.show(map, e.lngLat, c[0], c[1], c[2]); });
       eclApply(map, on);

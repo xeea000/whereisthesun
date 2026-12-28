@@ -22,7 +22,7 @@
     return name;
   }
   var keys = (rows) => {
-    return rows.map((r) => { return '<span class="ls-k"><i class="ls-emo" style="border-color:' + r[0] + '">' + r[2] + "</i>" + K.esc(r[1]) + "</span>"; }).join("");
+    return rows.map((r) => html`<span class="ls-k"><i class="ls-emo" data-css="border-color:${r[0]}">${r[2]}</i>${r[1]}</span>`);
   };
   window.SunnyBadge = { image: image, keys: keys };
 })();

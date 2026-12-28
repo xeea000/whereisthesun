@@ -7,7 +7,6 @@
   "use strict";
   if (!window.matchMedia || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
   var SKIP = { ofm: 1, "iem-vis": 1, "vis-fill-east": 1, "vis-fill-west": 1, "sky-grid": 1, "sunh-omt": 1 }, SKIPL = { "sky-night": 1, "sky-grid-line": 1 };
-  var esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   var nice = (s) => String(s || "")
     .replace(/^(w|pack)-/, "").replace(/[-_]+/g, " ").replace(/\b(dot|dots|sym|pts|fill|line|layer)\b/g, "").trim().replace(/^./, (c) => c.toUpperCase());
   var PK = { sub: "Subduction edge", conv: "Collision edge", div: "Spreading edge", tr: "Transform edge" };
@@ -38,26 +37,26 @@
       Promise.resolve(src.getClusterLeaves(cp.cluster_id, 4, 0)).then((lv) => Promise.all((lv || []).map((x) => {
         var q = x.properties || {}; return q.name || q.n || (lf ? lf(q).catch(() => "") : ""); }))).then((ns) => {
         ns = ns.filter(Boolean);
-        if (ns.length) upd("<b>" + ns.map(esc).join("<br>") + "</b><br><small>" + esc(cp.point_count + " places \u00b7 tap cluster") + "</small>");
+        if (ns.length) upd(html`<b>${ns.flatMap((n, i) => i ? [html`<br>`, n] : [n])}</b><br><small>${cp.point_count + " places \u00b7 tap cluster"}</small>`);
       }).catch(() => {});
     }
     var reg = window.SunnyHoverName && window.SunnyHoverName[f.layer.id];
     if (reg) { /* async name from the layer's detail file; the hint shows until it arrives */
-      reg(f).then((r) => { if (r) upd("<b>" + esc(r[0]) + "</b><br><small>" + esc(r[1]) + "</small>"); }).catch(() => {});
-      return "<b>" + esc((window.SunnyLayers && window.SunnyLayers.nameOf && window.SunnyLayers.nameOf(f.layer.id)) || nice(f.layer.id)) + "</b>";
+      reg(f).then((r) => { if (r) upd(html`<b>${r[0]}</b><br><small>${r[1]}</small>`); }).catch(() => {});
+      return html`<b>${(window.SunnyLayers && window.SunnyLayers.nameOf && window.SunnyLayers.nameOf(f.layer.id)) || nice(f.layer.id)}</b>`;
     }
     var own = OWN[f.layer.id] && OWN[f.layer.id](f.properties || {});
-    if (own) return "<b>" + esc(own[0]) + "</b><br><small>" + esc(own[1]) + "</small>";
+    if (own) return html`<b>${own[0]}</b><br><small>${own[1]}</small>`;
     var p = f.properties || {};
     var name = p.name || p.n || p.title || p.NAME || p.Name || p.label || p.nm || "";
     if (typeof name !== "string" || name.length < 2) name = "";
     /* the item's own name first; the layer's short label is only a type hint, or the title when there is no name */
-    if (f.layer.id === "famous-star") return "<b>" + esc(name) + "</b><br><small>Famous</small>";
+    if (f.layer.id === "famous-star") return html`<b>${name}</b><br><small>Famous</small>`;
     var type = (window.SunnyLayers && window.SunnyLayers.nameOf && window.SunnyLayers.nameOf(f.layer.id)) || nice(f.layer.id) || nice(f.source); /* opt105 */
-    if (p.point_count) return "<b>" + p.point_count + " places</b><br><small>" + esc(type) + " \u00b7 tap cluster</small>";
+    if (p.point_count) return html`<b>${p.point_count} places</b><br><small>${type} \u00b7 tap cluster</small>`;
     var kind = p.k || p.cat || p.type || ""; if (String(kind).length < 3) kind = "";
     if (!name) kind = ""; /* a bare code ("found", "div") is not a name */
-    return "<b>" + esc(name || type) + "</b>" + (name ? "<br><small>" + esc(type + (kind && kind !== name ? " \u00b7 " + nice(kind) : "")) + "</small>" : "");
+    return html`<b>${name || type}</b>${name ? html`<br><small>${type + (kind && kind !== name ? " \u00b7 " + nice(kind) : "")}</small>` : ""}`;
   };
   var hook = () => {
     var m = window.map;

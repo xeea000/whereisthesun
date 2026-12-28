@@ -203,7 +203,7 @@
   }
   /* Tonight block in the right info panel; every line ends with its source link */
   function a(u, t) {
-    return '<a href="' + u + '" target="_blank" rel="noopener">' + t + "</a>";
+    return html`<a data-href="${Html.url(u)}" target="_blank" rel="noopener">${t}</a>`;
   }
   function render() {
     var I = window.SunnyInfo;
@@ -228,8 +228,8 @@
       I.section("tonight", "", "");
       return;
     }
-    var html = parts.map((l) => { return "<div>" + K.esc(l) + "</div>"; }).join("") + '<div class="pf-src">Source: ' + srcs.join(" \u00b7 ") + "</div>";
-    I.section("tonight", "Tonight's sky here (map centre)", html);
+    var block = html`${parts.map((l) => html`<div>${l}</div>`)}${html`<div class="pf-src">Source: ${srcs.flatMap((x, i) => i ? [" \u00b7 ", x] : [x])}</div>`}`;
+    I.section("tonight", "Tonight's sky here (map centre)", block);
     if (window.SunnySkyDraw) window.SunnySkyDraw.redraw();
   }
   function moved() {
@@ -252,14 +252,14 @@
     L.add({ id: id, name: name, icon: icon, group: "Sky & Space", tip: tip, apply: applyAll, legend: leg, taps: taps });
   }
   def("moon", "Moon", "\ud83c\udf19", "Moon phase, moonrise and moonset here, where the moon is overhead, and the night side of the Earth",
-    '<div class="ls-k">Labels: moonrise and moonset directions from the map centre. Phase and times in the Tonight\'s sky block.</div>',
+    html`<div class="ls-k">Labels: moonrise and moonset directions from the map centre. Phase and times in the Tonight's sky block.</div>`,
     ["sky-night", "sky-moon"]);
   def("nightscore", "Night-sky score", "\u2b50", "Tonight's stargazing score 0-10 from clouds (Open-Meteo), the moon and dark-sky data, " +
     "and a green ring on the darkest land within 100 km (NASA Black Marble night lights, 2016)",
-    '<div class="sat-leg"><div class="sat-ramp" style="background:linear-gradient(90deg,#b2182b,#ef8a62 30%,#fddb6d 50%,#a6d96a 70%,#1a9850)"></div>' +
-    '<div class="sat-rl"><span>0 poor</span><span>score tonight</span><span>10 great</span></div>' +
-    '<div class="ls-k">Clouds count most: overcast is 0. A full moon costs about 3 points, city light up to 3. Grey square: no cloud data yet.</div>' +
-    '<div class="ls-k"><i class="ls-sw ls-dot" style="background:#0b1d3a;box-shadow:0 0 0 2px #1a9850"></i>darkest land within 100 km of the map centre (night lights 2016, water left out)</div></div>');
+    html`<div class="sat-leg"><div class="sat-ramp" data-css="background:linear-gradient(90deg,#b2182b,#ef8a62 30%,#fddb6d 50%,#a6d96a 70%,#1a9850)"></div>
+    <div class="sat-rl"><span>0 poor</span><span>score tonight</span><span>10 great</span></div>
+    <div class="ls-k">Clouds count most: overcast is 0. A full moon costs about 3 points, city light up to 3. Grey square: no cloud data yet.</div>
+    <div class="ls-k"><i class="ls-sw ls-dot" data-css="background:#0b1d3a;box-shadow:0 0 0 2px #1a9850"></i>darkest land within 100 km of the map centre (night lights 2016, water left out)</div></div>`);
   /* opt116: meteor showers layer. The legend lists the next five peaks with rate and moonlight; the map shades where the next radiant never rises */
   var upcoming = () => {
     var now = Date.now() - 864e5, y = new Date().getFullYear(), out = [];
@@ -270,9 +270,8 @@
   var shLegend = () => {
     return upcoming().map((s) => {
       var m = moonPct(s.d);
-      return '<span class="ls-k" style="display:block">\u2604\ufe0f <b>' + K.esc(s.n) + "</b> " + s.d.toLocaleDateString([], { month: "short", day: "numeric" }) + " \u00b7 up to " + s.z + "/h" +
-        (m != null ? " \u00b7 moon " + m + "% lit" : "") + "</span>";
-    }).join("") + K.legKeys(SHK.map((k) => { return [k[0], "area", k[1]]; }));
+      return html`<span class="ls-k" data-css="display:block">\u2604\ufe0f <b>${s.n}</b> ${s.d.toLocaleDateString([], { month: "short", day: "numeric" })} \u00b7 up to ${s.z}/h${m != null ? " \u00b7 moon " + m + "% lit" : ""}</span>`;
+    }).concat([K.legKeys(SHK.map((k) => { return [k[0], "area", k[1]]; }))]);
   };
   /* the radiant's highest point in the sky at latitude L is 90 - |L - dec| degrees; bands step at 0, 20 and 40 degrees */
   var SHK = [["#2ca25f", "good: radiant climbs over 40\u00b0", 50], ["#fdcc3a", "fair: radiant up to 20\u201340\u00b0", 70], ["#f46d43", "poor: radiant under 20\u00b0", 90],
@@ -309,7 +308,7 @@
       m.on("click", "shower-band", (e) => {
         var sh = nextShower(), k = e.features[0].properties.k, alt = Math.round(90 - Math.abs(e.lngLat.lat - sh.dec));
         var t = sh.n + (k === 3 ? " not visible" : ": " + SHK[k][1].split(":")[0]);
-        K.show(m, e.lngLat, t, [k === 3 ? "The " + K.esc(sh.n) + " radiant never rises at this latitude" :
+        K.show(m, e.lngLat, t, [k === 3 ? "The " + (sh.n) + " radiant never rises at this latitude" :
           "The radiant climbs to about " + alt + "\u00b0 here, and higher means more meteors", "Peak " + sh.d.toLocaleDateString([], { month: "short", day: "numeric" })],
           ["IMO meteor shower calendar", "https://www.imo.net/resources/calendar/"]);
       });

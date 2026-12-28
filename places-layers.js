@@ -8,7 +8,7 @@
   if (!K || !L || !WK) return;
   var OWA = '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">\u00a9 OpenStreetMap</a>';
   var WDA = '<a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a>';
-  var tidy = (s) => { return K.esc(String(s || "").replace(/_/g, " ").replace(/;/g, ", ")); };
+  var tidy = (s) => { return (String(s || "").replace(/_/g, " ").replace(/;/g, ", ")); };
   /* one layer per set: o.kinds [[code, label, emoji, colour]], o.extra (r) -> a card line from the set's extra column */
   function placeLayer(o) {
     var NAME = {};
@@ -19,7 +19,7 @@
       layers: o.kinds.map((x) => { return { id: o.id + "-" + x[0], codes: [x[0]], color: x[3], emoji: x[2], name: x[1] }; }),
       title: (r) => { return r.name || o.untitled || o.name; },
       lines: (r, k) => {
-        return [K.esc(NAME[k] || ""), r.op && r.op !== r.name ? "Brand or operator: " + K.esc(r.op) : "", o.extra ? o.extra(r, k) : "",
+        return [(NAME[k] || ""), r.op && r.op !== r.name ? "Brand or operator: " + (r.op) : "", o.extra ? o.extra(r, k) : "",
           WK.place(r), WK.wikiLine(r)];
       } });
   }
@@ -147,9 +147,8 @@
     [["super", "Supercharger range"], ["other", "Other charger range"]].forEach((x) => {
       var k = x[0], box = document.createElement("div");
       box.className = "hi-year-range ev-range";
-      box.innerHTML = '<label class="lp-kid" style="flex:0 0 auto;margin:0 6px 0 0"><input type="checkbox"' + (EV_ON[k] ? " checked" : "") + "> " + x[1] + "</label>" +
-        '<div class="hi-year-range-track"><div class="hi-year-range-fill"></div><input class="hi-year-lo" type="range" min="50" max="1000" step="25" value="' +
-        EV_R[k] + '" aria-label="' + x[1] + ' in km"></div><span class="hi-year-range-val">' + EV_R[k] + " km</span>";
+      box.innerHTML = html`<label class="lp-kid" style="flex:0 0 auto;margin:0 6px 0 0"><input type="checkbox" ?checked="${EV_ON[k]}"> ${x[1]}</label>
+        <div class="hi-year-range-track"><div class="hi-year-range-fill"></div><input class="hi-year-lo" type="range" min="50" max="1000" step="25" value="${EV_R[k]}" aria-label="${x[1]} in km"></div><span class="hi-year-range-val">${EV_R[k]} km</span>`;
       host.appendChild(box);
       var cb = box.querySelector("input[type=checkbox]"), sl = box.querySelector("input[type=range]"), val = box.querySelector(".hi-year-range-val");
       cb.addEventListener("change", () => {

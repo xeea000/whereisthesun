@@ -373,10 +373,6 @@
   function packUrl(mode) {
     return PROTO_PACK + "://v/{z}/{x}/{y}?mode=" + mode + "&y0=" + yearMin + "&y1=" + yearMax;
   }
-  function liveUrl() {
-    return PROTO_LOSS + "://v/{z}/{x}/{y}?y0=" + yearMin + "&y1=" + yearMax;
-  }
-  var protoReady = false;
   function ensureProtocol() {
     if (protoReady || !maplibregl.addProtocol) return;
     maplibregl.addProtocol(PROTO_PACK, (req, abort) => {
@@ -541,15 +537,15 @@
     if (!host || host.querySelector(".forest-year-range")) return;
     var box = document.createElement("div");
     box.className = "forest-year-range";
-    box.innerHTML =
-      '<div class="forest-year-range-lab">Loss years <span class="forest-year-range-val">' + yearLabel() + "</span></div>" +
-      '<div class="forest-year-range-track" aria-hidden="true"><div class="forest-year-range-fill"></div></div>' +
-      '<div class="forest-year-range-inputs">' +
-      '<input type="range" class="forest-year-lo" min="' + Y0 + '" max="' + Y1 + '" step="1" value="' + yearMin + '" aria-label="Earliest loss year">' +
-      '<input type="range" class="forest-year-hi" min="' + Y0 + '" max="' + Y1 + '" step="1" value="' + yearMax + '" aria-label="Latest loss year">' +
-      "</div>" +
-      '<div class="forest-year-range-ticks" aria-hidden="true"><span>' + Y0 + "</span><span>" + Y1 + "</span></div>" +
-      '<div class="forest-year-hint"></div>';
+    box.innerHTML = html`
+      <div class="forest-year-range-lab">Loss years <span class="forest-year-range-val">${yearLabel()}</span></div>
+      <div class="forest-year-range-track" aria-hidden="true"><div class="forest-year-range-fill"></div></div>
+      <div class="forest-year-range-inputs">
+      <input type="range" class="forest-year-lo" min="${Y0}" max="${Y1}" step="1" value="${yearMin}" aria-label="Earliest loss year">
+      <input type="range" class="forest-year-hi" min="${Y0}" max="${Y1}" step="1" value="${yearMax}" aria-label="Latest loss year">
+      </div>
+      <div class="forest-year-range-ticks" aria-hidden="true"><span>${Y0}</span><span>${Y1}</span></div>
+      <div class="forest-year-hint"></div>`;
     host.appendChild(box);
     var onSlide = () => {
       var loEl = box.querySelector(".forest-year-lo");
@@ -637,8 +633,8 @@
     mountYearUi();
   }
   var legend =
-    K.legRamp("linear-gradient(90deg,#d96bb8,#e07070,#f0a030,#ffe66a)", String(Y0), "loss year", String(Y1)) +
-    K.legKeys([
+    html`${K.legRamp("linear-gradient(90deg,#d96bb8,#e07070,#f0a030,#ffe66a)", String(Y0), "loss year", String(Y1))}
+    ${K.legKeys([
       ["#dc2828", "area", DRV_LABEL[1]],
       ["#f2c828", "area", DRV_LABEL[2]],
       ["#e87814", "area", DRV_LABEL[3]],
@@ -646,8 +642,9 @@
       ["#787882", "area", DRV_LABEL[5]],
       ["#c45a8c", "area", "Loss, driver unknown"],
       ["#466e50", "area", "Intact forest (outline/hatch)"]
-    ]) +
-    '<div class="forest-cred">Overview &lt; z' + LIVE_Z + ' local (~160 KB). Live band uses SUNNY compact WebP tiles (year+driver packed, CC BY rebuild of Hansen/Curtis/IFL) \u2014 heavy GFW PNGs never hit the phone. Slider recolours from cache. Past pack max, loss-only live fallback. CC BY 4.0.</div>';
+    ])}
+    <div class="forest-cred">Overview &lt; z${LIVE_Z} local (~160 KB). Live band uses SUNNY compact WebP tiles (year+driver packed, CC BY rebuild of Hansen/Curtis/IFL) \u2014
+      heavy GFW PNGs never hit the phone. Slider recolours from cache. Past pack max, loss-only live fallback. CC BY 4.0.</div>`;
   loadYearRange();
   loadManifest();
   window.__sunnyForestTest = {

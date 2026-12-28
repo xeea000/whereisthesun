@@ -202,7 +202,6 @@
     map.getSource(ID + "-hit").setData(K.fc([{ type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [co.concat([co[0]])] } }]));
     K.vis(map, [ID, ID + "-hit"], true);
   };
-  var clear = (map) => { last = null; viewKey = ""; K.vis(map, [ID, ID + "-hit"], false); };
   var ensure = (map) => {
     if (map.getSource(ID + "-omt")) return;
     map.addSource(ID + "-omt", { type: "vector", url: "https://tiles.openfreemap.org/planet",

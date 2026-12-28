@@ -31,14 +31,13 @@
   };
   var curLeg = () => {
     var C = window.SunnyCurrents;
-    return C ? K.legRamp(C.stops.map((x) => { return x[1]; }).join(","), "still", "1.5 km/h", "3+ kilometres per hour") +
-      '<div class="ls-row"><small>Current arrows point the way the surface water flows (Open-Meteo Marine model, now)</small></div>' : "";
+    return C ? html`${K.legRamp(C.stops.map((x) => { return x[1]; }).join(","), "still", "1.5 km/h", "3+ kilometres per hour")}<div class="ls-row"><small>Current arrows point the way the surface water flows (Open-Meteo Marine model, now)</small></div>` : "";
   };
   var wmap = null;
   L.add({ id: "watertemp", name: "Water temperature & currents", icon: "\ud83c\udf21\ufe0f", group: "Ocean", dflt: true, apply: apply,
     kids: [{ id: "watertemp-sst", name: "Surface temperature", dflt: true }, { id: "watertemp-cur", name: "Currents", dflt: true }],
     kidSet: () => { if (wmap) apply(wmap, L.isOn("watertemp")); },
-    legend: K.legRamp(STOPS.map((s) => { return s[0]; }).join(","), "0\u00b0C (32\u00b0F)", "18\u00b0C (64\u00b0F)", "32\u00b0C (90\u00b0F)") + curLeg(),
+    legend: () => html`${K.legRamp(STOPS.map((s) => { return s[0]; }).join(","), "0\u00b0C (32\u00b0F)", "18\u00b0C (64\u00b0F)", "32\u00b0C (90\u00b0F)")}${curLeg()}`,
     tip: "Sea and large-lake surface temperature, NASA MUR, two days back, and surface current arrows (Open-Meteo Marine, now). " +
       "Tap a spot at sea, then Weather, for the numbers there (Open-Meteo Marine gives no lake temperatures, so lakes show the colour only)",
     attach: (map, on) => {

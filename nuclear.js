@@ -67,15 +67,15 @@
     if (!host || host.querySelector(".nuclear-year-range")) return;
     var box = document.createElement("div");
     box.className = "hi-year-range nuclear-year-range";
-    box.innerHTML =
-      '<div class="hi-year-range-lab">Incident years <span class="hi-year-range-val">' + yearLabel() + "</span></div>" +
-      '<div class="hi-year-range-track" aria-hidden="true"><div class="hi-year-range-fill"></div></div>' +
-      '<div class="hi-year-range-inputs">' +
-      '<input type="range" class="hi-year-lo" min="' + Y0 + '" max="' + Y1 + '" step="1" value="' + yearMin + '" aria-label="Earliest incident year">' +
-      '<input type="range" class="hi-year-hi" min="' + Y0 + '" max="' + Y1 + '" step="1" value="' + yearMax + '" aria-label="Latest incident year">' +
-      "</div>" +
-      '<div class="hi-year-range-ticks" aria-hidden="true"><span>' + Y0 + "</span><span>" + Y1 + "</span></div>" +
-      '<div class="hi-year-hint">IAEA INES examples. Rings = approximate published zones (not modelled plumes).</div>';
+    box.innerHTML = html`
+      <div class="hi-year-range-lab">Incident years <span class="hi-year-range-val">${yearLabel()}</span></div>
+      <div class="hi-year-range-track" aria-hidden="true"><div class="hi-year-range-fill"></div></div>
+      <div class="hi-year-range-inputs">
+      <input type="range" class="hi-year-lo" min="${Y0}" max="${Y1}" step="1" value="${yearMin}" aria-label="Earliest incident year">
+      <input type="range" class="hi-year-hi" min="${Y0}" max="${Y1}" step="1" value="${yearMax}" aria-label="Latest incident year">
+      </div>
+      <div class="hi-year-range-ticks" aria-hidden="true"><span>${Y0}</span><span>${Y1}</span></div>
+      <div class="hi-year-hint">IAEA INES examples. Rings = approximate published zones (not modelled plumes).</div>`;
     host.appendChild(box);
     var onSlide = () => {
       var loEl = box.querySelector(".hi-year-lo");
@@ -249,14 +249,14 @@
     dflt: false, taps: [DOT, FILL, LINE],
     tip: "Major nuclear accidents/incidents (IAEA INES examples). Rings show approximate published zones \u2014 not modelled plumes",
     legend: () => {
-      return K.legKeys([
+      var keys = K.legKeys([
         ["#dc2626", "dot", "INES 7 major accident"],
         ["#ea580c", "dot", "INES 6 serious accident"],
         ["#d97706", "dot", "INES 5"],
         ["#ca8a04", "dot", "INES 4"],
         ["#dc2626", "area", "Approximate published zone"]
-      ]) + (K.magnitude ? K.magnitude.legend("nuclear") : "") +
-        '<div class="ls-row"><small>Extents labelled approximate (exclusion/evacuation/EURT). Not plume models.</small></div>';
+      ]);
+      return html`${keys}${K.magnitude ? K.magnitude.legend("nuclear") : ""}<div class="ls-row"><small>Extents labelled approximate (exclusion/evacuation/EURT). Not plume models.</small></div>`;
     },
     note: () => { return L.isOn("nuclear") ? yearLabel() : ""; },
     apply: apply,

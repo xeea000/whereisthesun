@@ -60,9 +60,8 @@
     }).catch(() => {});
   };
   var legend = () => {
-    return K.legKeys([["#ff5a36", "dot", "shallow, under 70 km"], ["#ffc93c", "dot", "70 to 300 km deep"], ["#5aa9ff", "dot", "deeper than 300 km"]]) +
-      (K.magnitude ? K.magnitude.legend("quakes") : "") +
-      '<div class="ls-row"><small>Bigger dot = bigger magnitude</small></div>';
+    var keys = K.legKeys([["#ff5a36", "dot", "shallow, under 70 km"], ["#ffc93c", "dot", "70 to 300 km deep"], ["#5aa9ff", "dot", "deeper than 300 km"]]);
+    return html`${keys}${K.magnitude ? K.magnitude.legend("quakes") : ""}<div class="ls-row"><small>Bigger dot = bigger magnitude</small></div>`;
   };
   L.add({ id: "quakes", name: "Earthquakes since 1900", icon: "\ud83c\udf0b", group: "Earth", taps: ["quake-old"], dflt: true, apply: histApply, legend: legend,
     tip: "Every magnitude 6.5 or bigger earthquake since 1900 (USGS), sized by magnitude, coloured by depth",

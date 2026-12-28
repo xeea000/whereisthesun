@@ -107,12 +107,12 @@
   var lines = (p) => {
     if (p.ov) {
       return ["About " + (p.sites || p.n) + " ISED sites near here",
-        p.h ? "Tallest about <b>" + p.h + " m</b>" : "",
-        K.esc(names(p.b).filter((x) => x !== "Other").slice(0, 4).join(" \u00b7 "))];
+        p.h ? html`Tallest about <b>${p.h} m</b>` : "",
+        (names(p.b).filter((x) => x !== "Other").slice(0, 4).join(" \u00b7 "))];
     }
-    return [(p.h ? "<b>" + p.h + " m</b> \u00b7 " : "") + K.esc(ST[p.s] || "Structure not given"), K.esc(techs(p.t).join(" \u00b7 ")),
-      p.l ? K.esc(p.l) : "", p.n > 1 ? "Shared by " + p.n + " licensees" : "",
-      p.bd && window.SunnyCaCover ? "Reach about " + (window.SunnyCaCover.reach(p.bd, p.h) / 1000).toFixed(1) + " km <small>(estimate, not official coverage)</small>" : ""];
+    return [html`${p.h ? html`<b>${p.h} m</b> \u00b7 ` : ""}${ST[p.s] || "Structure not given"}`, (techs(p.t).join(" \u00b7 ")),
+      p.l ? (p.l) : "", p.n > 1 ? "Shared by " + p.n + " licensees" : "",
+      p.bd && window.SunnyCaCover ? html`Reach about ${(window.SunnyCaCover.reach(p.bd, p.h) / 1000).toFixed(1)} km <small>(estimate, not official coverage)</small>` : ""];
   };
   var apply = () => {
     if (!map) return;

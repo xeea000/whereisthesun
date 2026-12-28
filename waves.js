@@ -199,8 +199,7 @@
     if (on) { ensureMask(); fetchView(map); }
   };
   L.add({ id: "waves", name: "Waves and surf", icon: "\ud83c\udf0a", group: "Ocean", taps: ["wave-dot"], dflt: true, apply: apply,
-    legend: K.legKeys(RAMP.map((r) => { return [r[1], "line", r[2]]; })) +
-      '<span class="ls-k">\u25b2 travel direction \u00b7 bigger = taller \u00b7 water only</span>',
+    legend: html`${K.legKeys(RAMP.map((r) => { return [r[1], "line", r[2]]; }))}<span class="ls-k">\u25b2 travel direction \u00b7 bigger = taller \u00b7 water only</span>`,
     tip: "Wave height, period and direction now (Open-Meteo Marine). Ocean and large lakes only; densifies as you zoom",
     attach: (map, on) => {
       var hw = (window.SunnyHoverName = window.SunnyHoverName || {});

@@ -80,7 +80,7 @@ function loadExisting() {
   var p = JSON.parse(fs.readFileSync(path.join(OUT, "history.p.json"), "utf8"));
   var cols = typeof p.cols === "string" ? p.cols.split(",") : p.cols;
   var items = [];
-  var a = 0, o = 0, i, k, shard, row, rec, j, outRow;
+  var a = 0, o = 0, i, shard, row, rec, outRow;
   for (i = 0; i < p.n; i++) {
     a += p.lat[i]; o += p.lon[i];
     if (i % p.S === 0) shard = JSON.parse(fs.readFileSync(path.join(OUT, "history.d" + (i / p.S) + ".json"), "utf8"));

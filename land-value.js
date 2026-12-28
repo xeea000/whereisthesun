@@ -135,9 +135,9 @@
     if (!host || host.querySelector(".land-opa")) return;
     var box = document.createElement("div");
     box.className = "hi-year-range land-opa";
-    box.innerHTML = '<span class="hi-year-range-lab">Opacity</span><div class="hi-year-range-track"><div class="hi-year-range-fill"></div>' +
-      '<input class="hi-year-lo" type="range" min="0" max="' + (OPA.length - 1) + '" step="1" value="' + opa + '" aria-label="Land value opacity"></div>' +
-      '<span class="hi-year-range-val">' + Math.round(OPA[opa] * 100) + "%</span>";
+    box.innerHTML = html`<span class="hi-year-range-lab">Opacity</span><div class="hi-year-range-track"><div class="hi-year-range-fill"></div>
+      <input class="hi-year-lo" type="range" min="0" max="${OPA.length - 1}" step="1" value="${opa}" aria-label="Land value opacity"></div>
+      <span class="hi-year-range-val">${Math.round(OPA[opa] * 100)}%</span>`;
     host.appendChild(box);
     box.querySelector("input").addEventListener("input", (e) => { setOpa(+e.target.value); });
   };
@@ -155,27 +155,27 @@
         if (d < bd) { bd = d; best = f; }
       });
       if (!best || bd > 25) return "";
-      return "Nearest strong smell source: " + K.esc(STRONG[best.properties.k]) + ", " + (bd < 10 ? bd.toFixed(1) : Math.round(bd)) + " km away <small>(Stinky map; OpenStreetMap)</small>";
+      return html`Nearest strong smell source: ${STRONG[best.properties.k]}, ${bd < 10 ? bd.toFixed(1) : Math.round(bd)} km away <small>(Stinky map; OpenStreetMap)</small>`;
     }).catch(() => { return ""; });
   };
   var FX = (y) => { return man.fx[y] || man.fx[2025]; };
   var lines = (k, r, home) => {
     var v = home ? r[4] : r[0];
     if (v == null || v === "") return ["No data at this spot", "No assessment roll, land-price estimate or census home value covers this ground"];
-    if (k === "h" || home) return ["Median value of dwellings <b>" + money(v, "CAD") + "</b>", "Owners' own estimate of the whole home (land and building), 2021 Census",
-      "<small>Not land value; on its own colour scale</small>"];
+    if (k === "h" || home) return [html`Median value of dwellings <b>${money(v, "CAD")}</b>`, "Owners' own estimate of the whole home (land and building), 2021 Census",
+      html`<small>Not land value; on its own colour scale</small>`];
     if (k === "q" || k === "v") {
-      return ["Land <b>" + money(v, "CAD") + " per m\u00b2</b> (" + money(v / FX(+String(r[3]).slice(0, 4)), "USD") + ")",
+      return [html`Land <b>${money(v, "CAD")} per m\u00b2</b> (${money(v / FX(+String(r[3]).slice(0, 4)), "USD")})`, 
         "Typical lot " + money(r[1], "CAD") + " per m\u00b2 (median of " + r[2] + " roll entries)",
-        "Assessed land value \u00f7 land area, market date " + K.esc(r[3]),
-        "<small>Average over all assessed land in this census area; roads and untaxed land are not counted</small>"];
+        "Assessed land value \u00f7 land area, market date " + (r[3]),
+        html`<small>Average over all assessed land in this census area; roads and untaxed land are not counted</small>`];
     }
     var how = k === "c" ? r[4] : r[3];
-    return ["Land <b>" + money(r[1], "USD") + " per m\u00b2</b> (" + money(v, "CAD") + ")",
+    return [html`Land <b>${money(r[1], "USD")} per m\u00b2</b> (${money(v, "CAD")})`, 
       "About " + money(r[1] * 4046.86, "USD") + " per acre" + (r[2] ? ", land share " + Math.round(r[2] * 100) + "%" + (how ? " (2015 base)" : "") : ""),
-      k === "c" ? "County average, shown where the tract has no estimate of its own" + (r[3] ? ": " + K.esc(r[3]) : "") : "Census tract estimate",
+      k === "c" ? "County average, shown where the tract has no estimate of its own" + (r[3] ? ": " + (r[3]) : "") : "Census tract estimate",
       how ? "Pooled 2012\u20132022 estimate, moved to 2022 with FHFA's own " + how + " land price change" : "2022 estimate",
-      "<small>Single-family lots only, from home appraisals (FHFA, experimental)</small>"];
+      html`<small>Single-family lots only, from home appraisals (FHFA, experimental)</small>`];
   };
   var title = (k) => { return { q: "Land value, Quebec", v: "Land value, Vancouver", t: "Land value, US", c: "Land value, US", h: "Home value (census)" }[k] || "Land value"; };
   var ATTRIB = 'Land value: <a href="https://www.donneesquebec.ca/recherche/dataset/roles-d-evaluation-fonciere-du-quebec" target="_blank" rel="noopener">MAMH (CC BY 4.0)</a>, ' +
@@ -191,12 +191,13 @@
   };
   var legend = () => {
     if (!man) return "";
-    var r = man.ramp.join(","), out = "";
-    if (landOn()) out += K.legRamp(r, "under $2", "$250", "$25k+ per m\u00b2 of land (CAD)");
-    if (homeOn()) out += K.legRamp(r, "under $100k", "$600k", "$4M+ per home (CAD, census)");
-    return out + '<div class="ls-row"><small>Land per m\u00b2: Quebec 2026 assessment rolls (market dates 2022\u20132025), City of Vancouver 2026 roll (1 July 2025), US FHFA 2022 single-family land. ' +
-      "Home value: 2021 Census of Canada, per dwelling, not land. Not adjusted for inflation; US$ at the Bank of Canada yearly average. " +
-      "No data (blank) where no source covers the land</small></div>";
+    var r = man.ramp.join(","), out = [];
+    if (landOn()) out.push(K.legRamp(r, "under $2", "$250", "$25k+ per m\u00b2 of land (CAD)"));
+    if (homeOn()) out.push(K.legRamp(r, "under $100k", "$600k", "$4M+ per home (CAD, census)"));
+    return html`${out}<div class="ls-row"><small>Land per m\u00b2: Quebec 2026 assessment rolls (market dates 2022\u20132025), City of Vancouver 2026 roll (1 July 2025),
+      US FHFA 2022 single-family land. 
+      Home value: 2021 Census of Canada, per dwelling, not land. Not adjusted for inflation; US$ at the Bank of Canada yearly average. 
+      No data (blank) where no source covers the land</small></div>`;
   };
   window.SunnyTapValue = Object.assign(window.SunnyTapValue || {}, {
     landvalue: (ll) => {

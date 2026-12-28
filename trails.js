@@ -198,15 +198,15 @@
     if (p.k === "p" && extra) measure = Math.round(extra) + " m";
     if (p.k !== "p" && extra) measure = (extra / 10).toFixed(1).replace(/\.0$/, "") + " km";
     var altLab = p.alt === "fr" ? "French: " : p.alt === "cy" ? "Welsh: " : p.alt === "ga" ? "Irish: " : p.alt === "is" ? "Icelandic: " : "Gaelic: ";
-    var gd = p.gd && p.gd !== p.n ? altLab + K.esc(p.gd) : "";
+    var gd = p.gd && p.gd !== p.n ? altLab + (p.gd) : "";
     var srcLine = ["OpenStreetMap (ODbL)", osmUrl(p.ref)];
     if (String(p.ref || "").charAt(0) === "Q") srcLine = ["Wikidata", "https://www.wikidata.org/wiki/" + p.ref];
     if (p.src === "b" && p.ref && p.ref.indexOf("|") >= 0) {
       var parts = p.ref.split("|");
       srcLine = ["OpenStreetMap (ODbL)", osmUrl(parts[0])];
-      gd = (gd ? gd + " \u00b7 " : "") + '<a href="https://www.wikidata.org/wiki/' + K.esc(parts[1]) + '" target="_blank" rel="noopener">Wikidata</a>';
+      gd = html`${gd ? gd + " \u00b7 " : ""}<a data-href="https://www.wikidata.org/wiki/${parts[1]}" target="_blank" rel="noopener">Wikidata</a>`;
     }
-    return K.card(title, [typ, grade, measure, netLabel(p.net) ? K.esc(netLabel(p.net)) : "", gd], srcLine);
+    return K.card(title, [typ, grade, measure, netLabel(p.net) ? (netLabel(p.net)) : "", gd], srcLine);
   }
   function onTap(e) {
     if (!mapRef || !e.features || !e.features[0]) return;

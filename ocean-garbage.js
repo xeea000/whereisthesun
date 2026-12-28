@@ -415,13 +415,13 @@
     tip: "Ocean plastic: NOAA measurements, a smooth model surface, five gyre zones, river outflows, and beach samples",
     kids: KIDS,
     legend: () => {
-      return K.legKeys([
+      var keys = K.legKeys([
         ["#38bdf8", "dot", "Measured sample (low\u2192high)"],
         ["#f97316", "area", "Model surface / gyre zone"],
         ["#22d3ee", "dot", "River outflow (bigger = more tons/yr)"],
         ["#f472b6", "dot", "Beach sample"]
-      ]) + (K.magnitude && K.kids.isOn("oceangarbage-rivers", true) ? K.magnitude.legend("oceangarbage-rivers") : "") +
-        '<div class="ls-row"><small>Model surface is a smooth ocean-masked field (not dots). Gyres are ocean-only model contours. Samples are real measurements.</small></div>';
+      ]);
+      return html`${keys}${K.magnitude && K.kids.isOn("oceangarbage-rivers", true) ? K.magnitude.legend("oceangarbage-rivers") : ""}<div class="ls-row"><small>Model surface is a smooth ocean-masked field (not dots). Gyres are ocean-only model contours. Samples are real measurements.</small></div>`;
     },
     note: () => {
       if (!L.isOn("oceangarbage")) return "";

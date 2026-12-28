@@ -82,7 +82,7 @@
     attach: (map, on) => {
       map.on("click", "storm-now", (e) => {
         var p = e.features[0].properties;
-        K.show(map, e.lngLat, p.name, ["Max wind " + p.kmh + " km/h, " + CAT[p.c][1], "GDACS alert: " + p.alert + (p.land ? " \u00b7 " + K.esc(p.land) : ""),
+        K.show(map, e.lngLat, p.name, ["Max wind " + p.kmh + " km/h, " + CAT[p.c][1], "GDACS alert: " + p.alert + (p.land ? " \u00b7 " + (p.land) : ""),
           "Updated " + new Date(p.to + "Z").toLocaleString([], { dateStyle: "medium", timeStyle: "short" })], ["GDACS report", p.url]);
       });
       map.on("idle", () => { if (L.isOn("stormsnow") && !map.getLayer("storm-now") && !liveAt) liveApply(map, true); });

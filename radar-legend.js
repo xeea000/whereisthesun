@@ -11,8 +11,9 @@
     el = document.createElement("div");
     el.className = "radar-legend";
     el.setAttribute("aria-label", "Radar colours: light to heavy rain");
-    el.innerHTML = '<div class="rl-bar" style="background:' + GRADIENT + '"></div>' +
-      '<div class="rl-lab"><span>Light</span><span>Moderate</span><span>Heavy</span><span>Hail</span></div>';
+    el.innerHTML = html`<div class="rl-bar" data-css="background:${GRADIENT}"></div>
+      <div class="rl-lab"><span>Light</span><span>Moderate</span><span>Heavy</span><span>Hail</span></div>`;
+    Html.dress(el);
     el.hidden = true;
     document.body.appendChild(el);
   }
