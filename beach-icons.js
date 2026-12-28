@@ -182,7 +182,15 @@
   };
   var image = (m, s) => {
     var k = keyOf(s);
-    if (!made[k] && !m.hasImage(k)) { m.addImage(k, draw(s), { pixelRatio: PX }); made[k] = 1; }
+    if (!made[k] && !m.hasImage(k)) {
+      var c = draw(s, null, true), pic = c;
+      if (typeof OffscreenCanvas === "function") {
+        var off = new OffscreenCanvas(c.width, c.height);
+        off.getContext("2d").drawImage(c, 0, 0);
+        pic = off.transferToImageBitmap();
+      }
+      m.addImage(k, pic, { pixelRatio: PX }); made[k] = 1;
+    }
     return k;
   };
   /* the area grid nodes for the beaches on screen; a repaint only when new nodes arrived */
