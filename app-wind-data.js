@@ -512,6 +512,7 @@ var windCellCounts;
       if (b.getSouth() < fSouth - tolLat || b.getNorth() > fNorth + tolLat) return false;
       return true;
     } catch (eCv) {
+      keepFailure(eCv);
       return false;
     }
   }

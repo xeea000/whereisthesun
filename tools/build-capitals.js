@@ -22,7 +22,7 @@ const sparql = async (q) => {
       const r = await fetch(u, { headers: { "User-Agent": UA, Accept: "application/sparql-results+json" } });
       if (r.ok) return (await r.json()).results.bindings;
       console.error("wikidata", r.status);
-    } catch (e) { console.error("wikidata", e.message); }
+    } catch (e) { console.error("wikidata", e.message); if (t === 4) throw e; }
     await sleep(4000 + t * 3000);
   }
   throw new Error("wikidata failed");
@@ -357,6 +357,7 @@ function ingestWd(rows, code) {
     console.log("wikidata national", JSON.stringify(nat), "items", items.length);
   } catch (e) {
     console.error("national wikidata skipped:", e.message);
+    throw e;
   }
   /* query first-level types in batches to stay under the time limit */
   const types = Array.from(new Set(ADM_TYPES.filter((t) => t && !/skip/i.test(t))));
@@ -374,6 +375,7 @@ function ingestWd(rows, code) {
       console.log("wikidata adm batch", i, batch.length, JSON.stringify(got), "items", items.length);
     } catch (e) {
       console.error("wikidata adm batch failed", i, e.message);
+      throw e;
     }
     await sleep(1500);
   }

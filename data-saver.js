@@ -79,6 +79,7 @@
     try {
       return !!(window.map && (window.map.isMoving() || window.map.isZooming()));
     } catch (e) {
+      keepFailure(e);
       return false;
     }
   }

@@ -258,6 +258,7 @@ var radarTweenSource;
       var v = Number(map.getPaintProperty(layerId, "raster-opacity"));
       return isFinite(v) ? v : 0;
     } catch (eOp) {
+      keepFailure(eOp);
       return 0;
     }
   }
@@ -605,6 +606,7 @@ var radarTweenSource;
       var rec = playLruGet(meta.key);
       return rec && rec.ok && rec.img && rec.img.naturalWidth ? rec : null;
     } catch (eR) {
+      keepFailure(eR);
       return null;
     }
   }

@@ -47,6 +47,7 @@ var swGateOpen, swGateUrl, cloudTweenSource;
       var rec = playHiResLruGet(meta.key);
       return rec && rec.ok && rec.img && rec.img.naturalWidth ? rec : null;
     } catch (eR) {
+      keepFailure(eR);
       return null;
     }
   }
@@ -315,6 +316,7 @@ var swGateOpen, swGateUrl, cloudTweenSource;
       m.triggerRepaint();
       return true;
     } catch (eTiles) {
+      keepFailure(eTiles);
       return false;
     }
   }

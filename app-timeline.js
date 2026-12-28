@@ -455,6 +455,7 @@ var PAUSE_ICO_HTML;
       var meta = gibsWmsFrameMeta(iso, sunnyApp_origin ? sunnyApp_origin.lon : null);
       return !!(meta && playImgCache[meta.key] && playImgCache[meta.key].ok);
     } catch (eC) {
+      keepFailure(eC);
       return false;
     }
   }
@@ -465,6 +466,7 @@ var PAUSE_ICO_HTML;
     try {
       return gibsWmsFrameMeta(iso, sunnyApp_origin ? sunnyApp_origin.lon : null);
     } catch (eM) {
+      keepFailure(eM);
       return null;
     }
   }

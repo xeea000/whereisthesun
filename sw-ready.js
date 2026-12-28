@@ -4,7 +4,7 @@
  * and the next visit does not download them again. Never rejects. */
 (function () {
   function controlled() {
-    try { return !!navigator.serviceWorker.controller; } catch (eCtl) { return false; }
+    try { return !!navigator.serviceWorker.controller; } catch (eCtl) { keepFailure(eCtl, ["SecurityError"]); return false; }
   }
   function waitForControl(ms) {
     if (!("serviceWorker" in navigator) || controlled()) return Promise.resolve(controlled());

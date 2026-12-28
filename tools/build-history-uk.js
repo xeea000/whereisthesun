@@ -65,7 +65,7 @@ async function sparql(q) {
       var r = await fetch(u, { headers: { "User-Agent": "SunnyBuild/1.0 (github.com/xeea000/whereisthesun)" } });
       if (r.ok) return (await r.json()).results.bindings;
       console.error("wikidata", r.status);
-    } catch (e) { console.error(e.message); }
+    } catch (e) { console.error(e.message); if (t === 3) throw e; }
     await sleep(5000);
   }
   throw new Error("wikidata failed");
@@ -239,7 +239,7 @@ function osmFromPbf() {
     line = line.replace(/^\x1e/, "");
     if (!line.trim()) return;
     var f, t, id, el, nation;
-    try { f = JSON.parse(line); } catch (e) { return; }
+    try { f = JSON.parse(line); } catch (e) { if (!(e && e.name === "SyntaxError")) throw e; return; }
     t = f.properties || {};
     if (!t.name || !wantOsm(t)) return;
     id = String((f.id == null ? "" : f.id));

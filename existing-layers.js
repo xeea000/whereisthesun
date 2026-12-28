@@ -23,7 +23,7 @@
    * the key when it attaches and apply() redraws it once it is there */
   function saved(key, mod) {
     return {
-      get: () => { try { return localStorage.getItem(key) === "1"; } catch (eR) { return false; } },
+      get: () => { try { return localStorage.getItem(key) === "1"; } catch (eR) { keepFailure(eR, ["QuotaExceededError", "SecurityError"]); return false; } },
       set: (on) => {
         try { localStorage.setItem(key, on ? "1" : "0"); } catch (eS) { keepFailure(eS, ["QuotaExceededError", "SecurityError"]); }
         var m = window[mod];

@@ -7,7 +7,7 @@
   if (!L) return;
   var MAX = 19;
   var map = null, pill = null;
-  var on = () => { try { return localStorage.getItem("sunny-maxdetail") !== "0"; } catch (e) { return true; } };
+  var on = () => { try { return localStorage.getItem("sunny-maxdetail") !== "0"; } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); return true; } };
   var show = () => {
     if (!map) return;
     var need = on() && (map.getZoom() > MAX + 0.4 || (map.getZoom() > 12 && Date.now() - (window.SunnyBaseFake || 0) < 4000));

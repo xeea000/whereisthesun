@@ -254,6 +254,7 @@
         if (drew2 > 0 && (opts == null ? undefined : opts.cloudKey)) keyCanvas2d(ctx2d, d); /* opt64: cloud-only in 2D too */
         return drew2 > 0;
       } catch (e5) {
+        keepFailure(e5);
         return false;
       }
     }

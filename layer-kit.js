@@ -218,7 +218,7 @@
   }
   function fc(feats) { return { type: "FeatureCollection", features: (feats == null ? [] : feats) }; }
   /* opt108: one shared Group nearby markers setting (default on); off drops clustering and zoom gates on point layers */
-  var grouped = () => { try { return localStorage.getItem("sunny-group") !== "0"; } catch (e) { return true; } };
+  var grouped = () => { try { return localStorage.getItem("sunny-group") !== "0"; } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); return true; } };
   var gz = (z) => { return grouped() ? z : 0; };
   /* opt110: legend html helpers. ramp: gradient bar with end labels; keys: [[colour, "dot"|"line"|"area", label], ...] */
   var legRamp = (grad, lo, mid, hi) => {

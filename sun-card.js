@@ -142,7 +142,7 @@
             "line-color": ["match", ["get", "k"], "now", COL.now, "shadow", COL.shadow, "rise", COL.rise, COL.path],
             "line-width": ["match", ["get", "k"], "now", 4, "shadow", 4, 2.5], "line-dasharray": [2, 1] } });
         }
-      } catch (e) { return; } /* style not ready yet; the idle hook draws it */
+      } catch (e) { keepFailure(e); return; } /* style not ready yet; the idle hook draws it */
     }
     K.vis(map, ["sun-path-line"], show);
   };

@@ -159,7 +159,7 @@
   }
   function refresh(map) {
     if (!want()) { clear(map); return; }
-    try { ensure(map); } catch (e) { return; }
+    try { ensure(map); } catch (e) { keepFailure(e); return; }
     K.vis(map, [DOT, LINE, HIT], true);
     loadIndex().then((ix) => {
       if (!want() || map !== mapRef) return;

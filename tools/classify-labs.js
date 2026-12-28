@@ -36,7 +36,7 @@ const sparql = async (q) => {
         headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "SunnyBuild/1.0 (github.com/xeea000/whereisthesun)" } });
       if (r.ok) return (await r.json()).results.bindings;
       console.error("wikidata", r.status);
-    } catch (e) { console.error(e.message); }
+    } catch (e) { console.error(e.message); throw e; }
     await new Promise((res) => { setTimeout(res, 5000); });
   }
   throw new Error("wikidata failed");

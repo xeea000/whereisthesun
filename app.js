@@ -25,7 +25,7 @@
       function sunnyGeoHolding() {
         try {
           return !!(window.SunnyGeo && SunnyGeo.holdReload && SunnyGeo.holdReload());
-        } catch (eHold) { return false; }
+        } catch (eHold) { keepFailure(eHold); return false; }
       }
       function sunnyOfferUpdateBanner() {
         try { if (window.SunnyUpdate && SunnyUpdate.check) SunnyUpdate.check(); } catch (eUp) { keepFailure(eUp); }

@@ -80,6 +80,7 @@ async function overpass(area, layer) {
       console.log(area, layer, "HTTP", r.code, "retry", i);
     } catch (e) {
       console.log(area, layer, String(e).slice(0, 80), "retry", i);
+      if (i === 39) throw e;
     }
     await sleep(Math.min(300000, 15000 * (i + 1)));
   }

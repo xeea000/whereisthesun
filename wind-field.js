@@ -54,6 +54,7 @@
       var t = JSON.parse(localStorage.getItem(STORE + k) || "null");
       return fresh(t) ? t : null;
     } catch (eS) {
+      keepFailure(eS, ["QuotaExceededError", "SecurityError", "SyntaxError"]);
       return null;
     }
   }

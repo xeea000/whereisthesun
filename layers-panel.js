@@ -19,7 +19,7 @@
     }
   }
   /* t443: a locked layer (d.lock, a password) stays off until the password is typed once on this device. A curtain, not security */
-  var unlocked = (d) => { try { return !d.lock || localStorage.getItem("sunny-unlock-" + d.id) === "1"; } catch (e) { return false; } };
+  var unlocked = (d) => { try { return !d.lock || localStorage.getItem("sunny-unlock-" + d.id) === "1"; } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); return false; } };
   function askLock(d, done) {
     var bg = el("div", "lp-lock-bg"), box = el("form", "lp-lock");
     box.innerHTML = html`<b>${d.name}</b><small>Type the password to show this layer.</small><input type="password" autocomplete="off" aria-label="Password">

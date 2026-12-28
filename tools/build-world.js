@@ -31,7 +31,7 @@ const wd = async (classes, direct) => {
     " OPTIONAL{?w schema:about ?i; schema:isPartOf <https://en.wikipedia.org/>} " +
     "SERVICE wikibase:label { bd:serviceParam wikibase:language \"en,mul\". ?i rdfs:label ?iL. ?k rdfs:label ?kL. ?op rdfs:label ?opL. ?co rdfs:label ?coL } }";
   let rows;
-  for (let t = 0; t < 3 && !rows; t++) { try { rows = await sparql(q); } catch (e) { console.error(classes.join(" "), e.message); } }
+  for (let t = 0; t < 3 && !rows; t++) { try { rows = await sparql(q); } catch (e) { console.error(classes.join(" "), e.message); if (t === 2) throw e; } }
   if (!rows) throw new Error("wikidata failed " + classes);
   console.error(classes.join(" "), rows.length);
   const by = {};

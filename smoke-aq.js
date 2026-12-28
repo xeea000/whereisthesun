@@ -31,7 +31,7 @@
           tiles: ["https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/MODIS_Combined_Value_Added_AOD/default/" + day() + "/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png"] }, 6));
         map.addLayer({ id: ID, type: "raster", source: ID, paint: { "raster-opacity": 0.55, "raster-fade-duration": 0 } }, K.before(map));
         K.uncapped(map, [ID]);
-      } catch (e) { return; } /* style not ready yet; the idle hook adds it */
+      } catch (e) { keepFailure(e); return; } /* style not ready yet; the idle hook adds it */
     }
     if (show) low(map);
     K.vis(map, [ID], show);

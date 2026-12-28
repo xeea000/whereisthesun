@@ -16,7 +16,7 @@
   var holdListeners = [];
   var HOLD_AFTER_CONFIRM_MS = 60000;
   function sessionSkip() {
-    try { return sessionStorage.getItem(KEY) === "1"; } catch (e) { return false; }
+    try { return sessionStorage.getItem(KEY) === "1"; } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); return false; }
   }
   function setSessionSkip() {
     try { sessionStorage.setItem(KEY, "1"); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }

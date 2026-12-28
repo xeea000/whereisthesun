@@ -116,7 +116,7 @@
     if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", on ? "visible" : "none");
   }
   function isOn() {
-    try { return localStorage.getItem(KEY) === "1"; } catch (eR) { return false; }
+    try { return localStorage.getItem(KEY) === "1"; } catch (eR) { keepFailure(eR, ["QuotaExceededError", "SecurityError"]); return false; }
   }
   function apply() {
     if (!map) return;
@@ -128,7 +128,7 @@
   }
   function applyLoaded() {
     if (!isOn()) return;
-    try { addLayers(); } catch (eA) { return; }
+    try { addLayers(); } catch (eA) { keepFailure(eA); return; }
     /* opt220: parent on with every class kid off -> hide shared layers */
     var KK = window.SunnyKit && window.SunnyKit.kids;
     setVisible(KK ? KK.parentShow(true, OBS_KIDS) : true);

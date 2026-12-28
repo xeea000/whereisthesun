@@ -159,7 +159,7 @@ function loadSeq(file) {
     line = line.replace(/^\x1e/, "");
     if (!line.trim()) return;
     var f, t, id;
-    try { f = JSON.parse(line); } catch (e) { return; }
+    try { f = JSON.parse(line); } catch (e) { if (!(e && e.name === "SyntaxError")) throw e; return; }
     t = f.properties || {};
     id = String((f.id == null ? "" : f.id));
     if (!id) return;
@@ -236,7 +236,7 @@ function main() {
     try {
       var q = loadPack(f, "qid");
       Object.keys(q).forEach((id) => { exclude[id] = f; });
-    } catch (e) { console.error("skip pack", f, e.message); }
+    } catch (e) { console.error("skip pack", f, e.message); throw e; }
   });
   var osmBy = loadSeq(SEQ);
   console.error("osm cache", Object.keys(osmBy).length);

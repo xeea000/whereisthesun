@@ -102,7 +102,7 @@
     mountUi();
     if (!map) return;
     if (on) {
-      try { addLayer(map); } catch (eA) { return; }
+      try { addLayer(map); } catch (eA) { keepFailure(eA); return; }
     }
     K.vis(map, [LYR], on);
     if (on) keepLow(map);

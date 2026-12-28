@@ -44,7 +44,7 @@
   /* buildings and woods drawn into the inner N x N cells, height in metres = grey value * 2 */
   var objects = (map, x0, y0, c, cm, trees) => {
     var cv = document.createElement("canvas"); cv.width = cv.height = N;
-    var g = cv.getContext("2d"), q = (lay) => { try { return map.querySourceFeatures(ID + "-omt", { sourceLayer: lay }); } catch (e) { return []; } };
+    var g = cv.getContext("2d"), q = (lay) => { try { return map.querySourceFeatures(ID + "-omt", { sourceLayer: lay }); } catch (e) { keepFailure(e); return []; } };
     var ring = (r) => { r.forEach((p, i) => { var u = (mx(p[0]) - x0) / c, v = (my(p[1]) - y0) / c; if (i) g.lineTo(u, v); else g.moveTo(u, v); }); g.closePath(); };
     var poly = (f, hm) => {
       var gm = f.geometry, ps = gm.type === "Polygon" ? [gm.coordinates] : gm.type === "MultiPolygon" ? gm.coordinates : [];

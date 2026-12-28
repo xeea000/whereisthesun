@@ -13,7 +13,7 @@
   "use strict";
   var MOVE = 6, PAD = 6;
   var SS = window.sessionStorage;
-  var get = (k) => { try { return JSON.parse(SS.getItem("sunny-drag-" + k) || "null"); } catch (e) { return null; } };
+  var get = (k) => { try { return JSON.parse(SS.getItem("sunny-drag-" + k) || "null"); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError", "SyntaxError"]); return null; } };
   var put = (k, v) => { try { SS.setItem("sunny-drag-" + k, JSON.stringify(v)); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); } };
   var view = () => {
     var v = window.visualViewport;
@@ -172,7 +172,7 @@
   }
   /* tab nudge: plain state + one self-rescheduling timer, only while a panel is open and the page visible */
   var LS = window.localStorage;
-  var learned = (() => { try { return LS.getItem(LEARN) === "1"; } catch (e) { return false; } })();
+  var learned = (() => { try { return LS.getItem(LEARN) === "1"; } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); return false; } })();
   var nz = { lastNudge: -Infinity, seen: {}, busy: {}, timer: 0 };
   function learn() {
     learned = true; clearTimeout(nz.timer); nz.timer = 0;

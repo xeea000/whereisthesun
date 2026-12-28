@@ -5,7 +5,7 @@
 (() => {
   "use strict";
   var L = window.SunnyLayers, K = window.SunnyKit, map = null, data = null, loading = false;
-  var on = () => { try { return localStorage.getItem("sunny-famous") !== "0"; } catch (e) { return true; } };
+  var on = () => { try { return localStorage.getItem("sunny-famous") !== "0"; } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); return true; } };
   window.SunnyFamousOn = on;
   var img = () => {
     if (map.hasImage("famous-star")) return;

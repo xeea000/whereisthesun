@@ -8,7 +8,7 @@ var KEY = "sunny-lag-meter";
 var CHECK_MS = 5000;
 /* Show Lag-O-Meter and High visibility as first saved, used until the meter's own settings are saved. */
 function oldPref(key, onValue) {
-  try { return localStorage.getItem(key) === onValue; } catch (eLs) { return false; }
+  try { return localStorage.getItem(key) === onValue; } catch (eLs) { keepFailure(eLs, ["QuotaExceededError", "SecurityError"]); return false; }
 }
 var fallback = { show: !oldPref(KEY, "0"), bright: oldPref("sunny-lag-bright", "1") };
 var meter = mountLagOMeter({ corner: "top-right", x: 8, y: 6, visible: fallback.show, storageKey: "sunny-lag", onRecheck: check, settings: { zIndex: 5 } });

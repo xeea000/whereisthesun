@@ -211,7 +211,7 @@
       var st = JSON.parse(json);
       if (!st || st.v !== VER || !st.c || st.c.length < 3) return null;
       return st;
-    } catch (e) { return null; }
+    } catch (e) { keepFailure(e, ["SyntaxError", "InvalidCharacterError", "URIError"]); return null; }
   }
   function parseHash() {
     try {
@@ -223,7 +223,7 @@
       if (!raw && /^[A-Za-z0-9_-]+$/.test(h) && h.length > 8) raw = h;
       if (!raw) return null;
       return decode(raw);
-    } catch (e) { return null; }
+    } catch (e) { keepFailure(e, ["SyntaxError", "InvalidCharacterError", "URIError"]); return null; }
   }
   function writeHash(st) {
     var enc = encode(st);
@@ -251,7 +251,7 @@
       var ok = document.execCommand("copy");
       document.body.removeChild(ta);
       return !!ok;
-    } catch (e) { return false; }
+    } catch (e) { keepFailure(e); return false; }
   }
   function shareOrCopy(url) {
     if (navigator.share && /Mobi|Android|iPhone|iPad/i.test((navigator.userAgent == null ? "" : navigator.userAgent))) {

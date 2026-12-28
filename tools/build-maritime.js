@@ -18,7 +18,7 @@ const qOf = (t) => {
     "OPTIONAL{?i wdt:P17 ?co} OPTIONAL{?i wdt:P137 ?op} OPTIONAL{?w schema:about ?i; schema:isPartOf <https://en.wikipedia.org/>} " +
     "SERVICE wikibase:label { bd:serviceParam wikibase:language \"en,mul,fr,de,es\". ?i rdfs:label ?iL. ?co rdfs:label ?coL. ?op rdfs:label ?opL } }";
 };
-const read = (f) => { try { return JSON.parse(fs.readFileSync(f, "utf8")).results.bindings; } catch (e) { return null; } };
+const read = (f) => { try { return JSON.parse(fs.readFileSync(f, "utf8")).results.bindings; } catch (e) { if (!(e && (e.code === "ENOENT" || e.name === "SyntaxError"))) throw e; return null; } };
 const wd = [];
 Object.keys(WD).forEach((t) => {
   const f = path.join(CACHE, "wd-maritime-" + t + ".json");

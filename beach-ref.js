@@ -21,7 +21,7 @@
     try { localStorage.setItem(k, v); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); }
   }
   function read(k) {
-    try { return localStorage.getItem(k); } catch (e) { return null; }
+    try { return localStorage.getItem(k); } catch (e) { keepFailure(e, ["QuotaExceededError", "SecurityError"]); return null; }
   }
   function getMap() {
     return typeof map !== "undefined" ? map : null;

@@ -239,7 +239,15 @@
         retryT = setTimeout(() => { if (L.isOn("nightscore")) fetchClouds(need, n + 1).then(() => { gridKey = ""; grid(); }); }, Math.min(60000, 5000 * Math.pow(3, n)));
       });
   }
-  function stale(k) { try { var v = JSON.parse(localStorage.getItem("sunny-c-ns-" + k)); return v && v.t > Date.now() - 864e5 ? v.d : null; } catch (e) { return null; } }
+  function stale(k) {
+    try {
+      var v = JSON.parse(localStorage.getItem("sunny-c-ns-" + k));
+      return v && v.t > Date.now() - 864e5 ? v.d : null;
+    } catch (e) {
+      keepFailure(e, ["QuotaExceededError", "SecurityError", "SyntaxError"]);
+      return null;
+    }
+  }
   function coarse(c) {
     var own = stale(c.k);
     if (own) return own;

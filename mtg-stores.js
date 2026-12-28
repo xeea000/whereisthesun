@@ -185,7 +185,7 @@
     return fmtDate(a) + " \u2013 " + fmtDate(b);
   }
   function parseJson(s) {
-    try { return JSON.parse(s || "[]"); } catch (e) { return []; }
+    try { return JSON.parse(s == null || s === "" ? "[]" : s); } catch (e) { throw e; }
   }
   /* t369u: prerelease events grouped by the event's own local day: one day row, then indented time rows */
   var DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];

@@ -48,6 +48,7 @@ var radarTween, radarComp, radarCompOrder, RADAR_COMP_CAP, RADAR_COMP_MAX_SIDE, 
       p0 = map.project([lon, lat]);
       p1 = map.project([lon + dLon, lat + dLat]);
     } catch (ePr) {
+      keepFailure(ePr);
       return null;
     }
     var dx = p1.x - p0.x;

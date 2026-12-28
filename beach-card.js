@@ -26,7 +26,7 @@
     var s = BI.state(b);
     if (!s) return "";
     var img = "";
-    try { img = BI.draw(s, 5, true, true).toDataURL("image/png"); } catch (e) { return ""; }
+    try { img = BI.draw(s, 5, true, true).toDataURL("image/png"); } catch (e) { keepFailure(e, ["SecurityError"]); return ""; }
     var hrs = BI.hourly(b);
     var aw = window.SunnyAreaWx, astro = aw ? aw.sun(b.lat, b.lon) : null;
     var set = next(b, "sunset"), rise = next(b, "sunrise");

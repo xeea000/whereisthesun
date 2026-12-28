@@ -85,7 +85,7 @@
         map.addLayer({ id: "dark-spot", type: "circle", source: "dark-spot", paint: { "circle-radius": K.markerScale.bind(map, "dark-spot", "circle-radius", 8),
           "circle-color": "#0b1d3a", "circle-stroke-color": "#1a9850", "circle-stroke-width": 3 } });
       }
-    } catch (e) { return; }
+    } catch (e) { keepFailure(e); return; }
     K.vis(map, ["dark-spot"], !!on);
   };
   var redo = () => {

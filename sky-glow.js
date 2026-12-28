@@ -16,7 +16,7 @@
   var map = null;
   var legend = null;
   function isOn() {
-    try { return localStorage.getItem(KEY) === "1"; } catch (eR) { return false; }
+    try { return localStorage.getItem(KEY) === "1"; } catch (eR) { keepFailure(eR, ["QuotaExceededError", "SecurityError"]); return false; }
   }
   /* the night-lights tint sits above the base map, the cloud pictures, the night shade and the night-sky squares (they hid it),
    * and under every other overlay */
@@ -53,7 +53,7 @@
     legend.hidden = !on;
     if (!map) return;
     if (on) {
-      try { addLayer(); } catch (eA) { return; }
+      try { addLayer(); } catch (eA) { keepFailure(eA); return; }
     }
     if (map.getLayer(ID)) map.setLayoutProperty(ID, "visibility", on ? "visible" : "none");
   }

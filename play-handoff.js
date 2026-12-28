@@ -18,6 +18,7 @@
     try {
       return h.map.isSourceLoaded(h.srcId) && h.map.areTilesLoaded();
     } catch (eReady) {
+      keepFailure(eReady);
       return true;
     }
   }

@@ -269,6 +269,7 @@
       if (!field) last = w;
       return w;
     } catch (eW) {
+      keepFailure(eW);
       return null;
     }
   }

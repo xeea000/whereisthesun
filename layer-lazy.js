@@ -17,7 +17,7 @@
       var mod = window[x[0]];
       if (!mod || !mod.attach || mod._sunnyAttached) return;
       mod._sunnyAttached = true;
-      try { mod.attach(map); } catch (eA) { console.warn(eA); }
+      try { mod.attach(map); } catch (eA) { console.warn(eA); throw eA; }
     });
   }
   function needAtBoot() {
