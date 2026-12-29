@@ -107,10 +107,7 @@ var steerState, STEER_TTL_MS, STEER_FAIL_TTL_MS, omPlayGrid, omPlayPromise;
     var url = METEO_URL + "?latitude=" + pts.map((p) => { return p[0].toFixed(3); }).join(",") +
       "&longitude=" + pts.map((p) => { return p[1].toFixed(3); }).join(",") +
       "&hourly=wind_speed_700hPa,wind_direction_700hPa&past_days=1&forecast_days=1&wind_speed_unit=ms&timezone=GMT";
-    steerState.pending = fetch(url).then((r) => {
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      return r.json();
-    }).then((data) => {
+    steerState.pending = window.SunnyAreaWx.fetchMeteo(url).then((data) => {
       var arr = Array.isArray(data) ? data : [data];
       var times = arr[0] && arr[0].hourly && arr[0].hourly.time;
       if (!times || !times.length) throw new Error("no hourly");
@@ -486,13 +483,14 @@ var steerState, STEER_TTL_MS, STEER_FAIL_TTL_MS, omPlayGrid, omPlayPromise;
       "?latitude=" + sampleLats.join(",") +
       "&longitude=" + sampleLons.join(",") +
       "&hourly=cloud_cover&past_days=1&forecast_days=1&timezone=UTC";
-    omPlayPromise = fetch(url).then(readJsonSafe).then((data) => {
+    omPlayPromise = window.SunnyAreaWx.fetchMeteo(url).then((data) => {
       /* normalize to array-of-series */
       var series = Array.isArray(data) ? data : [data];
       omPlayGrid = { cols: cols, rows: rows, lats: lats, lons: lons, series: series, sampleStep: 2 };
       return omPlayGrid;
-    }).catch(() => {
+    }).catch((e) => {
       omPlayPromise = null;
+      keepFailure(e, ["WeatherUnavailable"]);
       return null;
     });
     return omPlayPromise;

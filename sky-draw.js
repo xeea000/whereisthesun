@@ -226,17 +226,19 @@
    * already loaded that covers this one lends its clouds, so the squares always show */
   var retryT = 0;
   function fetchClouds(need, n) {
-    return fetch("https://api.open-meteo.com/v1/forecast?latitude=" + need.map((c) => { return c.lat.toFixed(2); }).join(",") +
+    return window.SunnyAreaWx.fetchMeteo("https://api.open-meteo.com/v1/forecast?latitude=" + need.map((c) => { return c.lat.toFixed(2); }).join(",") +
       "&longitude=" + need.map((c) => { return c.lng.toFixed(2); }).join(",") + "&hourly=cloud_cover&forecast_days=2&timezone=GMT&timeformat=unixtime")
-      .then((r) => { if (r.status === 429) throw new Error("429"); return r.json(); }).then((j) => {
+      .then((j) => {
         (Array.isArray(j) ? j : [j]).forEach((x, k) => {
           if (!x || !x.hourly) return;
           var v = { t: x.hourly.time, c: x.hourly.cloud_cover };
           cellStore[need[k].k] = v; K.putStore("ns-" + need[k].k, v, 3600000);
         });
-      }).catch(() => {
-        clearTimeout(retryT); /* 5, 15, 45 s, then once a minute while the layer is on */
-        retryT = setTimeout(() => { if (L.isOn("nightscore")) fetchClouds(need, n + 1).then(() => { gridKey = ""; grid(); }); }, Math.min(60000, 5000 * Math.pow(3, n)));
+      }).catch((e) => {
+        keepFailure(e, ["WeatherUnavailable"]);
+        clearTimeout(retryT);
+        var delay = Math.max(window.SunnyAreaWx.cooldown(), 60000);
+        retryT = setTimeout(() => { if (L.isOn("nightscore")) fetchClouds(need, n + 1).then(() => { gridKey = ""; grid(); }); }, delay);
       });
   }
   function stale(k) {

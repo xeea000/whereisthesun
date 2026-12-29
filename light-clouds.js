@@ -55,13 +55,13 @@
     }
     var url = API + "?latitude=" + lats.join(",") + "&longitude=" + lons.join(",") +
       "&hourly=cloud_cover&past_days=1&forecast_days=1&timezone=UTC";
-    var p = fetch(url).then((res) => {
-      if (!res.ok) throw new Error("Open-Meteo " + res.status);
-      return res.json();
-    }).then((data) => {
+    var p = window.SunnyAreaWx.fetchMeteo(url).then((data) => {
       return { cols: shape.cols, rows: shape.rows, series: seriesOf(data) };
-    }).catch(() => {
+    }).catch((e) => {
+      keepFailure(e, ["WeatherUnavailable"]);
       delete grids[boxText];
+      var index = gridOrder.indexOf(boxText);
+      if (index !== -1) gridOrder.splice(index, 1);
       return null;
     });
     grids[boxText] = p;

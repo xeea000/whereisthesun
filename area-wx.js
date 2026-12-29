@@ -4,7 +4,7 @@
  * request (up to 100 nodes each), cached 30 minutes. A place gets its hourly cloud by bilinear blending of
  * the four nodes around it, or the nearest loaded node within 30 km. Weather code comes from the nearest node.
  * Sun height, day or night and a clear-sky UV estimate come from SunCalc at the place itself, so they need
- * no request. Busy answers (429, 5xx) wait for Retry-After or 2, 6 then 15 s and try again; a node already
+ * no request. Failed requests wait for a cooldown (at least a minute, longer if Retry-After asks); a node already
  * asked for is never asked twice at once.
  *   SunnyAreaWx.need(points) loads the nodes (resolves to how many it asked for); .at(lat, lon) gives { start, cl, code, km } or null;
  *   .hourly(lat, lon) gives an Open-Meteo shaped answer with area: true; .current(lat, lon) gives cloud, uv, isDay;
@@ -13,7 +13,6 @@
   "use strict";
   var API = "https://api.open-meteo.com/v1/forecast";
   var STEP = 0.25, TTL = 30 * 60000, MAX = 100, NEAR_KM = 30;
-  var WAITS = [2000, 6000, 15000];
   var nodes = {}, flying = {}, count = { requests: 0, retries: 0, failed: 0 };
   var key = (la, lo) => la.toFixed(2) + "," + lo.toFixed(2);
   var fresh = (k) => nodes[k] && Date.now() - nodes[k].t < TTL;
@@ -22,59 +21,80 @@
     return [[a, o], [a, o + STEP], [a + STEP, o], [a + STEP, o + STEP]];
   };
   var sleep = (ms) => new Promise((r) => { setTimeout(r, ms); });
-  function weatherJson(url) {
-    var fail = (message) => {
-      var e = new Error(message);
-      e.name = "WeatherUnavailable";
-      throw e;
-    };
-    return fetch(url).then((r) => {
-      if (!r.ok) return fail("Weather unavailable: HTTP " + r.status);
-      return r.json();
-    }, (cause) => { return fail("Weather unavailable: " + cause.message); }).then((j) => {
-      if (!j || !j.hourly || !Array.isArray(j.hourly.time)) return fail("Weather unavailable: no hourly forecast");
-      return j;
-    });
+  var serviceUntil = 0, failureCount = 0;
+  var inFlight = new Map();
+  function unavailable(message) {
+    var e = new Error(message);
+    e.name = "WeatherUnavailable";
+    e.weatherUnavailable = true;
+    return e;
   }
-  var ask = (list, tries) => {
+  function recordFailure(response) {
+    var now = Date.now();
+    var delay = Math.min(30 * 60000, 60000 * Math.pow(2, Math.min(failureCount, 5)));
+    if (now >= serviceUntil) failureCount++;
+    var ra = response && response.headers ? response.headers.get("Retry-After") : null;
+    if (ra) {
+      var seconds = Number(ra);
+      var wait = isFinite(seconds) ? seconds * 1000 : Date.parse(ra) - now;
+      if (isFinite(wait)) delay = Math.max(delay, wait);
+    }
+    serviceUntil = Math.max(serviceUntil, now + delay);
+    return unavailable(response && !response.ok ? "Weather unavailable: HTTP " + response.status : "Weather unavailable");
+  }
+  function goodData(url, j) {
+    var rows = Array.isArray(j) ? j : [j];
+    var query = new URLSearchParams(url.split("?")[1] || "");
+    var expected = (query.get("latitude") || "").split(",").length;
+    var fields = (query.get("hourly") || "").split(",").filter(Boolean);
+    var valid = rows.length === expected && rows.every((row) => {
+      if (!row || row.error || !row.hourly || !Array.isArray(row.hourly.time) || !row.hourly.time.length) return false;
+      return fields.every((field) => {
+        return Array.isArray(row.hourly[field]) && row.hourly[field].length === row.hourly.time.length;
+      });
+    });
+    if (valid && fields.indexOf("wind_speed_700hPa") !== -1) {
+      valid = rows.some((row) => row.hourly.time.some((t, i) => {
+        var speed = row.hourly.wind_speed_700hPa[i], dir = row.hourly.wind_direction_700hPa[i];
+        return speed != null && dir != null && isFinite(speed) && isFinite(dir);
+      }));
+    }
+    return valid;
+  }
+  function fetchMeteo(url, options) {
+    if (Date.now() < serviceUntil) return Promise.reject(unavailable("Weather unavailable: waiting before retry"));
+    if (inFlight.has(url)) return inFlight.get(url);
+    count.requests++;
+    var p = fetch(url, options).then((r) => {
+      if (!r.ok) throw recordFailure(r);
+      return Promise.resolve().then(() => r.json()).then((j) => {
+        if (!goodData(url, j)) throw recordFailure(r);
+        if (Date.now() >= serviceUntil) failureCount = 0;
+        return j;
+      }, () => { throw recordFailure(r); });
+    }, () => {
+      throw recordFailure(null);
+    }).finally(() => { inFlight.delete(url); });
+    inFlight.set(url, p);
+    return p;
+  }
+  function weatherJson(url) {
+    return fetchMeteo(url);
+  }
+  var ask = (list) => {
     var u = API + "?latitude=" + list.map((n) => n[0].toFixed(2)).join(",") + "&longitude=" + list.map((n) => n[1].toFixed(2)).join(",") +
       "&hourly=cloud_cover,weather_code&forecast_hours=48&past_hours=1&timezone=GMT&timeformat=unixtime";
-    count.requests++;
     var ctrl = new AbortController(), timer = setTimeout(() => { ctrl.abort(); }, 18000);
-    var request = fetch(u, { signal: ctrl.signal }).then((r) => r, (cause) => {
-      cause.weatherUnavailable = true;
-      throw cause;
-    });
-    return request.then((r) => {
-      if (r.status === 429 || r.status >= 500) {
-        var e = new Error("busy " + r.status);
-        e.weatherUnavailable = true;
-        var ra = r.headers.get("Retry-After");
-        var waitMs = Math.max(0, Date.parse(ra) - Date.now());
-        if (!isFinite(waitMs)) waitMs = 0;
-        e.wait = /^\d/.test((ra == null ? "" : ra)) && isFinite(Number(ra)) ? Number(ra) * 1000 : waitMs;
-        e.busy = true;
-        throw e;
-      }
-      if (!r.ok) {
-        var httpError = new Error("Open-Meteo HTTP " + r.status);
-        httpError.weatherUnavailable = true;
-        throw httpError;
-      }
-      return r.json();
-    }).then((j) => {
+    return fetchMeteo(u, { signal: ctrl.signal }).then((j) => {
       var rows = Array.isArray(j) ? j : [j];
       rows.forEach((row, i) => {
         var n = list[i];
-        if (!n || !row || !row.hourly || !row.hourly.time) return;
         nodes[key(n[0], n[1])] = { t: Date.now(), la: n[0], lo: n[1], start: row.hourly.time[0] * 1000,
           cl: row.hourly.cloud_cover, code: row.hourly.weather_code };
       });
     }).catch((e) => {
-      if (e.name === "AbortError" || e instanceof TypeError) e.busy = true;
-      if (!e.busy || tries >= WAITS.length) { count.failed++; throw e; }
-      count.retries++;
-      return sleep(Math.min(60000, Math.max(e.wait || 0, WAITS[tries]))).then(() => ask(list, tries + 1));
+      count.failed++;
+      throw e;
     }).finally(() => { clearTimeout(timer); });
   };
   /* ms: stop waiting after that long (the requests carry on); the answer is then whatever the grid already has */
@@ -93,7 +113,7 @@
     });
     for (var i = 0; i < want.length; i += MAX) {
       let part = want.slice(i, i + MAX);
-      var job = ask(part, 0);
+      var job = ask(part);
       part.forEach((c) => { flying[key(c[0], c[1])] = job; });
       job.catch((e) => { if (!e || !e.weatherUnavailable) keepFailure(e); }).then(() => { part.forEach((c) => { delete flying[key(c[0], c[1])]; }); });
       wait.push(job);
@@ -180,5 +200,8 @@
     }
     return { elevation: Math.round(alt * 180 / Math.PI), daylight: left, clearUv: uvAt(now, lat, lon, 0), sunny: until };
   };
-  window.SunnyAreaWx = { weatherJson: weatherJson, need: need, at: at, hourly: hourly, current: current, sun: sun, stats: () => Object.assign({}, count) };
+  window.SunnyAreaWx = {
+    weatherJson: weatherJson, fetchMeteo: fetchMeteo, cooldown: () => Math.max(0, serviceUntil - Date.now()),
+    need: need, at: at, hourly: hourly, current: current, sun: sun, stats: () => Object.assign({}, count)
+  };
 })();

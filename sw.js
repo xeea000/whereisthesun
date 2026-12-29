@@ -11,7 +11,7 @@
  *   vendor/lag-o-meter-1.7.0/sw-counter.js reads the worker's own timing entries and
  *   posts them to the page; the page itself reads 0 for every file this worker answers. */
 importScripts("vendor/lag-o-meter-1.7.0/sw-counter.js");
-var BUILD = "opt337"; /* deploy name, read by tools/write-version.js */
+var BUILD = "opt338"; /* deploy name, read by tools/write-version.js */
 self.SUNNY_BUILD = BUILD;
 var CACHE = "sunny-app-1";
 var STATIC = "sunny-static-1";
@@ -46,13 +46,13 @@ var PRECACHE = [
   "drag-kit.js?h=b91d2ada09",
   "plus-code.js?h=2de5aed8e0",
   "info-panel.js?h=7ea0281ed9",
-  "area-wx.js?h=2e14c8defe",
+  "area-wx.js?h=8040da606a",
   "beach-card.js?h=9fe787cf2e",
   "beach-icons.js?h=014414ddd2",
   "data-saver.js?h=ec82e5ef8f",
   "label-tiers.js?h=a6c036b944",
   "vector-base.js?h=d458ef0e18",
-  "light-clouds.js?h=0253530d53",
+  "light-clouds.js?h=305c51f884",
   "cloud-key.js?h=75677b3dd1",
   "msg-clouds.js?h=28176a8b56",
   "play-handoff.js?h=7ae755cc08",
@@ -89,7 +89,7 @@ var PRECACHE = [
   "app-timeline.js?h=93a0eaa702",
   "app-cloud-layers.js?h=6be90e6825",
   "app-play-buffers.js?h=e33f4d2288",
-  "app-play-blend.js?h=e25ae1b459",
+  "app-play-blend.js?h=34ddcf1a57",
   "app-cloud-frames.js?h=927d737a7d",
   "app-beach-store.js?h=d4c8a1335c",
   "app-beach-fetch.js?h=3d4841f01f",
@@ -155,7 +155,7 @@ var PRECACHE = [
   "parks-ca.js?h=dcaceca729",
   "sky-card.js?h=5c496878b3",
   "sats.js?h=3ad09b586a",
-  "sky-draw.js?h=86928feaf8",
+  "sky-draw.js?h=d641f7b6f9",
   "dark-spot.js?h=a4667f57b4",
   "hover-tips.js?h=9bd7985dad",
   "manifest.webmanifest?h=3122f023bd",
