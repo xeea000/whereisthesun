@@ -19,11 +19,19 @@
   var FIRE_URL = "https://cwfis.cfs.nrcan.gc.ca/geoserver/public/ows?service=WFS&version=2.0.0&request=GetFeature" +
     "&typeNames=public:hotspots_last24hrs&outputFormat=application/json&propertyName=lat,lon,rep_date,satellite,frp,agency";
   var fireLoading = null, fmap = null;
+  function fireUnavailable(message) {
+    var e = new Error(message);
+    e.name = "FireDataUnavailable";
+    return e;
+  }
   function fireData() {
     var c = K.getStore("fires");
     if (c) return Promise.resolve(c);
     if (!fireLoading) {
-      fireLoading = fetch(FIRE_URL).then((r) => { if (!r.ok) throw new Error("fires unavailable " + r.status); return r.json(); }).then((j) => {
+      fireLoading = fetch(FIRE_URL).then((r) => {
+        if (!r.ok) throw fireUnavailable("fires unavailable " + r.status);
+        return r.json();
+      }, (cause) => { throw fireUnavailable("fires unavailable: " + cause.message); }).then((j) => {
         var rows = (j.features == null ? [] : j.features).map((f) => {
           var p = f.properties;
           return [p.lon, p.lat, p.rep_date, p.satellite, p.frp, p.agency];
@@ -85,7 +93,7 @@
           "circle-stroke-color": "#3a0a00", "circle-stroke-width": 0.6 } }, K.before(map));
       }
       K.vis(map, ["fire-dot", "fire-perim"], hotOn(L.isOn("fires")));
-    }).catch((e) => { if (e instanceof TypeError && e.message === "Failed to fetch") return; if (e instanceof Error && e.message.indexOf("fires unavailable ") === 0) return; keepFailure(e); });
+    }).catch((e) => { keepFailure(e, ["FireDataUnavailable"]); });
   }
   var smokeLeg = () => {
     var S = window.SunnySmoke;
