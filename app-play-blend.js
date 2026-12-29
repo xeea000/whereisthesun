@@ -346,6 +346,12 @@ var steerState, STEER_TTL_MS, STEER_FAIL_TTL_MS, omPlayGrid, omPlayPromise;
     }
     return idx;
   }
+  function prefetchFlowAhead(fromIndex) {
+    /* Compute motion ahead only from frames already cached; this does not download images. */
+    if (tabHidden || !cloudTimes.length || playUseOpenMeteo) return;
+    var layer = cloudTweenLayer();
+    if (layer) layer.prefetchFlow(fromIndex);
+  }
   function prefetchPlayIndices(fromIndex) {
     if (tabHidden || !cloudTimes.length || playUseOpenMeteo || window.SunnyDataSaver.mapMoving()) return;
     var lon = sunnyApp_origin ? sunnyApp_origin.lon : null;

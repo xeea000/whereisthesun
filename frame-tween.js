@@ -405,6 +405,18 @@
         cols: src.cols || 4, rows: src.rows || 3, maxMagUv: src.maxMagUv || 0.12
       });
     }
+    function prefetchFlow(fromIndex) {
+      var max = src.count() - 1;
+      if (max < 0 || !isFinite(fromIndex)) return;
+      var i0 = Math.max(0, Math.min(max, Math.floor(fromIndex)));
+      if (src.keep) while (i0 > 0 && !src.keep(i0)) i0--;
+      var pairs = window.SunnyDataSaver && window.SunnyDataSaver.low() ? 1 : 3;
+      for (var n = 0; n < pairs && i0 < max; n++) {
+        var i1 = nextKept(i0, max);
+        requestFlow(i0, i1);
+        i0 = i1;
+      }
+    }
     /* Temporal consistency: V is decided once per interval (at its first rendered
        frame) and frozen; neighbours' fields are blended in for smooth velocity
        changes across intervals. If no field is ready at interval start, the whole
@@ -513,6 +525,7 @@
     return {
       paintAt: paintAt,
       paintImages: paintImages,
+      prefetchFlow: prefetchFlow,
       renderer: renderer,
       estimator: estimator,
       stats: stats,
